@@ -23,6 +23,7 @@ dependencyResolutionManagement {
 rootProject.name = "open-pin-app-v2"
 
 include(":protocol")
+include(":archive")
 include(":ble")
 include(":service")
 include(":ui")

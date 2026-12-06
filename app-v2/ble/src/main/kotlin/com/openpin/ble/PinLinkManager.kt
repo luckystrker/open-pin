@@ -27,6 +27,10 @@ object PinLinkManager {
     private var transport: AndroidGattTransport? = null
     private var tokenStore: TokenStore? = null
 
+    /** The cloud, gateway, speech-to-text and sync services. */
+    var hub: HubServices? = null
+        private set
+
     private val _snapshot = MutableStateFlow(PinGattClient.Snapshot(PinGattClient.Phase.IDLE))
     val snapshot: StateFlow<PinGattClient.Snapshot> = _snapshot.asStateFlow()
 
@@ -57,12 +61,21 @@ object PinLinkManager {
         val app = context.applicationContext
         val store = TokenStore(app)
         tokenStore = store
+        val hubServices = HubServices(app)
+        hub = hubServices
+        pcmSink = hubServices.pcmSink
         val t = AndroidGattTransport(app)
         transport = t
         val c = PinGattClient(t, { store.load() })
         c.listener = object : PinGattClient.Listener {
             override fun onSnapshot(s: PinGattClient.Snapshot) {
                 _snapshot.value = s
+                if (s.phase == PinGattClient.Phase.DISCONNECTED) {
+                    // a link drop cancels a voice confirmation; it is never
+                    // dispatched automatically on reconnect
+                    hubServices.gateway.onLinkDropped()
+                    hubServices.sync.onDisconnect()
+                }
             }
 
             override fun onStatus(status: Op2Status.Status) {
@@ -71,10 +84,21 @@ object PinLinkManager {
 
             override fun onEnvelope(envelope: Op2Envelope.Envelope) {
                 _envelopes.tryEmit(envelope)
+                when (envelope.type) {
+                    Op2Envelope.Type.OFFLINE_LIST -> hubServices.sync.onListReply(envelope)
+                    Op2Envelope.Type.COMMAND_CONFIRM -> hubServices.onDeviceConfirm(
+                        envelope.id.orEmpty(), envelope.accepted ?: false
+                    )
+                    else -> Unit
+                }
             }
 
             override fun onSyncFrame(frame: Op2Sync.Parsed) {
-                // the offline-sync consumer is the next stage
+                // the parsed frame is available for a future audio archive
+            }
+
+            override fun onSyncNotification(data: ByteArray) {
+                hubServices.sync.onBulkFrame(data)
             }
 
             override fun onDeviceInfo(
@@ -108,6 +132,21 @@ object PinLinkManager {
 
     fun sendTtsChunk(seq: Int, flags: Int, pcm: ByteArray): Boolean =
         client?.sendTtsChunk(seq, flags, pcm) ?: false
+
+    /** A pre-framed 244-byte TTS chunk, used by the downlink helper. */
+    fun sendTtsFrame(frame: ByteArray): Boolean =
+        transport?.writeCharacteristic(
+            com.openpin.protocol.Op2Uuids.TTS, frame,
+            com.openpin.protocol.GattWriteType.NO_RESPONSE
+        ) ?: false
+
+    /** The 20-byte binary resume request on AA05. */
+    fun sendResumeRequest(sessionId: ByteArray, offset: Long): Boolean =
+        transport?.writeCharacteristic(
+            com.openpin.protocol.Op2Uuids.SYNC,
+            com.openpin.protocol.Op2Sync.resumeRequest(sessionId, offset),
+            com.openpin.protocol.GattWriteType.DEFAULT
+        ) ?: false
 
     /** Provision a fresh token: store it, write it to AA06 and re-authenticate. */
     fun provisionToken(): ByteArray? {

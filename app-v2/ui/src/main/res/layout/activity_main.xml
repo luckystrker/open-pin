@@ -171,6 +171,106 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content" />
 
+
+        <!-- live transcript -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="@string/section_transcript"
+            android:textStyle="bold"
+            android:textSize="18sp" />
+
+        <TextView
+            android:id="@+id/text_transcript_partial"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <TextView
+            android:id="@+id/text_transcript_final"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <!-- archive -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="@string/section_archive"
+            android:textStyle="bold"
+            android:textSize="18sp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <EditText
+                android:id="@+id/input_search"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:hint="@string/archive_search_hint"
+                android:importantForAutofill="no"
+                android:inputType="text" />
+
+            <Button
+                android:id="@+id/button_search"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/action_search" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/text_archive"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <!-- agent gateway -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="@string/section_agent"
+            android:textStyle="bold"
+            android:textSize="18sp" />
+
+        <CheckBox
+            android:id="@+id/check_dry_run"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/agent_dry_run" />
+
+        <TextView
+            android:id="@+id/text_endpoints"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <TextView
+            android:id="@+id/text_command"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <!-- offline sync -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="@string/section_sync"
+            android:textStyle="bold"
+            android:textSize="18sp" />
+
+        <Button
+            android:id="@+id/button_sync"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/action_sync_list" />
+
+        <TextView
+            android:id="@+id/text_sync"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
         <TextView
             android:id="@+id/text_error"
             android:layout_width="match_parent"

@@ -70,4 +70,27 @@
     <string name="phase_failed">failed</string>
 
     <string name="error_prefix">%1$s: %2$s</string>
+    <string name="section_transcript">Transcript</string>
+    <string name="transcript_empty">No transcript yet.</string>
+    <string name="section_archive">Archive</string>
+    <string name="archive_search_hint">Ask the archive</string>
+    <string name="action_search">Search</string>
+    <string name="archive_empty">No matching entries.</string>
+    <string name="archive_hits">%1$d entries · cited sessions: %2$s</string>
+    <string name="section_agent">Agent gateway</string>
+    <string name="agent_dry_run">Dry run (log only, no network)</string>
+    <string name="agent_endpoints_empty">No endpoints configured.</string>
+    <string name="agent_endpoint_line">%1$s · %2$s · %3$s</string>
+    <string name="agent_command_line">%1$s · %2$s</string>
+    <string name="agent_confirm_title">Confirm command</string>
+    <string name="agent_confirm_message">%1$s
+
+Endpoint: %2$s
+Policy: %3$s</string>
+    <string name="action_confirm">Confirm</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="section_sync">Offline sync</string>
+    <string name="action_sync_list">List offline sessions</string>
+    <string name="sync_empty">No offline sessions.</string>
+    <string name="sync_progress">%1$s · %2$d / %3$d bytes</string>
 </resources>

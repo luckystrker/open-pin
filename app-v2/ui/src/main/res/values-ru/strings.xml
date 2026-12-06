@@ -70,4 +70,27 @@
     <string name="phase_failed">ошибка</string>
 
     <string name="error_prefix">%1$s: %2$s</string>
+    <string name="section_transcript">Расшифровка</string>
+    <string name="transcript_empty">Расшифровки пока нет.</string>
+    <string name="section_archive">Архив</string>
+    <string name="archive_search_hint">Спросить архив</string>
+    <string name="action_search">Найти</string>
+    <string name="archive_empty">Ничего не найдено.</string>
+    <string name="archive_hits">%1$d записей · сессии: %2$s</string>
+    <string name="section_agent">Шлюз агентов</string>
+    <string name="agent_dry_run">Пробный запуск (без сети)</string>
+    <string name="agent_endpoints_empty">Агенты не настроены.</string>
+    <string name="agent_endpoint_line">%1$s · %2$s · %3$s</string>
+    <string name="agent_command_line">%1$s · %2$s</string>
+    <string name="agent_confirm_title">Подтвердите команду</string>
+    <string name="agent_confirm_message">%1$s
+
+Агент: %2$s
+Политика: %3$s</string>
+    <string name="action_confirm">Подтвердить</string>
+    <string name="action_cancel">Отмена</string>
+    <string name="section_sync">Офлайн-синхронизация</string>
+    <string name="action_sync_list">Список офлайн-сессий</string>
+    <string name="sync_empty">Офлайн-сессий нет.</string>
+    <string name="sync_progress">%1$s · %2$d / %3$d байт</string>
 </resources>

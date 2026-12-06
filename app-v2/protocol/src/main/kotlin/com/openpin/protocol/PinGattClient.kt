@@ -49,6 +49,9 @@ class PinGattClient(
         fun onStatus(status: Op2Status.Status) = Unit
         fun onEnvelope(envelope: Op2Envelope.Envelope) = Unit
         fun onSyncFrame(frame: Op2Sync.Parsed) = Unit
+
+        /** The raw AA05 notification, for a consumer that verifies the CRC itself. */
+        fun onSyncNotification(data: ByteArray) = Unit
         fun onDeviceInfo(manufacturer: String?, model: String?, firmware: String?) = Unit
         fun onBatteryLevel(percent: Int) = Unit
         fun onError(code: String, message: String) = Unit
@@ -368,6 +371,7 @@ class PinGattClient(
     }
 
     private fun onSyncBytes(value: ByteArray) {
+        listener?.onSyncNotification(value)
         val frame = Op2Sync.parse(value) ?: return
         listener?.onSyncFrame(frame)
     }

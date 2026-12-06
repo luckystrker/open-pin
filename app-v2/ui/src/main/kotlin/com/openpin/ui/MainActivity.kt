@@ -6,6 +6,8 @@ import android.os.Build
 import android.os.Bundle
 import android.widget.ArrayAdapter
 import android.widget.Button
+import android.widget.CheckBox
+import android.widget.EditText
 import android.widget.ListView
 import android.widget.TextView
 import android.view.View
@@ -74,6 +76,16 @@ class MainActivity : AppCompatActivity() {
             model.provisionToken()
         }
 
+        findViewById<Button>(R.id.button_search).setOnClickListener {
+            model.searchArchive(findViewById<EditText>(R.id.input_search).text.toString())
+        }
+        findViewById<CheckBox>(R.id.check_dry_run).setOnCheckedChangeListener { _, checked ->
+            model.setDryRun(checked)
+        }
+        findViewById<Button>(R.id.button_sync).setOnClickListener {
+            model.listOfflineSessions()
+        }
+
         observe()
     }
 
@@ -108,6 +120,13 @@ class MainActivity : AppCompatActivity() {
                 launch { model.chunks.collect { renderCapture() } }
                 launch { model.bytes.collect { renderCapture() } }
                 launch { model.lastError.collect { renderError(it) } }
+                launch { model.partial.collect { setText(R.id.text_transcript_partial, it) } }
+                launch { model.finalTranscript.collect { setText(R.id.text_transcript_final, it) } }
+                launch { model.archiveHits.collect { setText(R.id.text_archive, it) } }
+                launch { model.endpoints.collect { setText(R.id.text_endpoints, it) } }
+                launch { model.commandLine.collect { setText(R.id.text_command, it) } }
+                launch { model.syncLine.collect { setText(R.id.text_sync, it) } }
+                launch { model.pendingConfirm.collect { renderConfirmation(it) } }
                 launch {
                     PinLinkManager.envelopes.collect { model.onEnvelope(it) }
                 }
@@ -206,6 +225,31 @@ class MainActivity : AppCompatActivity() {
             )
         }
     }
+
+    private fun setText(id: Int, value: String) {
+        findViewById<TextView>(id).text = value
+    }
+
+    private fun renderConfirmation(command: com.openpin.protocol.gateway.Command?) {
+        if (command == null || lastConfirmId == command.id) return
+        lastConfirmId = command.id
+        androidx.appcompat.app.AlertDialog.Builder(this)
+            .setTitle(R.string.agent_confirm_title)
+            .setMessage(
+                getString(
+                    R.string.agent_confirm_message,
+                    command.utterance,
+                    command.endpointId ?: "",
+                    command.policy.name
+                )
+            )
+            .setPositiveButton(R.string.action_confirm) { _, _ -> model.confirmPending() }
+            .setNegativeButton(R.string.action_cancel) { _, _ -> model.cancelPending() }
+            .setCancelable(false)
+            .show()
+    }
+
+    private var lastConfirmId: String? = null
 
     private fun renderError(error: Pair<String, String>?) {
         findViewById<TextView>(R.id.text_error).text =
