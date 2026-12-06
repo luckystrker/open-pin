@@ -1,8 +1,16 @@
 /* open-pin v2 battery thresholds and discharge curve.
  *
- * Single source of truth for the low-battery boundaries (the v1 review found
- * duplicated thresholds): warn at <= 3.50 V, refuse new capture below 3.30 V,
- * with a small recovery hysteresis so a sagging cell does not flap.
+ * Single source of truth for the low-battery boundary (the first-generation
+ * review found the thresholds duplicated across firmware, docs and app):
+ *
+ *   OP2_BAT_WARN_MV    3500  warn at or below 3.50 V
+ *   OP2_BAT_REFUSE_MV  3300  refuse a new capture at or below 3.30 V
+ *
+ * Both numbers are inclusive: exactly 3.50 V warns and exactly 3.30 V refuses.
+ * The firmware publishes them in the `hello` envelope (low_battery_mv /
+ * refuse_mv) so the phone renders the same boundary instead of keeping its own
+ * copy. Recovery needs hysteresis so a sagging cell does not flap:
+ * the warning clears at 3.60 V and the refusal clears at 3.35 V.
  *
  * Pure C -> host-unit-testable.
  */

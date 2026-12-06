@@ -3,6 +3,7 @@ idf_component_register(
         "main.c"
         "platform.c"
         "nvs_store.c"
+        "flash_ring.c"
         "speech_none.c"
         "hw/audio_i2s.c"
         "hw/audio_mock.c"
@@ -22,6 +23,7 @@ idf_component_register(
         driver
         esp_adc
         esp_driver_usb_serial_jtag
+        esp_partition
         esp_timer
         nvs_flash
         json

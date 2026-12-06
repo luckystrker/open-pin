@@ -19,3 +19,9 @@ CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y
 
 CONFIG_ESP_MAIN_TASK_STACK_SIZE=8192
 CONFIG_LOG_DEFAULT_LEVEL_INFO=y
+
+# Reproducible artifacts: without this the app descriptor embeds __DATE__ and
+# __TIME__, so every clean rebuild produces a different sha256 and the build
+# cannot be verified against a published hash. The firmware version in the
+# descriptor is unaffected.
+CONFIG_APP_COMPILE_TIME_DATE=n

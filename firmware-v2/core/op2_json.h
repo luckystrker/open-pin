@@ -30,6 +30,14 @@
 #define OP2_ID_LEN          40    /* uuid4 string + NUL */
 #define OP2_TEXT_LEN        256
 #define OP2_SHORT_LEN       32
+/* A control envelope travels in one ATT notification, so it can never exceed
+ * the negotiated MTU minus the 3-byte ATT header. Every pin -> phone envelope
+ * this firmware builds stays inside this budget; `offline_list` is paginated
+ * and `error` truncates its message for exactly this reason. */
+#define OP2_CTRL_MAX_BYTES  244
+/* Longest error message that keeps the worst-case error envelope (31-char
+ * code + 36-char session id) inside OP2_CTRL_MAX_BYTES. */
+#define OP2_ERROR_MSG_MAX   96
 
 typedef enum {
     OP2_MSG_UNKNOWN = 0,
@@ -70,6 +78,7 @@ typedef struct {
     char     board[OP2_SHORT_LEN];
     char     fw[OP2_SHORT_LEN];
     uint32_t offset;
+    uint32_t next;
     uint32_t received_bytes;
     uint32_t chunks;
     uint32_t duration_ms;
@@ -78,6 +87,7 @@ typedef struct {
     int32_t  battery_mv;
     int32_t  buffer_used_pct;
     bool     ok;
+    bool     has_ok;               /* "ok" was present in the envelope */
     bool     accepted;
     bool     crc_ok;
     bool     stored_offline;
@@ -92,15 +102,22 @@ const char *op2_err_name(op2_err_t e);
 /* Strict decode. On failure `out` is zeroed and the reason is returned. */
 op2_err_t op2_msg_parse(const char *json, size_t len, op2_msg_t *out);
 
-/* ---- builders (pin -> phone); caller frees with op2_json_free ---- */
+/* ---- builders (pin -> phone); caller frees with op2_json_free ----
+ * `hello` carries the firmware's own low-battery boundary (low_battery_mv /
+ * refuse_mv) so the phone does not keep a second copy of the numbers. The pin
+ * does not echo the app token back: the token is a secret the phone
+ * provisioned, and section 2.4 requires it in the phone -> pin `hello`, which
+ * the pin enforces. */
 char *op2_json_hello(const char *device_id, const char *fw, const char *board,
                      int battery_mv, int buffer_used_pct, const char *transport,
-                     const uint8_t *token, size_t token_len);
+                     const uint8_t *token, size_t token_len,
+                     int low_battery_mv, int refuse_mv);
 char *op2_json_audio_start(const char *session_id, const char *mode, const char *trigger);
 char *op2_json_audio_end(const char *session_id, uint32_t chunks, uint32_t duration_ms,
                          const char *reason, bool stored_offline);
 char *op2_json_command_confirm(const char *command_id, bool accepted);
-char *op2_json_offline_list(const char *sessions_json);
+/* `next_index` > 0 adds "next":N, telling the phone to ask again from N. */
+char *op2_json_offline_list(const char *sessions_json, uint32_t next_index);
 char *op2_json_buffer_full(int used_pct, const char *oldest_session);
 char *op2_json_link_degraded(const char *reason, const char *action);
 char *op2_json_error(const char *code, const char *message, const char *session_id);

@@ -10,6 +10,8 @@
  *     never a silent stop;
  *   - no dead button: every state reacts to a short press, and a long press
  *     cancels whatever is in flight;
+ *   - no dead state: a pipeline failure, an empty TTS stream and the state
+ *     watchdog all return the device to idle after reporting the error;
  *   - capture is never silently lost: when the link drops or degrades the
  *     capture continues on the offline path when the buffer can take it.
  *
@@ -40,8 +42,10 @@ typedef enum {
     OP2_EV_LINK_DOWN,
     OP2_EV_SESSION_TIMEOUT,
     OP2_EV_TTS_START,
+    OP2_EV_TTS_CONFIRM_PROMPT,   /* tts_start with reason=confirm_prompt */
     OP2_EV_TTS_END,
     OP2_EV_PLAYBACK_STOP,
+    OP2_EV_PIPELINE_FAIL,        /* backend/TTS failure reported by the phone */
     OP2_EV_CONFIRM_REQUEST,
     OP2_EV_CONFIRM_TIMEOUT,
     OP2_EV_SYNC_START,
@@ -82,6 +86,7 @@ typedef enum {
     OP2_ACT_SEND_LINK_DEGRADED,
     OP2_ACT_SEND_BUFFER_FULL,
     OP2_ACT_SEND_ERROR,
+    OP2_ACT_SEND_PIPELINE_FAIL,
     OP2_ACT_SPOKEN_LOW_BAT,
     OP2_ACT_SPOKEN_ERROR,
     OP2_ACT_SPOKEN_NO_LINK,
@@ -102,6 +107,7 @@ typedef struct {
     bool     led_ok;         /* privacy LED healthy */
     bool     buffer_ok;      /* offline buffer can take a new session */
     bool     buffer_full_reported;
+    bool     confirm_prompt_playing; /* TTS confirm prompt playing in confirm_wait */
     uint32_t max_session_ms;
     uint32_t confirm_timeout_ms;
     uint32_t watchdog_ms;

@@ -308,20 +308,35 @@ op2_err_t op2_msg_parse(const char *json, size_t len, op2_msg_t *out)
         }
         break;
     case OP2_MSG_TTS_START:
-        if (!get_str(root, "playback_id", out ? out->id : NULL, OP2_ID_LEN, true)) {
+        if (!get_str(root, "playback_id", out ? out->id : NULL, OP2_ID_LEN, true) ||
+            !get_str(root, "reason", out ? out->reason : NULL, OP2_SHORT_LEN, false) ||
+            !get_bool(root, "ok", out ? &out->ok : NULL, false)) {
             rc = OP2_ERR_FIELD;
             goto done;
         }
         break;
     case OP2_MSG_TTS_END:
-        if (!get_str(root, "playback_id", out ? out->id : NULL, OP2_ID_LEN, true)) {
+        if (!get_str(root, "playback_id", out ? out->id : NULL, OP2_ID_LEN, true) ||
+            !get_bool(root, "ok", out ? &out->ok : NULL, false)) {
             rc = OP2_ERR_FIELD;
             goto done;
+        }
+        /* "ok" is optional: an absent field means a normal, successful end.
+         * Only an explicit "ok":false is a failed pipeline. */
+        if (out) {
+            out->has_ok = cJSON_GetObjectItemCaseSensitive(root, "ok") != NULL;
         }
         break;
     case OP2_MSG_OFFLINE_LIST: {
         const cJSON *sessions = cJSON_GetObjectItemCaseSensitive(root, "sessions");
         if (sessions && !cJSON_IsArray(sessions)) {
+            rc = OP2_ERR_FIELD;
+            goto done;
+        }
+        /* optional paging cursor (extension: one reply carries as many
+         * sessions as fit in a single notification) */
+        if (!get_u32(root, "offset", out ? &out->offset : NULL, false) ||
+            !get_u32(root, "next", out ? &out->next : NULL, false)) {
             rc = OP2_ERR_FIELD;
             goto done;
         }
@@ -399,7 +414,8 @@ static cJSON *base(const char *type)
 
 char *op2_json_hello(const char *device_id, const char *fw, const char *board,
                      int battery_mv, int buffer_used_pct, const char *transport,
-                     const uint8_t *token, size_t token_len)
+                     const uint8_t *token, size_t token_len,
+                     int low_battery_mv, int refuse_mv)
 {
     cJSON *r = base("hello");
     cJSON_AddStringToObject(r, "device_id", device_id ? device_id : "");
@@ -408,6 +424,10 @@ char *op2_json_hello(const char *device_id, const char *fw, const char *board,
     cJSON_AddNumberToObject(r, "battery_mv", battery_mv);
     cJSON_AddNumberToObject(r, "buffer_used_pct", buffer_used_pct);
     cJSON_AddStringToObject(r, "transport", transport ? transport : "ble");
+    /* The firmware's low-battery boundary, published so the phone does not
+     * carry a second copy of the numbers. */
+    cJSON_AddNumberToObject(r, "low_battery_mv", low_battery_mv);
+    cJSON_AddNumberToObject(r, "refuse_mv", refuse_mv);
     if (token && token_len == OP2_TOKEN_BYTES) {
         char hex[OP2_TOKEN_HEX_LEN + 1];
         op2_hex_encode(token, token_len, hex);
@@ -449,7 +469,7 @@ char *op2_json_command_confirm(const char *command_id, bool accepted)
     return finish(r);
 }
 
-char *op2_json_offline_list(const char *sessions_json)
+char *op2_json_offline_list(const char *sessions_json, uint32_t next_index)
 {
     cJSON *r = base("offline_list");
     cJSON *arr = NULL;
@@ -463,6 +483,9 @@ char *op2_json_offline_list(const char *sessions_json)
         arr = cJSON_CreateArray();
     }
     cJSON_AddItemToObject(r, "sessions", arr);
+    if (next_index > 0) {
+        cJSON_AddNumberToObject(r, "next", (double)next_index);
+    }
     return finish(r);
 }
 
@@ -486,7 +509,16 @@ char *op2_json_error(const char *code, const char *message, const char *session_
 {
     cJSON *r = base("error");
     cJSON_AddStringToObject(r, "code", code ? code : "ERROR");
-    cJSON_AddStringToObject(r, "message", message ? message : "");
+    /* The envelope must fit one notification, so a long message is cut here
+     * rather than producing an envelope the transport cannot send. */
+    const char *msg = message ? message : "";
+    char trimmed[OP2_ERROR_MSG_MAX + 1];
+    if (strlen(msg) > OP2_ERROR_MSG_MAX) {
+        memcpy(trimmed, msg, OP2_ERROR_MSG_MAX);
+        trimmed[OP2_ERROR_MSG_MAX] = '\0';
+        msg = trimmed;
+    }
+    cJSON_AddStringToObject(r, "message", msg);
     if (session_id && *session_id) {
         cJSON_AddStringToObject(r, "session_id", session_id);
     }

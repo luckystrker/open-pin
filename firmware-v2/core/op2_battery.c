@@ -38,12 +38,12 @@ int op2_battery_pct_from_mv(int mv)
 
 bool op2_battery_capture_allowed(int mv)
 {
-    return mv >= OP2_BAT_REFUSE_MV;
+    return mv > OP2_BAT_REFUSE_MV;   /* refused at or below 3.30 V */
 }
 
 bool op2_battery_warn_needed(int mv)
 {
-    return mv <= OP2_BAT_WARN_MV;
+    return mv <= OP2_BAT_WARN_MV;    /* warned at or below 3.50 V */
 }
 
 op2_bat_level_t op2_battery_eval(op2_bat_state_t *st, int mv)
@@ -58,7 +58,7 @@ op2_bat_level_t op2_battery_eval(op2_bat_state_t *st, int mv)
         }
         break;
     case OP2_BAT_WARN:
-        if (mv < OP2_BAT_REFUSE_MV) {
+        if (mv <= OP2_BAT_REFUSE_MV) {
             next = OP2_BAT_REFUSE;
         } else if (mv >= OP2_BAT_WARN_CLEAR_MV) {
             next = OP2_BAT_OK;
@@ -66,7 +66,7 @@ op2_bat_level_t op2_battery_eval(op2_bat_state_t *st, int mv)
         break;
     case OP2_BAT_OK:
     default:
-        if (mv < OP2_BAT_REFUSE_MV) {
+        if (mv <= OP2_BAT_REFUSE_MV) {
             next = OP2_BAT_REFUSE;
         } else if (mv <= OP2_BAT_WARN_MV) {
             next = OP2_BAT_WARN;

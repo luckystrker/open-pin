@@ -1,11 +1,14 @@
 idf_component_register(
     SRCS
+        "op2_adpcm.c"
         "op2_battery.c"
         "op2_bond.c"
         "op2_core.c"
         "op2_frame.c"
         "op2_json.c"
         "op2_link.c"
+        "op2_nvs_policy.c"
+        "op2_ring.c"
         "op2_sm.c"
         "op2_status.c"
         "op2_sync.c"

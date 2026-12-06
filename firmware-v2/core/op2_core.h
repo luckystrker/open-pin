@@ -34,6 +34,10 @@
 #define OP2_SYNC_MAX_FRAMES       32u    /* per sync_request; resume via offset */
 #define OP2_AUDIO_READ_TIMEOUT_MS 12u
 #define OP2_WATCHDOG_MS           120000u
+/* A tts_start that is followed by no audio is a failed pipeline, not a slow
+ * one: the device reports it and returns to idle instead of waiting for the
+ * state watchdog (review item M4). */
+#define OP2_TTS_START_TIMEOUT_MS  5000u
 
 /* ---------------- BleTransport ---------------- */
 
@@ -138,6 +142,11 @@ typedef struct op2_core {
     bool     capturing;
     bool     capture_offline;
     bool     offline_session_open;
+    bool     offline_full_pending;  /* ring refused a chunk mid-session */
+    /* True once audio_start actually reached the phone. Review item M3: the
+     * session is closed with audio_end whenever the phone was told it exists,
+     * even if the link dropped in the meantime — never a dangling session. */
+    bool     audio_start_sent;
     uint8_t  sid[OP2_SYNC_SID_BYTES];
     char     sid_str[OP2_ID_LEN];
     uint32_t chunks;
@@ -151,6 +160,8 @@ typedef struct op2_core {
     bool     playing;
     char     playback_id[OP2_ID_LEN];
     uint32_t tts_bytes;
+    uint32_t tts_start_ms;      /* when the speaker was opened */
+    uint32_t tts_last_ms;       /* last downlink frame accepted */
 
     /* auth */
     bool     authed;
@@ -171,6 +182,7 @@ typedef struct op2_core {
     uint32_t stat_notify_fail;
     uint32_t stat_offline_chunks;
     uint32_t stat_dropped_chunks;
+    uint32_t stat_ctrl_oversize;   /* envelopes that did not fit one notify */
 
     int      battery_mv;
     bool     charging;

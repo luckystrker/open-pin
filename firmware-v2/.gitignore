@@ -16,3 +16,7 @@ dependencies.lock
 *.pdb
 *.gcda
 *.gcno
+*.obj
+# A POSIX shell redirect to the Windows null device creates a real file called
+# "nul" in the working directory; a stray object file lands there sometimes.
+nul

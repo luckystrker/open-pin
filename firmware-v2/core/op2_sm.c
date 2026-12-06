@@ -14,6 +14,19 @@ static void enter(op2_sm_t *sm, op2_sm_state_t s, uint32_t now_ms)
 {
     sm->state = s;
     sm->state_enter_ms = now_ms;
+    if (s != OP2_SM_CONFIRM_WAIT) {
+        sm->confirm_prompt_playing = false;
+    }
+}
+
+/* A TTS confirm prompt may be playing while the device waits for the button.
+ * Anything that leaves confirm_wait must stop the speaker first. */
+static void stop_prompt(op2_sm_t *sm)
+{
+    if (sm->confirm_prompt_playing) {
+        sm->confirm_prompt_playing = false;
+        emit(sm, OP2_ACT_STOP_PLAYBACK);
+    }
 }
 
 void op2_sm_init(op2_sm_t *sm, uint32_t max_session_ms, uint32_t confirm_timeout_ms,
@@ -172,6 +185,7 @@ static void cancel_activity(op2_sm_t *sm, uint32_t now_ms)
         emit(sm, OP2_ACT_CANCEL_SESSION);
         break;
     case OP2_SM_CONFIRM_WAIT:
+        stop_prompt(sm);
         emit(sm, OP2_ACT_SEND_CONFIRM_CANCEL);
         emit(sm, OP2_ACT_CANCEL_SESSION);
         break;
@@ -200,6 +214,7 @@ void op2_sm_handle(op2_sm_t *sm, op2_sm_event_t ev, uint32_t now_ms)
             end_capture(sm, false, now_ms);
             break;
         case OP2_SM_CONFIRM_WAIT:
+            stop_prompt(sm);
             enter(sm, OP2_SM_WAITING, now_ms);
             emit(sm, OP2_ACT_SEND_CONFIRM_ACCEPT);
             emit(sm, OP2_ACT_LED_SLOW);
@@ -226,6 +241,7 @@ void op2_sm_handle(op2_sm_t *sm, op2_sm_event_t ev, uint32_t now_ms)
             end_capture(sm, false, now_ms);
             break;
         case OP2_SM_CONFIRM_WAIT:
+            stop_prompt(sm);
             enter(sm, OP2_SM_WAITING, now_ms);
             emit(sm, OP2_ACT_SEND_CONFIRM_CANCEL);
             emit(sm, OP2_ACT_LED_SLOW);
@@ -263,6 +279,7 @@ void op2_sm_handle(op2_sm_t *sm, op2_sm_event_t ev, uint32_t now_ms)
             emit(sm, OP2_ACT_STOP_PLAYBACK);
             enter_error(sm, now_ms);
         } else if (sm->state == OP2_SM_CONFIRM_WAIT) {
+            stop_prompt(sm);
             emit(sm, OP2_ACT_SEND_CONFIRM_CANCEL);
             enter_error(sm, now_ms);
         }
@@ -284,13 +301,40 @@ void op2_sm_handle(op2_sm_t *sm, op2_sm_event_t ev, uint32_t now_ms)
         }
         break;
 
+    /* The spoken confirm prompt (review item M2): accepted in confirm_wait,
+     * played on the speaker, and the accept / cancel / timeout semantics are
+     * untouched — the device stays in confirm_wait while the prompt plays. */
+    case OP2_EV_TTS_CONFIRM_PROMPT:
+        if (sm->state == OP2_SM_CONFIRM_WAIT && !sm->confirm_prompt_playing) {
+            sm->confirm_prompt_playing = true;
+            emit(sm, OP2_ACT_START_PLAYBACK);
+        } else {
+            emit(sm, OP2_ACT_SEND_ERROR);
+        }
+        break;
+
     case OP2_EV_TTS_END:
     case OP2_EV_PLAYBACK_STOP:
         if (sm->state == OP2_SM_PLAYING) {
             enter(sm, OP2_SM_IDLE, now_ms);
             emit(sm, OP2_ACT_STOP_PLAYBACK);
             emit(sm, OP2_ACT_LED_OFF);
+        } else if (sm->state == OP2_SM_CONFIRM_WAIT) {
+            stop_prompt(sm);   /* still waiting for the button */
         }
+        break;
+
+    /* Review item M4: a backend or TTS failure must never leave the device in
+     * a state where the button does nothing. Report it and go idle. */
+    case OP2_EV_PIPELINE_FAIL:
+        if (sm->state == OP2_SM_PLAYING) {
+            emit(sm, OP2_ACT_STOP_PLAYBACK);
+        }
+        stop_prompt(sm);
+        abort_capture(sm);
+        emit(sm, OP2_ACT_SEND_PIPELINE_FAIL);
+        enter(sm, OP2_SM_IDLE, now_ms);
+        emit(sm, OP2_ACT_LED_OFF);
         break;
 
     case OP2_EV_CONFIRM_REQUEST:
@@ -306,6 +350,7 @@ void op2_sm_handle(op2_sm_t *sm, op2_sm_event_t ev, uint32_t now_ms)
 
     case OP2_EV_CONFIRM_TIMEOUT:
         if (sm->state == OP2_SM_CONFIRM_WAIT) {
+            stop_prompt(sm);
             enter(sm, OP2_SM_WAITING, now_ms);
             emit(sm, OP2_ACT_SEND_CONFIRM_CANCEL);
             emit(sm, OP2_ACT_LED_SLOW);
@@ -338,6 +383,7 @@ void op2_sm_handle(op2_sm_t *sm, op2_sm_event_t ev, uint32_t now_ms)
         if (sm->state == OP2_SM_PLAYING) {
             emit(sm, OP2_ACT_STOP_PLAYBACK);
         }
+        stop_prompt(sm);
         abort_capture(sm);
         enter_error(sm, now_ms);
         emit(sm, OP2_ACT_SPOKEN_ERROR);
@@ -400,14 +446,18 @@ void op2_sm_handle(op2_sm_t *sm, op2_sm_event_t ev, uint32_t now_ms)
         break;
 
     case OP2_EV_WATCHDOG:
+        /* Review item M4: the watchdog reports the error and returns the
+         * device to idle, so a stuck pipeline can never leave a dead button. */
         if (op2_sm_watchdog_expired(sm, now_ms)) {
             if (sm->state == OP2_SM_PLAYING) {
                 emit(sm, OP2_ACT_STOP_PLAYBACK);
             }
+            stop_prompt(sm);
             abort_capture(sm);
-            enter_error(sm, now_ms);
             emit(sm, OP2_ACT_WATCHDOG_RESET);
             emit(sm, OP2_ACT_SPOKEN_ERROR);
+            enter(sm, OP2_SM_IDLE, now_ms);
+            emit(sm, OP2_ACT_LED_OFF);
         }
         break;
     }

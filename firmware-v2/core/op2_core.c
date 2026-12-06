@@ -15,8 +15,17 @@ static void send_control(op2_core_t *c, char *json)
     if (!json) {
         return;
     }
+    size_t n = strlen(json);
+    /* A control envelope travels in one ATT notification. An envelope that
+     * does not fit is counted and dropped rather than truncated into invalid
+     * JSON; every envelope this firmware builds is sized to fit. */
+    if (n > OP2_CTRL_MAX_BYTES) {
+        c->stat_ctrl_oversize++;
+        op2_json_free(json);
+        return;
+    }
     if (c->tp && c->tp->notify_control) {
-        c->tp->notify_control(c->tp->ctx, json, strlen(json));
+        c->tp->notify_control(c->tp->ctx, json, n);
     }
     op2_json_free(json);
 }
@@ -144,8 +153,18 @@ static bool offline_write(op2_core_t *c, const uint8_t *pcm, size_t len, uint32_
     if (!offline_ensure_session(c, now_ms)) {
         return false;
     }
-    if (!c->offline->write ||
-        c->offline->write(c->offline->ctx, pcm, len) != OP2_OFFLINE_OK) {
+    if (!c->offline->write) {
+        return false;
+    }
+    int rc = c->offline->write(c->offline->ctx, pcm, len);
+    if (rc == OP2_OFFLINE_FULL) {
+        /* the ring ran out of sectors mid-session: report it as a full buffer
+         * so the capture stops with a buffer_full notice instead of silently
+         * dropping audio */
+        c->offline_full_pending = true;
+        return false;
+    }
+    if (rc != OP2_OFFLINE_OK) {
         return false;
     }
     c->stat_offline_chunks++;
@@ -170,6 +189,10 @@ static void flush_pending(op2_core_t *c, bool last, uint32_t now_ms)
         }
         c->stat_dropped_chunks++;
         op2_seq_add_flags(&c->tx_seq, OP2_FLAG_GAP);
+        if (c->offline_full_pending) {
+            c->offline_full_pending = false;
+            op2_core_event(c, OP2_EV_BUFFER_FULL, now_ms);
+        }
         return;
     }
 
@@ -206,6 +229,7 @@ static void capture_start(op2_core_t *c, uint32_t now_ms)
     c->capture_start_ms = now_ms;
     c->capture_offline = c->sm.capture_offline;
     c->offline_session_open = false;
+    c->audio_start_sent = false;
     c->capturing = true;
 
     if (c->audio->start_capture(c->audio->ctx) != 0) {
@@ -222,6 +246,7 @@ static void capture_start(op2_core_t *c, uint32_t now_ms)
     if (c->link_usable) {
         send_control(c, op2_json_audio_start(c->sid_str, c->sm.capture_mode,
                                              c->sm.capture_trigger));
+        c->audio_start_sent = true;
     }
 }
 
@@ -248,10 +273,14 @@ static void capture_stop(op2_core_t *c, uint32_t now_ms)
 static void send_audio_end(op2_core_t *c, const char *reason, uint32_t now_ms)
 {
     uint32_t duration = (uint32_t)(now_ms - c->capture_start_ms);
-    if (c->link_usable || c->tp == NULL) {
+    /* Review item M3: close the session whenever the phone was told it exists.
+     * A capture that never announced itself (offline, no link) cannot leave a
+     * dangling session; the phone finds it through offline_list instead. */
+    if (c->audio_start_sent || c->link_usable || c->tp == NULL) {
         send_control(c, op2_json_audio_end(c->sid_str, c->chunks, duration, reason,
                                            c->capture_offline));
     }
+    c->audio_start_sent = false;
 }
 
 /* ---------------- action execution ---------------- */
@@ -314,6 +343,8 @@ static void run_actions(op2_core_t *c, uint32_t now_ms)
         case OP2_ACT_START_PLAYBACK:
             c->playing = true;
             c->tts_bytes = 0;
+            c->tts_start_ms = now_ms;
+            c->tts_last_ms = now_ms;
             op2_seq_init(&c->rx_seq);
             if (c->audio->start_playback &&
                 c->audio->start_playback(c->audio->ctx) != 0) {
@@ -356,6 +387,10 @@ static void run_actions(op2_core_t *c, uint32_t now_ms)
         case OP2_ACT_SEND_ERROR:
             send_error(c, "BAD_STATE", "request not valid in this state", NULL);
             break;
+        case OP2_ACT_SEND_PIPELINE_FAIL:
+            send_error(c, "PIPELINE_FAILED",
+                       "the pipeline reported a failure; returning to idle", c->sid_str);
+            break;
 
         case OP2_ACT_SPOKEN_LOW_BAT:       say(c, OP2_PROMPT_LOW_BATTERY); break;
         case OP2_ACT_SPOKEN_ERROR:         say(c, OP2_PROMPT_ERROR); break;
@@ -379,6 +414,11 @@ static void run_actions(op2_core_t *c, uint32_t now_ms)
     c->action_depth--;
     if (led_fault) {
         op2_core_event(c, OP2_EV_LED_FAULT, now_ms);
+    }
+    /* The state machine may have re-routed an in-flight capture (link drop or
+     * degrade). Mirror that here so the next chunk goes to the right path. */
+    if (c->capturing) {
+        c->capture_offline = c->sm.capture_offline;
     }
     status_push(c, now_ms, false);
 }
@@ -477,7 +517,14 @@ void op2_core_tick(op2_core_t *c, uint32_t now_ms)
     if (c->offline && c->offline->can_fit) {
         bool fit = c->offline->can_fit(c->offline->ctx);
         if (!fit && c->sm.buffer_ok) {
-            op2_core_event(c, OP2_EV_BUFFER_FULL, now_ms);
+            /* Only announce a full buffer when the buffer is what the capture
+             * depends on. A live capture that is streaming fine must not be
+             * interrupted by a storage notice. */
+            if (!c->capturing || c->capture_offline) {
+                op2_core_event(c, OP2_EV_BUFFER_FULL, now_ms);
+            } else {
+                c->sm.buffer_ok = false;
+            }
         } else if (fit) {
             c->sm.buffer_ok = true;
             c->sm.buffer_full_reported = false;
@@ -486,6 +533,11 @@ void op2_core_tick(op2_core_t *c, uint32_t now_ms)
     if (c->capturing && c->sm.max_session_ms &&
         (uint32_t)(now_ms - c->capture_start_ms) >= c->sm.max_session_ms) {
         op2_core_event(c, OP2_EV_SESSION_TIMEOUT, now_ms);
+    }
+    /* A speaker that was opened but never fed is a failed pipeline. */
+    if (c->playing && OP2_TTS_START_TIMEOUT_MS &&
+        (uint32_t)(now_ms - c->tts_last_ms) >= OP2_TTS_START_TIMEOUT_MS) {
+        op2_core_event(c, OP2_EV_PIPELINE_FAIL, now_ms);
     }
     if (c->sm.state == OP2_SM_CONFIRM_WAIT && c->sm.confirm_timeout_ms &&
         (uint32_t)(now_ms - c->sm.confirm_start_ms) >= c->sm.confirm_timeout_ms) {
@@ -540,13 +592,15 @@ void op2_core_on_link(op2_core_t *c, bool connected, bool bonded, bool encrypted
                                  now_ms);
     }
     /* pin -> phone hello (the phone answers with hello_ack and must send its
-     * own hello carrying the app token) */
+     * own hello carrying the app token). The low-battery boundary travels
+     * with it so the phone does not keep a second copy of the numbers. */
     send_control(c, op2_json_hello(c->bond.device_name, c->fw_str, c->board,
                                    c->battery_mv,
                                    c->offline && c->offline->used_pct
                                        ? c->offline->used_pct(c->offline->ctx)
                                        : 0,
-                                   "ble", NULL, 0));
+                                   "ble", NULL, 0,
+                                   OP2_BAT_WARN_MV, OP2_BAT_REFUSE_MV));
     status_push(c, now_ms, true);
 }
 
@@ -709,23 +763,41 @@ void op2_core_on_control(op2_core_t *c, const char *json, size_t len, uint32_t n
 
     case OP2_MSG_TTS_START:
         snprintf(c->playback_id, sizeof(c->playback_id), "%s", m.id);
-        op2_core_event(c, OP2_EV_TTS_START, now_ms);
+        /* A prompt for the pending confirmation is played without leaving
+         * confirm_wait, so accept / cancel / timeout keep working. */
+        if (strcmp(m.reason, "confirm_prompt") == 0) {
+            op2_core_event(c, OP2_EV_TTS_CONFIRM_PROMPT, now_ms);
+        } else {
+            op2_core_event(c, OP2_EV_TTS_START, now_ms);
+        }
         break;
 
     case OP2_MSG_TTS_END:
-        op2_core_event(c, OP2_EV_TTS_END, now_ms);
+        if (m.has_ok && !m.ok) {
+            /* "ok":false is a successful exchange that produced no audio */
+            op2_core_event(c, OP2_EV_PIPELINE_FAIL, now_ms);
+        } else {
+            op2_core_event(c, OP2_EV_TTS_END, now_ms);
+        }
         break;
 
     case OP2_MSG_OFFLINE_LIST: {
-        char buf[512];
+        /* One reply carries as many sessions as fit in a single notification;
+         * "next" tells the phone where to ask again. */
+        size_t budget = OP2_CTRL_MAX_BYTES - 64u;
+        if (budget < 96u) {
+            budget = 96u;
+        }
+        char buf[OP2_CTRL_MAX_BYTES];
         buf[0] = '\0';
+        uint32_t next = 0;
         if (c->offline && c->offline->list) {
-            c->offline->list(c->offline->ctx, buf, sizeof(buf));
+            c->offline->list(c->offline->ctx, m.offset, buf, budget, &next);
         }
         if (buf[0] == '\0') {
             snprintf(buf, sizeof(buf), "[]");
         }
-        send_control(c, op2_json_offline_list(buf));
+        send_control(c, op2_json_offline_list(buf, next));
         break;
     }
 
@@ -745,8 +817,14 @@ void op2_core_on_control(op2_core_t *c, const char *json, size_t len, uint32_t n
             send_error(c, "BAD_FIELD", "session_id is not a uuid4", NULL);
             break;
         }
-        if (c->offline && c->offline->mark_synced) {
-            c->offline->mark_synced(c->offline->ctx, sid, m.crc_ok);
+        int rc = (c->offline && c->offline->mark_synced)
+                     ? c->offline->mark_synced(c->offline->ctx, sid, m.crc_ok)
+                     : OP2_OFFLINE_UNSUPPORTED;
+        if (rc != OP2_OFFLINE_OK) {
+            send_error(c, "OFFLINE_UNAVAILABLE", "session not available for ack", NULL);
+        } else if (!m.crc_ok) {
+            send_error(c, "CRC_MISMATCH", "re-request from the last good offset",
+                       m.session_id);
         }
         break;
     }
@@ -757,8 +835,15 @@ void op2_core_on_control(op2_core_t *c, const char *json, size_t len, uint32_t n
             send_error(c, "BAD_FIELD", "session_id is not a uuid4", NULL);
             break;
         }
-        if (c->offline && c->offline->delete) {
-            c->offline->delete(c->offline->ctx, sid);
+        int rc = (c->offline && c->offline->delete)
+                     ? c->offline->delete(c->offline->ctx, sid)
+                     : OP2_OFFLINE_UNSUPPORTED;
+        if (rc == OP2_OFFLINE_NOT_SYNCED) {
+            /* delete-after-ack, never before */
+            send_error(c, "DELETE_BEFORE_ACK",
+                       "session is not acknowledged yet", m.session_id);
+        } else if (rc != OP2_OFFLINE_OK) {
+            send_error(c, "OFFLINE_UNAVAILABLE", "session not found", m.session_id);
         }
         break;
     }
@@ -768,8 +853,14 @@ void op2_core_on_control(op2_core_t *c, const char *json, size_t len, uint32_t n
     case OP2_MSG_COMMAND_CONFIRM:
     case OP2_MSG_BUFFER_FULL:
     case OP2_MSG_LINK_DEGRADED:
-    case OP2_MSG_ERROR:
         send_error(c, "NOT_ACCEPTED", "pin-owned envelope", NULL);
+        break;
+
+    case OP2_MSG_ERROR:
+        /* The phone reporting a backend or TTS failure is actionable: the
+         * device must not sit in a dead state waiting for audio that will
+         * never arrive. */
+        op2_core_event(c, OP2_EV_PIPELINE_FAIL, now_ms);
         break;
 
     default:
@@ -800,10 +891,12 @@ void op2_core_on_tts(op2_core_t *c, const uint8_t *data, size_t len, uint32_t no
     if (!c->playing || !c->audio || !c->audio->write) {
         return;   /* no tts_start yet */
     }
+    /* Any accepted frame proves the speaker path is being fed; the stall
+     * detector in op2_core_tick() uses this timestamp. */
+    c->tts_last_ms = now_ms;
     if (c->audio->write(c->audio->ctx, pcm, pcm_len) == 0) {
         c->tts_bytes += (uint32_t)pcm_len;
     }
-    (void)now_ms;
 }
 
 void op2_core_on_sync(op2_core_t *c, const uint8_t *data, size_t len, uint32_t now_ms)

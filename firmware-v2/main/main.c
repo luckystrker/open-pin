@@ -13,6 +13,7 @@
 #include <string.h>
 
 #include "ble/ble.h"
+#include "flash_ring.h"
 #include "hw/audio_if.h"
 #include "hw/battery_adc.h"
 #include "hw/button.h"
@@ -112,6 +113,15 @@ void app_main(void)
     }
     battery_adc_init();
 
+    /* The offline buffer is part of the capture path: with no link the device
+     * records to flash instead of dropping the audio, so a missing or unusable
+     * audio_buf partition must not be papered over with a stub. */
+    if (flash_ring_init() != 0) {
+        ESP_LOGE(TAG, "offline buffer unavailable: refusing to boot, a capture "
+                      "without a link would silently lose audio");
+        return;
+    }
+
     const op2_audio_if_t *audio = audio_if_create();
     if (!audio) {
         ESP_LOGE(TAG, "audio transport unavailable");
@@ -126,7 +136,7 @@ void app_main(void)
     op2_random_t rnd = { .ctx = NULL, .bytes = rnd_bytes };
 
     op2_core_init(&s_core, ble_transport(), audio, led_if(), speech_if(),
-                  op2_offline_stub(), nvs_store_if(), rnd, name, BOARD_NAME,
+                  flash_ring_offline(), nvs_store_if(), rnd, name, BOARD_NAME,
                   OP2_FW_MAJOR, OP2_FW_MINOR, platform_now_ms());
 
     /* Build-time defaults; the app can override them over AA07 provisioning. */

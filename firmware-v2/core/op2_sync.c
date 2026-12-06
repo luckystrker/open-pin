@@ -97,8 +97,7 @@ bool op2_sync_frame_parse(const uint8_t *data, size_t len, op2_sync_hdr_t *h,
 
 /* ---------------- offline hook stub ---------------- */
 
-static int stub_begin(void *ctx, const uint8_t sid[OP2_SYNC_SID_BYTES], uint32_t ts_ms)
-{
+static int stub_begin(void *ctx, const uint8_t sid[OP2_SYNC_SID_BYTES], uint32_t ts_ms){
     (void)ctx; (void)sid; (void)ts_ms;
     return OP2_OFFLINE_UNSUPPORTED;
 }
@@ -136,9 +135,14 @@ static int stub_oldest(void *ctx, char *sid_out, size_t cap)
     return OP2_OFFLINE_UNSUPPORTED;
 }
 
-static int stub_list(void *ctx, char *json_array_out, size_t cap)
+static int stub_list(void *ctx, uint32_t start_index, char *json_array_out, size_t cap,
+                     uint32_t *next_index)
 {
     (void)ctx;
+    (void)start_index;
+    if (next_index) {
+        *next_index = 0;
+    }
     if (json_array_out && cap >= 3) {
         json_array_out[0] = '[';
         json_array_out[1] = ']';
