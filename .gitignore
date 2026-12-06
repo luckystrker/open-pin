@@ -32,3 +32,8 @@ build/
 Thumbs.db
 .vscode/
 .idea/
+# Slicer scratch output — the 3MF project files are the deliverable, machine
+# specific G-code is never committed
+result.json
+*.gcode
+*.gcode.md5
