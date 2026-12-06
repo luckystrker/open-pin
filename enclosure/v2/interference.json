@@ -3,1798 +3,4086 @@
     {
       "a": "battery_502535",
       "b": "mic_INMP441",
-      "clearance_mm": 0.4,
-      "result": "PASS",
-      "note": "axis x"
+      "kind": "module/module",
+      "clearance_mm": 0.0,
+      "result": "PASS (CONTACT)",
+      "overlap_mm3": 0.0,
+      "note": ""
     },
     {
       "a": "battery_502535",
       "b": "jst_ph_mated",
-      "clearance_mm": 3.1,
+      "kind": "module/module",
+      "clearance_mm": 3.8,
       "result": "PASS",
-      "note": "axis x"
+      "overlap_mm3": 0.0,
+      "note": ""
     },
     {
       "a": "battery_502535",
       "b": "slide_switch",
+      "kind": "module/module",
       "clearance_mm": 1.5,
       "result": "PASS",
-      "note": "axis x"
+      "overlap_mm3": 0.0,
+      "note": ""
     },
     {
       "a": "battery_502535",
       "b": "xiao_esp32s3",
-      "clearance_mm": 0.5,
-      "result": "PASS",
-      "note": "axis z"
-    },
-    {
-      "a": "battery_502535",
-      "b": "amp_MAX98357A",
-      "clearance_mm": 4.2,
-      "result": "PASS",
-      "note": "axis z"
-    },
-    {
-      "a": "battery_502535",
-      "b": "speaker_20mm",
-      "clearance_mm": 1.4,
-      "result": "PASS",
-      "note": "axis z"
-    },
-    {
-      "a": "battery_502535",
-      "b": "tact_button",
-      "clearance_mm": 3.0,
-      "result": "PASS",
-      "note": "axis x"
-    },
-    {
-      "a": "battery_502535",
-      "b": "led_3mm",
-      "clearance_mm": 4.5,
-      "result": "PASS",
-      "note": "axis x"
-    },
-    {
-      "a": "battery_502535",
-      "b": "insert_1",
-      "clearance_mm": 2.9,
-      "result": "PASS",
-      "note": "axis z"
-    },
-    {
-      "a": "battery_502535",
-      "b": "insert_2",
-      "clearance_mm": 2.9,
-      "result": "PASS",
-      "note": "axis z"
-    },
-    {
-      "a": "battery_502535",
-      "b": "insert_3",
-      "clearance_mm": 6.0,
-      "result": "PASS",
-      "note": "axis x"
-    },
-    {
-      "a": "battery_502535",
-      "b": "insert_4",
-      "clearance_mm": 6.0,
-      "result": "PASS",
-      "note": "axis x"
-    },
-    {
-      "a": "mic_INMP441",
-      "b": "jst_ph_mated",
-      "clearance_mm": 2.1,
-      "result": "PASS",
-      "note": "axis y"
-    },
-    {
-      "a": "mic_INMP441",
-      "b": "slide_switch",
-      "clearance_mm": 3.2,
-      "result": "PASS",
-      "note": "axis y"
-    },
-    {
-      "a": "mic_INMP441",
-      "b": "xiao_esp32s3",
-      "clearance_mm": 3.8,
-      "result": "PASS",
-      "note": "axis z"
-    },
-    {
-      "a": "mic_INMP441",
-      "b": "amp_MAX98357A",
-      "clearance_mm": 7.5,
-      "result": "PASS",
-      "note": "axis z"
-    },
-    {
-      "a": "mic_INMP441",
-      "b": "speaker_20mm",
-      "clearance_mm": 17.0,
-      "result": "PASS",
-      "note": "axis x"
-    },
-    {
-      "a": "mic_INMP441",
-      "b": "tact_button",
-      "clearance_mm": 5.6,
-      "result": "PASS",
-      "note": "axis z"
-    },
-    {
-      "a": "mic_INMP441",
-      "b": "led_3mm",
-      "clearance_mm": 5.2,
-      "result": "PASS",
-      "note": "axis z"
-    },
-    {
-      "a": "mic_INMP441",
-      "b": "insert_1",
-      "clearance_mm": 34.0,
-      "result": "PASS",
-      "note": "axis x"
-    },
-    {
-      "a": "mic_INMP441",
-      "b": "insert_2",
-      "clearance_mm": 34.0,
-      "result": "PASS",
-      "note": "axis x"
-    },
-    {
-      "a": "mic_INMP441",
-      "b": "insert_3",
-      "clearance_mm": 6.2,
-      "result": "PASS",
-      "note": "axis z"
-    },
-    {
-      "a": "mic_INMP441",
-      "b": "insert_4",
-      "clearance_mm": 6.2,
-      "result": "PASS",
-      "note": "axis z"
-    },
-    {
-      "a": "mic_INMP441",
-      "b": "metal_clip",
-      "clearance_mm": 1.8,
-      "result": "PASS",
-      "note": "axis x"
-    },
-    {
-      "a": "jst_ph_mated",
-      "b": "slide_switch",
-      "clearance_mm": 18.3,
-      "result": "PASS",
-      "note": "axis y"
-    },
-    {
-      "a": "jst_ph_mated",
-      "b": "xiao_esp32s3",
-      "clearance_mm": 1.8,
-      "result": "PASS",
-      "note": "axis x"
-    },
-    {
-      "a": "jst_ph_mated",
-      "b": "amp_MAX98357A",
-      "clearance_mm": 1.7,
-      "result": "PASS",
-      "note": "axis z"
-    },
-    {
-      "a": "jst_ph_mated",
-      "b": "speaker_20mm",
-      "clearance_mm": 19.7,
-      "result": "PASS",
-      "note": "axis x"
-    },
-    {
-      "a": "jst_ph_mated",
-      "b": "tact_button",
-      "clearance_mm": 10.1,
-      "result": "PASS",
-      "note": "axis y"
-    },
-    {
-      "a": "jst_ph_mated",
-      "b": "led_3mm",
-      "clearance_mm": 2.6,
-      "result": "PASS",
-      "note": "axis y"
-    },
-    {
-      "a": "jst_ph_mated",
-      "b": "insert_1",
-      "clearance_mm": 36.7,
-      "result": "PASS",
-      "note": "axis x"
-    },
-    {
-      "a": "jst_ph_mated",
-      "b": "insert_2",
-      "clearance_mm": 36.7,
-      "result": "PASS",
-      "note": "axis x"
-    },
-    {
-      "a": "jst_ph_mated",
-      "b": "insert_3",
-      "clearance_mm": 0.4,
-      "result": "PASS",
-      "note": "axis z"
-    },
-    {
-      "a": "jst_ph_mated",
-      "b": "insert_4",
-      "clearance_mm": 18.04,
-      "result": "PASS",
-      "note": "axis y"
-    },
-    {
-      "a": "jst_ph_mated",
-      "b": "metal_clip",
-      "clearance_mm": 4.72,
-      "result": "PASS",
-      "note": "axis y"
-    },
-    {
-      "a": "slide_switch",
-      "b": "xiao_esp32s3",
-      "clearance_mm": 2.0,
-      "result": "PASS",
-      "note": "axis z"
-    },
-    {
-      "a": "slide_switch",
-      "b": "amp_MAX98357A",
-      "clearance_mm": 5.7,
-      "result": "PASS",
-      "note": "axis z"
-    },
-    {
-      "a": "slide_switch",
-      "b": "speaker_20mm",
-      "clearance_mm": 18.1,
-      "result": "PASS",
-      "note": "axis x"
-    },
-    {
-      "a": "slide_switch",
-      "b": "tact_button",
-      "clearance_mm": 3.8,
-      "result": "PASS",
-      "note": "axis z"
-    },
-    {
-      "a": "slide_switch",
-      "b": "led_3mm",
-      "clearance_mm": 12.7,
-      "result": "PASS",
-      "note": "axis y"
-    },
-    {
-      "a": "slide_switch",
-      "b": "insert_1",
-      "clearance_mm": 35.1,
-      "result": "PASS",
-      "note": "axis x"
-    },
-    {
-      "a": "slide_switch",
-      "b": "insert_2",
-      "clearance_mm": 35.1,
-      "result": "PASS",
-      "note": "axis x"
-    },
-    {
-      "a": "slide_switch",
-      "b": "insert_3",
-      "clearance_mm": 18.9,
-      "result": "PASS",
-      "note": "axis y"
-    },
-    {
-      "a": "slide_switch",
-      "b": "insert_4",
-      "clearance_mm": 4.4,
-      "result": "PASS",
-      "note": "axis z"
-    },
-    {
-      "a": "slide_switch",
-      "b": "metal_clip",
-      "clearance_mm": 5.58,
-      "result": "PASS",
-      "note": "axis y"
-    },
-    {
-      "a": "xiao_esp32s3",
-      "b": "amp_MAX98357A",
-      "clearance_mm": 0.2,
-      "result": "PASS (TIGHT)",
-      "note": "axis z"
-    },
-    {
-      "a": "xiao_esp32s3",
-      "b": "speaker_20mm",
-      "clearance_mm": 0.1,
-      "result": "PASS (TIGHT)",
-      "note": "axis x"
-    },
-    {
-      "a": "xiao_esp32s3",
-      "b": "tact_button",
-      "clearance_mm": 1.7,
-      "result": "PASS",
-      "note": "axis x"
-    },
-    {
-      "a": "xiao_esp32s3",
-      "b": "led_3mm",
-      "clearance_mm": 3.2,
-      "result": "PASS",
-      "note": "axis x"
-    },
-    {
-      "a": "xiao_esp32s3",
-      "b": "insert_1",
-      "clearance_mm": 17.1,
-      "result": "PASS",
-      "note": "axis x"
-    },
-    {
-      "a": "xiao_esp32s3",
-      "b": "insert_2",
-      "clearance_mm": 17.1,
-      "result": "PASS",
-      "note": "axis x"
-    },
-    {
-      "a": "xiao_esp32s3",
-      "b": "insert_3",
-      "clearance_mm": 4.7,
-      "result": "PASS",
-      "note": "axis x"
-    },
-    {
-      "a": "xiao_esp32s3",
-      "b": "insert_4",
-      "clearance_mm": 4.7,
-      "result": "PASS",
-      "note": "axis x"
-    },
-    {
-      "a": "xiao_esp32s3",
-      "b": "metal_clip",
-      "clearance_mm": 6.1,
-      "result": "PASS",
-      "note": "axis z"
-    },
-    {
-      "a": "amp_MAX98357A",
-      "b": "speaker_20mm",
-      "clearance_mm": 0.2,
-      "result": "PASS (TIGHT)",
-      "note": "axis x"
-    },
-    {
-      "a": "amp_MAX98357A",
-      "b": "tact_button",
-      "clearance_mm": 0.4,
-      "result": "PASS",
-      "note": "axis x"
-    },
-    {
-      "a": "amp_MAX98357A",
-      "b": "led_3mm",
-      "clearance_mm": 1.9,
-      "result": "PASS",
-      "note": "axis x"
-    },
-    {
-      "a": "amp_MAX98357A",
-      "b": "insert_1",
-      "clearance_mm": 17.2,
-      "result": "PASS",
-      "note": "axis x"
-    },
-    {
-      "a": "amp_MAX98357A",
-      "b": "insert_2",
-      "clearance_mm": 17.2,
-      "result": "PASS",
-      "note": "axis x"
-    },
-    {
-      "a": "amp_MAX98357A",
-      "b": "insert_3",
-      "clearance_mm": 3.4,
-      "result": "PASS",
-      "note": "axis x"
-    },
-    {
-      "a": "amp_MAX98357A",
-      "b": "insert_4",
-      "clearance_mm": 3.4,
-      "result": "PASS",
-      "note": "axis x"
-    },
-    {
-      "a": "amp_MAX98357A",
-      "b": "metal_clip",
-      "clearance_mm": 9.8,
-      "result": "PASS",
-      "note": "axis z"
-    },
-    {
-      "a": "speaker_20mm",
-      "b": "tact_button",
-      "clearance_mm": 19.6,
-      "result": "PASS",
-      "note": "axis x"
-    },
-    {
-      "a": "speaker_20mm",
-      "b": "led_3mm",
-      "clearance_mm": 21.1,
-      "result": "PASS",
-      "note": "axis x"
-    },
-    {
-      "a": "speaker_20mm",
-      "b": "insert_1",
-      "clearance_mm": 1.576,
-      "result": "PASS",
-      "note": "radial"
-    },
-    {
-      "a": "speaker_20mm",
-      "b": "insert_2",
-      "clearance_mm": 1.576,
-      "result": "PASS",
-      "note": "radial"
-    },
-    {
-      "a": "speaker_20mm",
-      "b": "insert_3",
-      "clearance_mm": 24.329,
-      "result": "PASS",
-      "note": "radial"
-    },
-    {
-      "a": "speaker_20mm",
-      "b": "insert_4",
-      "clearance_mm": 24.329,
-      "result": "PASS",
-      "note": "radial"
-    },
-    {
-      "a": "speaker_20mm",
-      "b": "metal_clip",
-      "clearance_mm": 7.0,
-      "result": "PASS",
-      "note": "axis z"
-    },
-    {
-      "a": "tact_button",
-      "b": "led_3mm",
-      "clearance_mm": 4.5,
-      "result": "PASS",
-      "note": "axis y"
-    },
-    {
-      "a": "tact_button",
-      "b": "insert_1",
-      "clearance_mm": 36.6,
-      "result": "PASS",
-      "note": "axis x"
-    },
-    {
-      "a": "tact_button",
-      "b": "insert_2",
-      "clearance_mm": 36.6,
-      "result": "PASS",
-      "note": "axis x"
-    },
-    {
-      "a": "tact_button",
-      "b": "insert_3",
-      "clearance_mm": 10.7,
-      "result": "PASS",
-      "note": "axis y"
-    },
-    {
-      "a": "tact_button",
-      "b": "insert_4",
-      "clearance_mm": 1.94,
-      "result": "PASS",
-      "note": "axis y"
-    },
-    {
-      "a": "tact_button",
-      "b": "metal_clip",
-      "clearance_mm": 7.9,
-      "result": "PASS",
-      "note": "axis z"
-    },
-    {
-      "a": "led_3mm",
-      "b": "insert_1",
-      "clearance_mm": 38.1,
-      "result": "PASS",
-      "note": "axis x"
-    },
-    {
-      "a": "led_3mm",
-      "b": "insert_2",
-      "clearance_mm": 38.1,
-      "result": "PASS",
-      "note": "axis x"
-    },
-    {
-      "a": "led_3mm",
-      "b": "insert_3",
-      "clearance_mm": 3.2,
-      "result": "PASS",
-      "note": "axis y"
-    },
-    {
-      "a": "led_3mm",
-      "b": "insert_4",
-      "clearance_mm": 12.44,
-      "result": "PASS",
-      "note": "axis y"
-    },
-    {
-      "a": "led_3mm",
-      "b": "metal_clip",
-      "clearance_mm": 7.5,
-      "result": "PASS",
-      "note": "axis z"
-    },
-    {
-      "a": "insert_1",
-      "b": "insert_2",
-      "clearance_mm": 18.64,
-      "result": "PASS",
-      "note": "axis y"
-    },
-    {
-      "a": "insert_1",
-      "b": "insert_3",
-      "clearance_mm": 39.6,
-      "result": "PASS",
-      "note": "axis x"
-    },
-    {
-      "a": "insert_1",
-      "b": "insert_4",
-      "clearance_mm": 39.6,
-      "result": "PASS",
-      "note": "axis x"
-    },
-    {
-      "a": "insert_1",
-      "b": "metal_clip",
-      "clearance_mm": 8.5,
-      "result": "PASS",
-      "note": "axis z"
-    },
-    {
-      "a": "insert_2",
-      "b": "insert_3",
-      "clearance_mm": 39.6,
-      "result": "PASS",
-      "note": "axis x"
-    },
-    {
-      "a": "insert_2",
-      "b": "insert_4",
-      "clearance_mm": 39.6,
-      "result": "PASS",
-      "note": "axis x"
-    },
-    {
-      "a": "insert_2",
-      "b": "metal_clip",
-      "clearance_mm": 8.5,
-      "result": "PASS",
-      "note": "axis z"
-    },
-    {
-      "a": "insert_3",
-      "b": "insert_4",
-      "clearance_mm": 18.64,
-      "result": "PASS",
-      "note": "axis y"
-    },
-    {
-      "a": "insert_3",
-      "b": "metal_clip",
-      "clearance_mm": 8.5,
-      "result": "PASS",
-      "note": "axis z"
-    },
-    {
-      "a": "insert_4",
-      "b": "metal_clip",
-      "clearance_mm": 8.5,
-      "result": "PASS",
-      "note": "axis z"
-    },
-    {
-      "a": "battery_502535",
-      "b": "boss_1",
-      "clearance_mm": 2.9,
-      "result": "PASS",
-      "note": "axis z"
-    },
-    {
-      "a": "battery_502535",
-      "b": "boss_2",
-      "clearance_mm": 2.9,
-      "result": "PASS",
-      "note": "axis z"
-    },
-    {
-      "a": "battery_502535",
-      "b": "boss_3",
-      "clearance_mm": 5.3,
-      "result": "PASS",
-      "note": "axis x"
-    },
-    {
-      "a": "battery_502535",
-      "b": "boss_4",
-      "clearance_mm": 5.3,
-      "result": "PASS",
-      "note": "axis x"
-    },
-    {
-      "a": "battery_502535",
-      "b": "ui_plate",
-      "clearance_mm": 2.6,
-      "result": "PASS",
-      "note": "axis x"
-    },
-    {
-      "a": "battery_502535",
-      "b": "ui_post_1",
-      "clearance_mm": 2.8,
-      "result": "PASS",
-      "note": "axis x"
-    },
-    {
-      "a": "battery_502535",
-      "b": "ui_post_2",
-      "clearance_mm": 2.8,
-      "result": "PASS",
-      "note": "axis x"
-    },
-    {
-      "a": "battery_502535",
-      "b": "batt_rib_1",
-      "clearance_mm": 0.0,
-      "result": "PASS (CONTACT)",
-      "note": "axis y"
-    },
-    {
-      "a": "battery_502535",
-      "b": "batt_rib_2",
-      "clearance_mm": 0.0,
-      "result": "PASS (CONTACT)",
-      "note": "axis y"
-    },
-    {
-      "a": "battery_502535",
-      "b": "switch_wall_1",
-      "clearance_mm": 0.5,
-      "result": "PASS",
-      "note": "axis x"
-    },
-    {
-      "a": "battery_502535",
-      "b": "switch_wall_2",
-      "clearance_mm": 10.0,
-      "result": "PASS",
-      "note": "axis x"
-    },
-    {
-      "a": "mic_INMP441",
-      "b": "boss_1",
-      "clearance_mm": 33.3,
-      "result": "PASS",
-      "note": "axis x"
-    },
-    {
-      "a": "mic_INMP441",
-      "b": "boss_2",
-      "clearance_mm": 33.3,
-      "result": "PASS",
-      "note": "axis x"
-    },
-    {
-      "a": "mic_INMP441",
-      "b": "boss_3",
-      "clearance_mm": 6.2,
-      "result": "PASS",
-      "note": "axis z"
-    },
-    {
-      "a": "mic_INMP441",
-      "b": "boss_4",
-      "clearance_mm": 6.2,
-      "result": "PASS",
-      "note": "axis z"
-    },
-    {
-      "a": "mic_INMP441",
-      "b": "ui_plate",
-      "clearance_mm": 4.8,
-      "result": "PASS",
-      "note": "axis z"
-    },
-    {
-      "a": "mic_INMP441",
-      "b": "ui_post_1",
-      "clearance_mm": 5.6,
-      "result": "PASS",
-      "note": "axis z"
-    },
-    {
-      "a": "mic_INMP441",
-      "b": "ui_post_2",
-      "clearance_mm": 5.6,
-      "result": "PASS",
-      "note": "axis z"
-    },
-    {
-      "a": "mic_INMP441",
-      "b": "batt_rib_1",
-      "clearance_mm": 6.13,
-      "result": "PASS",
-      "note": "axis y"
-    },
-    {
-      "a": "mic_INMP441",
-      "b": "batt_rib_2",
-      "clearance_mm": 6.37,
-      "result": "PASS",
-      "note": "axis y"
-    },
-    {
-      "a": "mic_INMP441",
-      "b": "switch_wall_1",
-      "clearance_mm": 2.2,
-      "result": "PASS",
-      "note": "axis y"
-    },
-    {
-      "a": "mic_INMP441",
-      "b": "switch_wall_2",
-      "clearance_mm": 2.2,
-      "result": "PASS",
-      "note": "axis y"
-    },
-    {
-      "a": "jst_ph_mated",
-      "b": "boss_1",
-      "clearance_mm": 36.0,
-      "result": "PASS",
-      "note": "axis x"
-    },
-    {
-      "a": "jst_ph_mated",
-      "b": "boss_2",
-      "clearance_mm": 36.0,
-      "result": "PASS",
-      "note": "axis x"
-    },
-    {
-      "a": "jst_ph_mated",
-      "b": "boss_3",
-      "clearance_mm": 0.4,
-      "result": "PASS",
-      "note": "axis z"
-    },
-    {
-      "a": "jst_ph_mated",
-      "b": "boss_4",
-      "clearance_mm": 17.34,
-      "result": "PASS",
-      "note": "axis y"
-    },
-    {
-      "a": "jst_ph_mated",
-      "b": "ui_plate",
-      "clearance_mm": 5.7,
-      "result": "PASS",
-      "note": "axis y"
-    },
-    {
-      "a": "jst_ph_mated",
-      "b": "ui_post_1",
-      "clearance_mm": 6.6,
-      "result": "PASS",
-      "note": "axis y"
-    },
-    {
-      "a": "jst_ph_mated",
-      "b": "ui_post_2",
-      "clearance_mm": 17.6,
-      "result": "PASS",
-      "note": "axis y"
-    },
-    {
-      "a": "jst_ph_mated",
-      "b": "batt_rib_1",
+      "kind": "module/module",
       "clearance_mm": 5.0,
       "result": "PASS",
-      "note": "axis x"
-    },
-    {
-      "a": "jst_ph_mated",
-      "b": "batt_rib_2",
-      "clearance_mm": 21.47,
-      "result": "PASS",
-      "note": "axis y"
-    },
-    {
-      "a": "jst_ph_mated",
-      "b": "switch_wall_1",
-      "clearance_mm": 17.3,
-      "result": "PASS",
-      "note": "axis y"
-    },
-    {
-      "a": "jst_ph_mated",
-      "b": "switch_wall_2",
-      "clearance_mm": 17.3,
-      "result": "PASS",
-      "note": "axis y"
-    },
-    {
-      "a": "slide_switch",
-      "b": "boss_1",
-      "clearance_mm": 34.4,
-      "result": "PASS",
-      "note": "axis x"
-    },
-    {
-      "a": "slide_switch",
-      "b": "boss_2",
-      "clearance_mm": 34.4,
-      "result": "PASS",
-      "note": "axis x"
-    },
-    {
-      "a": "slide_switch",
-      "b": "boss_3",
-      "clearance_mm": 18.2,
-      "result": "PASS",
-      "note": "axis y"
-    },
-    {
-      "a": "slide_switch",
-      "b": "boss_4",
-      "clearance_mm": 4.4,
-      "result": "PASS",
-      "note": "axis z"
-    },
-    {
-      "a": "slide_switch",
-      "b": "ui_plate",
-      "clearance_mm": 3.0,
-      "result": "PASS",
-      "note": "axis z"
-    },
-    {
-      "a": "slide_switch",
-      "b": "ui_post_1",
-      "clearance_mm": 8.7,
-      "result": "PASS",
-      "note": "axis y"
-    },
-    {
-      "a": "slide_switch",
-      "b": "ui_post_2",
-      "clearance_mm": 3.8,
-      "result": "PASS",
-      "note": "axis z"
-    },
-    {
-      "a": "slide_switch",
-      "b": "batt_rib_1",
-      "clearance_mm": 22.33,
-      "result": "PASS",
-      "note": "axis y"
-    },
-    {
-      "a": "slide_switch",
-      "b": "batt_rib_2",
-      "clearance_mm": 3.4,
-      "result": "PASS",
-      "note": "axis x"
-    },
-    {
-      "a": "slide_switch",
-      "b": "switch_wall_1",
-      "clearance_mm": 0.0,
-      "result": "PASS (CONTACT)",
-      "note": "axis x"
-    },
-    {
-      "a": "slide_switch",
-      "b": "switch_wall_2",
-      "clearance_mm": 0.0,
-      "result": "PASS (CONTACT)",
-      "note": "axis x"
-    },
-    {
-      "a": "xiao_esp32s3",
-      "b": "boss_1",
-      "clearance_mm": 16.4,
-      "result": "PASS",
-      "note": "axis x"
-    },
-    {
-      "a": "xiao_esp32s3",
-      "b": "boss_2",
-      "clearance_mm": 16.4,
-      "result": "PASS",
-      "note": "axis x"
-    },
-    {
-      "a": "xiao_esp32s3",
-      "b": "boss_3",
-      "clearance_mm": 4.0,
-      "result": "PASS",
-      "note": "axis x"
-    },
-    {
-      "a": "xiao_esp32s3",
-      "b": "boss_4",
-      "clearance_mm": 4.0,
-      "result": "PASS",
-      "note": "axis x"
-    },
-    {
-      "a": "xiao_esp32s3",
-      "b": "ui_plate",
-      "clearance_mm": 1.3,
-      "result": "PASS",
-      "note": "axis x"
-    },
-    {
-      "a": "xiao_esp32s3",
-      "b": "ui_post_1",
-      "clearance_mm": 1.5,
-      "result": "PASS",
-      "note": "axis x"
-    },
-    {
-      "a": "xiao_esp32s3",
-      "b": "ui_post_2",
-      "clearance_mm": 1.5,
-      "result": "PASS",
-      "note": "axis x"
-    },
-    {
-      "a": "xiao_esp32s3",
-      "b": "batt_rib_1",
-      "clearance_mm": 4.8,
-      "result": "PASS",
-      "note": "axis z"
-    },
-    {
-      "a": "xiao_esp32s3",
-      "b": "batt_rib_2",
-      "clearance_mm": 4.8,
-      "result": "PASS",
-      "note": "axis z"
-    },
-    {
-      "a": "xiao_esp32s3",
-      "b": "switch_wall_1",
-      "clearance_mm": 1.6,
-      "result": "PASS",
-      "note": "axis z"
-    },
-    {
-      "a": "xiao_esp32s3",
-      "b": "switch_wall_2",
-      "clearance_mm": 8.7,
-      "result": "PASS",
-      "note": "axis x"
-    },
-    {
-      "a": "amp_MAX98357A",
-      "b": "boss_1",
-      "clearance_mm": 16.5,
-      "result": "PASS",
-      "note": "axis x"
-    },
-    {
-      "a": "amp_MAX98357A",
-      "b": "boss_2",
-      "clearance_mm": 16.5,
-      "result": "PASS",
-      "note": "axis x"
-    },
-    {
-      "a": "amp_MAX98357A",
-      "b": "boss_3",
-      "clearance_mm": 2.7,
-      "result": "PASS",
-      "note": "axis x"
-    },
-    {
-      "a": "amp_MAX98357A",
-      "b": "boss_4",
-      "clearance_mm": 2.7,
-      "result": "PASS",
-      "note": "axis x"
-    },
-    {
-      "a": "amp_MAX98357A",
-      "b": "ui_plate",
-      "clearance_mm": 1.9,
-      "result": "PASS",
-      "note": "axis z"
-    },
-    {
-      "a": "amp_MAX98357A",
-      "b": "ui_post_1",
-      "clearance_mm": 0.2,
-      "result": "PASS",
-      "note": "axis x"
-    },
-    {
-      "a": "amp_MAX98357A",
-      "b": "ui_post_2",
-      "clearance_mm": 0.2,
-      "result": "PASS",
-      "note": "axis x"
-    },
-    {
-      "a": "amp_MAX98357A",
-      "b": "batt_rib_1",
-      "clearance_mm": 8.5,
-      "result": "PASS",
-      "note": "axis z"
-    },
-    {
-      "a": "amp_MAX98357A",
-      "b": "batt_rib_2",
-      "clearance_mm": 8.5,
-      "result": "PASS",
-      "note": "axis z"
-    },
-    {
-      "a": "amp_MAX98357A",
-      "b": "switch_wall_1",
-      "clearance_mm": 5.3,
-      "result": "PASS",
-      "note": "axis z"
-    },
-    {
-      "a": "amp_MAX98357A",
-      "b": "switch_wall_2",
-      "clearance_mm": 7.4,
-      "result": "PASS",
-      "note": "axis x"
-    },
-    {
-      "a": "speaker_20mm",
-      "b": "boss_1",
-      "clearance_mm": 0.876,
-      "result": "PASS",
-      "note": "radial"
-    },
-    {
-      "a": "speaker_20mm",
-      "b": "boss_2",
-      "clearance_mm": 0.876,
-      "result": "PASS",
-      "note": "radial"
-    },
-    {
-      "a": "speaker_20mm",
-      "b": "boss_3",
-      "clearance_mm": 23.629,
-      "result": "PASS",
-      "note": "radial"
-    },
-    {
-      "a": "speaker_20mm",
-      "b": "boss_4",
-      "clearance_mm": 23.629,
-      "result": "PASS",
-      "note": "radial"
-    },
-    {
-      "a": "speaker_20mm",
-      "b": "ui_plate",
-      "clearance_mm": 19.2,
-      "result": "PASS",
-      "note": "axis x"
-    },
-    {
-      "a": "speaker_20mm",
-      "b": "ui_post_1",
-      "clearance_mm": 19.4,
-      "result": "PASS",
-      "note": "axis x"
-    },
-    {
-      "a": "speaker_20mm",
-      "b": "ui_post_2",
-      "clearance_mm": 19.4,
-      "result": "PASS",
-      "note": "axis x"
-    },
-    {
-      "a": "speaker_20mm",
-      "b": "batt_rib_1",
-      "clearance_mm": 5.7,
-      "result": "PASS",
-      "note": "axis z"
-    },
-    {
-      "a": "speaker_20mm",
-      "b": "batt_rib_2",
-      "clearance_mm": 5.7,
-      "result": "PASS",
-      "note": "axis z"
-    },
-    {
-      "a": "speaker_20mm",
-      "b": "switch_wall_1",
-      "clearance_mm": 17.1,
-      "result": "PASS",
-      "note": "axis x"
-    },
-    {
-      "a": "speaker_20mm",
-      "b": "switch_wall_2",
-      "clearance_mm": 26.6,
-      "result": "PASS",
-      "note": "axis x"
-    },
-    {
-      "a": "tact_button",
-      "b": "boss_1",
-      "clearance_mm": 35.9,
-      "result": "PASS",
-      "note": "axis x"
-    },
-    {
-      "a": "tact_button",
-      "b": "boss_2",
-      "clearance_mm": 35.9,
-      "result": "PASS",
-      "note": "axis x"
-    },
-    {
-      "a": "tact_button",
-      "b": "boss_3",
-      "clearance_mm": 10.0,
-      "result": "PASS",
-      "note": "axis y"
-    },
-    {
-      "a": "tact_button",
-      "b": "boss_4",
-      "clearance_mm": 1.24,
-      "result": "PASS",
-      "note": "axis y"
-    },
-    {
-      "a": "tact_button",
-      "b": "ui_plate",
-      "clearance_mm": 0.0,
-      "result": "PASS (CONTACT)",
-      "note": "axis z"
-    },
-    {
-      "a": "tact_button",
-      "b": "ui_post_1",
-      "clearance_mm": 0.5,
-      "result": "PASS",
-      "note": "axis y"
-    },
-    {
-      "a": "tact_button",
-      "b": "ui_post_2",
-      "clearance_mm": 1.5,
-      "result": "PASS",
-      "note": "axis y"
-    },
-    {
-      "a": "tact_button",
-      "b": "batt_rib_1",
-      "clearance_mm": 14.13,
-      "result": "PASS",
-      "note": "axis y"
-    },
-    {
-      "a": "tact_button",
-      "b": "batt_rib_2",
-      "clearance_mm": 6.6,
-      "result": "PASS",
-      "note": "axis z"
-    },
-    {
-      "a": "tact_button",
-      "b": "switch_wall_1",
-      "clearance_mm": 3.4,
-      "result": "PASS",
-      "note": "axis z"
-    },
-    {
-      "a": "tact_button",
-      "b": "switch_wall_2",
-      "clearance_mm": 3.4,
-      "result": "PASS",
-      "note": "axis z"
-    },
-    {
-      "a": "led_3mm",
-      "b": "boss_1",
-      "clearance_mm": 37.4,
-      "result": "PASS",
-      "note": "axis x"
-    },
-    {
-      "a": "led_3mm",
-      "b": "boss_2",
-      "clearance_mm": 37.4,
-      "result": "PASS",
-      "note": "axis x"
-    },
-    {
-      "a": "led_3mm",
-      "b": "boss_3",
-      "clearance_mm": 2.5,
-      "result": "PASS",
-      "note": "axis y"
-    },
-    {
-      "a": "led_3mm",
-      "b": "boss_4",
-      "clearance_mm": 11.74,
-      "result": "PASS",
-      "note": "axis y"
-    },
-    {
-      "a": "led_3mm",
-      "b": "ui_plate",
-      "clearance_mm": 0.1,
-      "result": "PASS (TIGHT)",
-      "note": "axis y"
-    },
-    {
-      "a": "led_3mm",
-      "b": "ui_post_1",
-      "clearance_mm": 1.0,
-      "result": "PASS",
-      "note": "axis y"
-    },
-    {
-      "a": "led_3mm",
-      "b": "ui_post_2",
-      "clearance_mm": 12.0,
-      "result": "PASS",
-      "note": "axis y"
-    },
-    {
-      "a": "led_3mm",
-      "b": "batt_rib_1",
-      "clearance_mm": 6.63,
-      "result": "PASS",
-      "note": "axis y"
-    },
-    {
-      "a": "led_3mm",
-      "b": "batt_rib_2",
-      "clearance_mm": 15.87,
-      "result": "PASS",
-      "note": "axis y"
-    },
-    {
-      "a": "led_3mm",
-      "b": "switch_wall_1",
-      "clearance_mm": 11.7,
-      "result": "PASS",
-      "note": "axis y"
-    },
-    {
-      "a": "led_3mm",
-      "b": "switch_wall_2",
-      "clearance_mm": 11.7,
-      "result": "PASS",
-      "note": "axis y"
-    },
-    {
-      "a": "insert_1",
-      "b": "boss_2",
-      "clearance_mm": 17.94,
-      "result": "PASS",
-      "note": "axis y"
-    },
-    {
-      "a": "insert_1",
-      "b": "boss_3",
-      "clearance_mm": 38.9,
-      "result": "PASS",
-      "note": "axis x"
-    },
-    {
-      "a": "insert_1",
-      "b": "boss_4",
-      "clearance_mm": 38.9,
-      "result": "PASS",
-      "note": "axis x"
-    },
-    {
-      "a": "insert_1",
-      "b": "ui_plate",
-      "clearance_mm": 36.2,
-      "result": "PASS",
-      "note": "axis x"
-    },
-    {
-      "a": "insert_1",
-      "b": "ui_post_1",
-      "clearance_mm": 36.4,
-      "result": "PASS",
-      "note": "axis x"
-    },
-    {
-      "a": "insert_1",
-      "b": "ui_post_2",
-      "clearance_mm": 36.4,
-      "result": "PASS",
-      "note": "axis x"
-    },
-    {
-      "a": "insert_1",
-      "b": "batt_rib_1",
-      "clearance_mm": 7.2,
-      "result": "PASS",
-      "note": "axis z"
-    },
-    {
-      "a": "insert_1",
-      "b": "batt_rib_2",
-      "clearance_mm": 22.07,
-      "result": "PASS",
-      "note": "axis y"
-    },
-    {
-      "a": "insert_1",
-      "b": "switch_wall_1",
-      "clearance_mm": 34.1,
-      "result": "PASS",
-      "note": "axis x"
-    },
-    {
-      "a": "insert_1",
-      "b": "switch_wall_2",
-      "clearance_mm": 43.6,
-      "result": "PASS",
-      "note": "axis x"
-    },
-    {
-      "a": "insert_2",
-      "b": "boss_1",
-      "clearance_mm": 17.94,
-      "result": "PASS",
-      "note": "axis y"
-    },
-    {
-      "a": "insert_2",
-      "b": "boss_3",
-      "clearance_mm": 38.9,
-      "result": "PASS",
-      "note": "axis x"
-    },
-    {
-      "a": "insert_2",
-      "b": "boss_4",
-      "clearance_mm": 38.9,
-      "result": "PASS",
-      "note": "axis x"
-    },
-    {
-      "a": "insert_2",
-      "b": "ui_plate",
-      "clearance_mm": 36.2,
-      "result": "PASS",
-      "note": "axis x"
-    },
-    {
-      "a": "insert_2",
-      "b": "ui_post_1",
-      "clearance_mm": 36.4,
-      "result": "PASS",
-      "note": "axis x"
-    },
-    {
-      "a": "insert_2",
-      "b": "ui_post_2",
-      "clearance_mm": 36.4,
-      "result": "PASS",
-      "note": "axis x"
-    },
-    {
-      "a": "insert_2",
-      "b": "batt_rib_1",
-      "clearance_mm": 22.07,
-      "result": "PASS",
-      "note": "axis y"
-    },
-    {
-      "a": "insert_2",
-      "b": "batt_rib_2",
-      "clearance_mm": 7.2,
-      "result": "PASS",
-      "note": "axis z"
-    },
-    {
-      "a": "insert_2",
-      "b": "switch_wall_1",
-      "clearance_mm": 34.1,
-      "result": "PASS",
-      "note": "axis x"
-    },
-    {
-      "a": "insert_2",
-      "b": "switch_wall_2",
-      "clearance_mm": 43.6,
-      "result": "PASS",
-      "note": "axis x"
-    },
-    {
-      "a": "insert_3",
-      "b": "boss_1",
-      "clearance_mm": 38.9,
-      "result": "PASS",
-      "note": "axis x"
-    },
-    {
-      "a": "insert_3",
-      "b": "boss_2",
-      "clearance_mm": 38.9,
-      "result": "PASS",
-      "note": "axis x"
-    },
-    {
-      "a": "insert_3",
-      "b": "boss_4",
-      "clearance_mm": 17.94,
-      "result": "PASS",
-      "note": "axis y"
-    },
-    {
-      "a": "insert_3",
-      "b": "ui_plate",
-      "clearance_mm": 6.3,
-      "result": "PASS",
-      "note": "axis y"
-    },
-    {
-      "a": "insert_3",
-      "b": "ui_post_1",
-      "clearance_mm": 7.2,
-      "result": "PASS",
-      "note": "axis y"
-    },
-    {
-      "a": "insert_3",
-      "b": "ui_post_2",
-      "clearance_mm": 18.2,
-      "result": "PASS",
-      "note": "axis y"
-    },
-    {
-      "a": "insert_3",
-      "b": "batt_rib_1",
-      "clearance_mm": 7.9,
-      "result": "PASS",
-      "note": "axis x"
-    },
-    {
-      "a": "insert_3",
-      "b": "batt_rib_2",
-      "clearance_mm": 22.07,
-      "result": "PASS",
-      "note": "axis y"
-    },
-    {
-      "a": "insert_3",
-      "b": "switch_wall_1",
-      "clearance_mm": 17.9,
-      "result": "PASS",
-      "note": "axis y"
-    },
-    {
-      "a": "insert_3",
-      "b": "switch_wall_2",
-      "clearance_mm": 17.9,
-      "result": "PASS",
-      "note": "axis y"
-    },
-    {
-      "a": "insert_4",
-      "b": "boss_1",
-      "clearance_mm": 38.9,
-      "result": "PASS",
-      "note": "axis x"
-    },
-    {
-      "a": "insert_4",
-      "b": "boss_2",
-      "clearance_mm": 38.9,
-      "result": "PASS",
-      "note": "axis x"
-    },
-    {
-      "a": "insert_4",
-      "b": "boss_3",
-      "clearance_mm": 17.94,
-      "result": "PASS",
-      "note": "axis y"
-    },
-    {
-      "a": "insert_4",
-      "b": "ui_plate",
-      "clearance_mm": 0.6,
-      "result": "PASS",
-      "note": "axis z"
-    },
-    {
-      "a": "insert_4",
-      "b": "ui_post_1",
-      "clearance_mm": 8.44,
-      "result": "PASS",
-      "note": "axis y"
-    },
-    {
-      "a": "insert_4",
-      "b": "ui_post_2",
-      "clearance_mm": 0.2,
-      "result": "PASS",
-      "note": "axis x"
-    },
-    {
-      "a": "insert_4",
-      "b": "batt_rib_1",
-      "clearance_mm": 22.07,
-      "result": "PASS",
-      "note": "axis y"
-    },
-    {
-      "a": "insert_4",
-      "b": "batt_rib_2",
-      "clearance_mm": 7.9,
-      "result": "PASS",
-      "note": "axis x"
-    },
-    {
-      "a": "insert_4",
-      "b": "switch_wall_1",
-      "clearance_mm": 4.5,
-      "result": "PASS",
-      "note": "axis x"
-    },
-    {
-      "a": "insert_4",
-      "b": "switch_wall_2",
-      "clearance_mm": 4.0,
-      "result": "PASS",
-      "note": "axis z"
-    },
-    {
-      "a": "metal_clip",
-      "b": "boss_1",
-      "clearance_mm": 8.5,
-      "result": "PASS",
-      "note": "axis z"
-    },
-    {
-      "a": "metal_clip",
-      "b": "boss_2",
-      "clearance_mm": 8.5,
-      "result": "PASS",
-      "note": "axis z"
-    },
-    {
-      "a": "metal_clip",
-      "b": "boss_3",
-      "clearance_mm": 8.5,
-      "result": "PASS",
-      "note": "axis z"
-    },
-    {
-      "a": "metal_clip",
-      "b": "boss_4",
-      "clearance_mm": 8.5,
-      "result": "PASS",
-      "note": "axis z"
-    },
-    {
-      "a": "metal_clip",
-      "b": "ui_plate",
-      "clearance_mm": 7.1,
-      "result": "PASS",
-      "note": "axis z"
-    },
-    {
-      "a": "metal_clip",
-      "b": "ui_post_1",
-      "clearance_mm": 7.9,
-      "result": "PASS",
-      "note": "axis z"
-    },
-    {
-      "a": "metal_clip",
-      "b": "ui_post_2",
-      "clearance_mm": 7.9,
-      "result": "PASS",
-      "note": "axis z"
-    },
-    {
-      "a": "metal_clip",
-      "b": "batt_rib_1",
-      "clearance_mm": 8.75,
-      "result": "PASS",
-      "note": "axis y"
-    },
-    {
-      "a": "metal_clip",
-      "b": "batt_rib_2",
-      "clearance_mm": 8.75,
-      "result": "PASS",
-      "note": "axis y"
-    },
-    {
-      "a": "metal_clip",
-      "b": "switch_wall_1",
-      "clearance_mm": 4.58,
-      "result": "PASS",
-      "note": "axis y"
-    },
-    {
-      "a": "metal_clip",
-      "b": "switch_wall_2",
-      "clearance_mm": 11.4,
-      "result": "PASS",
-      "note": "axis x"
+      "overlap_mm3": 0.0,
+      "note": ""
     },
     {
       "a": "battery_502535",
-      "b": "shell_walls+lid_face",
+      "b": "amp_MAX98357A",
+      "kind": "module/module",
       "clearance_mm": 0.0,
       "result": "PASS (CONTACT)",
-      "note": "inside cavity"
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "battery_502535",
+      "b": "speaker_20mm",
+      "kind": "module/module",
+      "clearance_mm": 4.2,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "battery_502535",
+      "b": "tact_button",
+      "kind": "module/module",
+      "clearance_mm": 8.276,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "battery_502535",
+      "b": "led_3mm",
+      "kind": "module/module",
+      "clearance_mm": 9.607,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "battery_502535",
+      "b": "insert_1",
+      "kind": "module/module",
+      "clearance_mm": 5.2,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "battery_502535",
+      "b": "insert_2",
+      "kind": "module/module",
+      "clearance_mm": 5.2,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "battery_502535",
+      "b": "insert_3",
+      "kind": "module/module",
+      "clearance_mm": 10.699,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "battery_502535",
+      "b": "insert_4",
+      "kind": "module/module",
+      "clearance_mm": 10.699,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "battery_502535",
+      "b": "metal_clip",
+      "kind": "module/module",
+      "clearance_mm": 0.55,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": "clip on the outside of the floor"
+    },
+    {
+      "a": "battery_502535",
+      "b": "lanyard_cord",
+      "kind": "module/module",
+      "clearance_mm": 15.835,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
     },
     {
       "a": "mic_INMP441",
-      "b": "shell_walls+lid_face",
-      "clearance_mm": 0.0,
-      "result": "PASS (CONTACT)",
-      "note": "inside cavity"
+      "b": "jst_ph_mated",
+      "kind": "module/module",
+      "clearance_mm": 0.75,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "mic_INMP441",
+      "b": "slide_switch",
+      "kind": "module/module",
+      "clearance_mm": 4.111,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "mic_INMP441",
+      "b": "xiao_esp32s3",
+      "kind": "module/module",
+      "clearance_mm": 2.85,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "mic_INMP441",
+      "b": "amp_MAX98357A",
+      "kind": "module/module",
+      "clearance_mm": 9.1,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "mic_INMP441",
+      "b": "speaker_20mm",
+      "kind": "module/module",
+      "clearance_mm": 10.218,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "mic_INMP441",
+      "b": "tact_button",
+      "kind": "module/module",
+      "clearance_mm": 0.955,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "mic_INMP441",
+      "b": "led_3mm",
+      "kind": "module/module",
+      "clearance_mm": 2.122,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "mic_INMP441",
+      "b": "insert_1",
+      "kind": "module/module",
+      "clearance_mm": 24.729,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "mic_INMP441",
+      "b": "insert_2",
+      "kind": "module/module",
+      "clearance_mm": 25.187,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "mic_INMP441",
+      "b": "insert_3",
+      "kind": "module/module",
+      "clearance_mm": 4.208,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "mic_INMP441",
+      "b": "insert_4",
+      "kind": "module/module",
+      "clearance_mm": 5.591,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "mic_INMP441",
+      "b": "metal_clip",
+      "kind": "module/module",
+      "clearance_mm": 6.05,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "mic_INMP441",
+      "b": "lanyard_cord",
+      "kind": "module/module",
+      "clearance_mm": 6.216,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
     },
     {
       "a": "jst_ph_mated",
-      "b": "shell_walls+lid_face",
-      "clearance_mm": 0.0,
-      "result": "PASS (CONTACT)",
-      "note": "inside cavity"
+      "b": "slide_switch",
+      "kind": "module/module",
+      "clearance_mm": 18.2,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "jst_ph_mated",
+      "b": "xiao_esp32s3",
+      "kind": "module/module",
+      "clearance_mm": 2.55,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "jst_ph_mated",
+      "b": "amp_MAX98357A",
+      "kind": "module/module",
+      "clearance_mm": 19.376,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "jst_ph_mated",
+      "b": "speaker_20mm",
+      "kind": "module/module",
+      "clearance_mm": 19.295,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "jst_ph_mated",
+      "b": "tact_button",
+      "kind": "module/module",
+      "clearance_mm": 9.306,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "jst_ph_mated",
+      "b": "led_3mm",
+      "kind": "module/module",
+      "clearance_mm": 3.696,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "jst_ph_mated",
+      "b": "insert_1",
+      "kind": "module/module",
+      "clearance_mm": 34.63,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "jst_ph_mated",
+      "b": "insert_2",
+      "kind": "module/module",
+      "clearance_mm": 39.468,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "jst_ph_mated",
+      "b": "insert_3",
+      "kind": "module/module",
+      "clearance_mm": 2.7,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "jst_ph_mated",
+      "b": "insert_4",
+      "kind": "module/module",
+      "clearance_mm": 17.893,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "jst_ph_mated",
+      "b": "metal_clip",
+      "kind": "module/module",
+      "clearance_mm": 5.824,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "jst_ph_mated",
+      "b": "lanyard_cord",
+      "kind": "module/module",
+      "clearance_mm": 9.982,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
     },
     {
       "a": "slide_switch",
-      "b": "shell_walls+lid_face",
-      "clearance_mm": 0.0,
-      "result": "PASS (CONTACT)",
-      "note": "inside cavity"
+      "b": "xiao_esp32s3",
+      "kind": "module/module",
+      "clearance_mm": 5.35,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "slide_switch",
+      "b": "amp_MAX98357A",
+      "kind": "module/module",
+      "clearance_mm": 17.003,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "slide_switch",
+      "b": "speaker_20mm",
+      "kind": "module/module",
+      "clearance_mm": 18.658,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "slide_switch",
+      "b": "tact_button",
+      "kind": "module/module",
+      "clearance_mm": 4.601,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "slide_switch",
+      "b": "led_3mm",
+      "kind": "module/module",
+      "clearance_mm": 13.73,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "slide_switch",
+      "b": "insert_1",
+      "kind": "module/module",
+      "clearance_mm": 38.132,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "slide_switch",
+      "b": "insert_2",
+      "kind": "module/module",
+      "clearance_mm": 32.669,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "slide_switch",
+      "b": "insert_3",
+      "kind": "module/module",
+      "clearance_mm": 19.102,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "slide_switch",
+      "b": "insert_4",
+      "kind": "module/module",
+      "clearance_mm": 5.5,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "slide_switch",
+      "b": "metal_clip",
+      "kind": "module/module",
+      "clearance_mm": 5.804,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "slide_switch",
+      "b": "lanyard_cord",
+      "kind": "module/module",
+      "clearance_mm": 11.116,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
     },
     {
       "a": "xiao_esp32s3",
-      "b": "shell_walls+lid_face",
-      "clearance_mm": 3.12,
+      "b": "amp_MAX98357A",
+      "kind": "module/module",
+      "clearance_mm": 4.867,
       "result": "PASS",
-      "note": "inside cavity"
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "xiao_esp32s3",
+      "b": "speaker_20mm",
+      "kind": "module/module",
+      "clearance_mm": 2.565,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "xiao_esp32s3",
+      "b": "tact_button",
+      "kind": "module/module",
+      "clearance_mm": 1.0,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "xiao_esp32s3",
+      "b": "led_3mm",
+      "kind": "module/module",
+      "clearance_mm": 1.75,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "xiao_esp32s3",
+      "b": "insert_1",
+      "kind": "module/module",
+      "clearance_mm": 17.85,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "xiao_esp32s3",
+      "b": "insert_2",
+      "kind": "module/module",
+      "clearance_mm": 17.85,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "xiao_esp32s3",
+      "b": "insert_3",
+      "kind": "module/module",
+      "clearance_mm": 2.902,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "xiao_esp32s3",
+      "b": "insert_4",
+      "kind": "module/module",
+      "clearance_mm": 2.902,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "xiao_esp32s3",
+      "b": "metal_clip",
+      "kind": "module/module",
+      "clearance_mm": 11.1,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "xiao_esp32s3",
+      "b": "lanyard_cord",
+      "kind": "module/module",
+      "clearance_mm": 10.15,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
     },
     {
       "a": "amp_MAX98357A",
-      "b": "shell_walls+lid_face",
-      "clearance_mm": 0.2,
+      "b": "speaker_20mm",
+      "kind": "module/module",
+      "clearance_mm": 1.2,
       "result": "PASS",
-      "note": "inside cavity"
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "amp_MAX98357A",
+      "b": "tact_button",
+      "kind": "module/module",
+      "clearance_mm": 21.695,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "amp_MAX98357A",
+      "b": "led_3mm",
+      "kind": "module/module",
+      "clearance_mm": 22.783,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "amp_MAX98357A",
+      "b": "insert_1",
+      "kind": "module/module",
+      "clearance_mm": 4.2,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "amp_MAX98357A",
+      "b": "insert_2",
+      "kind": "module/module",
+      "clearance_mm": 4.186,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "amp_MAX98357A",
+      "b": "insert_3",
+      "kind": "module/module",
+      "clearance_mm": 23.836,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "amp_MAX98357A",
+      "b": "insert_4",
+      "kind": "module/module",
+      "clearance_mm": 23.837,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "amp_MAX98357A",
+      "b": "metal_clip",
+      "kind": "module/module",
+      "clearance_mm": 6.05,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "amp_MAX98357A",
+      "b": "lanyard_cord",
+      "kind": "module/module",
+      "clearance_mm": 30.778,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
     },
     {
       "a": "speaker_20mm",
-      "b": "shell_walls+lid_face",
-      "clearance_mm": 0.3,
+      "b": "tact_button",
+      "kind": "module/module",
+      "clearance_mm": 19.017,
       "result": "PASS",
-      "note": "inside cavity"
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "speaker_20mm",
+      "b": "led_3mm",
+      "kind": "module/module",
+      "clearance_mm": 20.24,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "speaker_20mm",
+      "b": "insert_1",
+      "kind": "module/module",
+      "clearance_mm": 1.55,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "speaker_20mm",
+      "b": "insert_2",
+      "kind": "module/module",
+      "clearance_mm": 1.55,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "speaker_20mm",
+      "b": "insert_3",
+      "kind": "module/module",
+      "clearance_mm": 22.557,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "speaker_20mm",
+      "b": "insert_4",
+      "kind": "module/module",
+      "clearance_mm": 22.557,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "speaker_20mm",
+      "b": "metal_clip",
+      "kind": "module/module",
+      "clearance_mm": 10.25,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "speaker_20mm",
+      "b": "lanyard_cord",
+      "kind": "module/module",
+      "clearance_mm": 28.15,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
     },
     {
       "a": "tact_button",
-      "b": "shell_walls+lid_face",
-      "clearance_mm": 0.1,
-      "result": "PASS (TIGHT)",
-      "note": "inside cavity"
+      "b": "led_3mm",
+      "kind": "module/module",
+      "clearance_mm": 3.25,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "tact_button",
+      "b": "insert_1",
+      "kind": "module/module",
+      "clearance_mm": 38.25,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "tact_button",
+      "b": "insert_2",
+      "kind": "module/module",
+      "clearance_mm": 36.909,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "tact_button",
+      "b": "insert_3",
+      "kind": "module/module",
+      "clearance_mm": 9.2,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "tact_button",
+      "b": "insert_4",
+      "kind": "module/module",
+      "clearance_mm": 2.44,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "tact_button",
+      "b": "metal_clip",
+      "kind": "module/module",
+      "clearance_mm": 11.081,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "tact_button",
+      "b": "lanyard_cord",
+      "kind": "module/module",
+      "clearance_mm": 3.202,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
     },
     {
       "a": "led_3mm",
-      "b": "shell_walls+lid_face",
-      "clearance_mm": 0.5,
+      "b": "insert_1",
+      "kind": "module/module",
+      "clearance_mm": 37.757,
       "result": "PASS",
-      "note": "inside cavity"
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "led_3mm",
+      "b": "insert_2",
+      "kind": "module/module",
+      "clearance_mm": 40.27,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "led_3mm",
+      "b": "insert_3",
+      "kind": "module/module",
+      "clearance_mm": 1.494,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "led_3mm",
+      "b": "insert_4",
+      "kind": "module/module",
+      "clearance_mm": 11.706,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "led_3mm",
+      "b": "metal_clip",
+      "kind": "module/module",
+      "clearance_mm": 11.984,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "led_3mm",
+      "b": "lanyard_cord",
+      "kind": "module/module",
+      "clearance_mm": 5.544,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
     },
     {
       "a": "insert_1",
-      "b": "shell_walls+lid_face",
-      "clearance_mm": 0.5,
+      "b": "insert_2",
+      "kind": "module/module",
+      "clearance_mm": 17.54,
       "result": "PASS",
-      "note": "inside cavity"
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "insert_1",
+      "b": "insert_3",
+      "kind": "module/module",
+      "clearance_mm": 38.55,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "insert_1",
+      "b": "insert_4",
+      "kind": "module/module",
+      "clearance_mm": 43.577,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "insert_1",
+      "b": "metal_clip",
+      "kind": "module/module",
+      "clearance_mm": 14.594,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "insert_1",
+      "b": "lanyard_cord",
+      "kind": "module/module",
+      "clearance_mm": 46.936,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
     },
     {
       "a": "insert_2",
-      "b": "shell_walls+lid_face",
-      "clearance_mm": 0.5,
+      "b": "insert_3",
+      "kind": "module/module",
+      "clearance_mm": 43.577,
       "result": "PASS",
-      "note": "inside cavity"
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "insert_2",
+      "b": "insert_4",
+      "kind": "module/module",
+      "clearance_mm": 38.55,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "insert_2",
+      "b": "metal_clip",
+      "kind": "module/module",
+      "clearance_mm": 14.594,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "insert_2",
+      "b": "lanyard_cord",
+      "kind": "module/module",
+      "clearance_mm": 46.936,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
     },
     {
       "a": "insert_3",
-      "b": "shell_walls+lid_face",
-      "clearance_mm": 0.5,
+      "b": "insert_4",
+      "kind": "module/module",
+      "clearance_mm": 17.64,
       "result": "PASS",
-      "note": "inside cavity"
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "insert_3",
+      "b": "metal_clip",
+      "kind": "module/module",
+      "clearance_mm": 14.74,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "insert_3",
+      "b": "lanyard_cord",
+      "kind": "module/module",
+      "clearance_mm": 9.625,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
     },
     {
       "a": "insert_4",
-      "b": "shell_walls+lid_face",
-      "clearance_mm": 0.5,
+      "b": "metal_clip",
+      "kind": "module/module",
+      "clearance_mm": 14.74,
       "result": "PASS",
-      "note": "inside cavity"
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "insert_4",
+      "b": "lanyard_cord",
+      "kind": "module/module",
+      "clearance_mm": 9.625,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "metal_clip",
+      "b": "lanyard_cord",
+      "kind": "module/module",
+      "clearance_mm": 17.241,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "battery_502535",
+      "b": "boss_1",
+      "kind": "module/feature",
+      "clearance_mm": 5.2,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "battery_502535",
+      "b": "boss_2",
+      "kind": "module/feature",
+      "clearance_mm": 5.2,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "battery_502535",
+      "b": "boss_3",
+      "kind": "module/feature",
+      "clearance_mm": 9.964,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "battery_502535",
+      "b": "boss_4",
+      "kind": "module/feature",
+      "clearance_mm": 9.964,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "battery_502535",
+      "b": "ui_plate",
+      "kind": "module/feature",
+      "clearance_mm": 7.201,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "battery_502535",
+      "b": "ui_post_1",
+      "kind": "module/feature",
+      "clearance_mm": 7.926,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "battery_502535",
+      "b": "ui_post_2",
+      "kind": "module/feature",
+      "clearance_mm": 11.416,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "battery_502535",
+      "b": "batt_rib_1",
+      "kind": "module/feature",
+      "clearance_mm": 0.03,
+      "result": "PASS (TIGHT)",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "battery_502535",
+      "b": "batt_rib_2",
+      "kind": "module/feature",
+      "clearance_mm": 0.03,
+      "result": "PASS (TIGHT)",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "battery_502535",
+      "b": "switch_wall",
+      "kind": "module/feature",
+      "clearance_mm": 10.0,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "battery_502535",
+      "b": "mic_ledge",
+      "kind": "module/feature",
+      "clearance_mm": 6.44,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "battery_502535",
+      "b": "xiao_ledge_1",
+      "kind": "module/feature",
+      "clearance_mm": 1.346,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "battery_502535",
+      "b": "xiao_ledge_2",
+      "kind": "module/feature",
+      "clearance_mm": 1.346,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "battery_502535",
+      "b": "speaker_ring",
+      "kind": "module/feature",
+      "clearance_mm": 7.2,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "battery_502535",
+      "b": "shell",
+      "kind": "module/feature",
+      "clearance_mm": 0.0,
+      "result": "PASS (CONTACT)",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "battery_502535",
+      "b": "lid",
+      "kind": "module/feature",
+      "clearance_mm": 5.2,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "battery_502535",
+      "b": "button_cap",
+      "kind": "module/feature",
+      "clearance_mm": 10.794,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "battery_502535",
+      "b": "light_pipe",
+      "kind": "module/feature",
+      "clearance_mm": 12.465,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "mic_INMP441",
+      "b": "boss_1",
+      "kind": "module/feature",
+      "clearance_mm": 23.986,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "mic_INMP441",
+      "b": "boss_2",
+      "kind": "module/feature",
+      "clearance_mm": 24.445,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "mic_INMP441",
+      "b": "boss_3",
+      "kind": "module/feature",
+      "clearance_mm": 4.2,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "mic_INMP441",
+      "b": "boss_4",
+      "kind": "module/feature",
+      "clearance_mm": 5.071,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "mic_INMP441",
+      "b": "ui_plate",
+      "kind": "module/feature",
+      "clearance_mm": 0.9,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "mic_INMP441",
+      "b": "ui_post_1",
+      "kind": "module/feature",
+      "clearance_mm": 3.523,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "mic_INMP441",
+      "b": "ui_post_2",
+      "kind": "module/feature",
+      "clearance_mm": 2.165,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "mic_INMP441",
+      "b": "batt_rib_1",
+      "kind": "module/feature",
+      "clearance_mm": 5.893,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "mic_INMP441",
+      "b": "batt_rib_2",
+      "kind": "module/feature",
+      "clearance_mm": 8.619,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "mic_INMP441",
+      "b": "switch_wall",
+      "kind": "module/feature",
+      "clearance_mm": 3.165,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "mic_INMP441",
+      "b": "mic_ledge",
+      "kind": "module/feature",
+      "clearance_mm": 0.0,
+      "result": "PASS (CONTACT)",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "mic_INMP441",
+      "b": "xiao_ledge_1",
+      "kind": "module/feature",
+      "clearance_mm": 2.747,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "mic_INMP441",
+      "b": "xiao_ledge_2",
+      "kind": "module/feature",
+      "clearance_mm": 5.154,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "mic_INMP441",
+      "b": "speaker_ring",
+      "kind": "module/feature",
+      "clearance_mm": 8.663,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "mic_INMP441",
+      "b": "shell",
+      "kind": "module/feature",
+      "clearance_mm": 0.0,
+      "result": "PASS (CONTACT)",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "mic_INMP441",
+      "b": "lid",
+      "kind": "module/feature",
+      "clearance_mm": 0.9,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "mic_INMP441",
+      "b": "button_cap",
+      "kind": "module/feature",
+      "clearance_mm": 6.1,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "mic_INMP441",
+      "b": "light_pipe",
+      "kind": "module/feature",
+      "clearance_mm": 6.9,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "jst_ph_mated",
+      "b": "boss_1",
+      "kind": "module/feature",
+      "clearance_mm": 33.908,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "jst_ph_mated",
+      "b": "boss_2",
+      "kind": "module/feature",
+      "clearance_mm": 38.748,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "jst_ph_mated",
+      "b": "boss_3",
+      "kind": "module/feature",
+      "clearance_mm": 2.7,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "jst_ph_mated",
+      "b": "boss_4",
+      "kind": "module/feature",
+      "clearance_mm": 17.154,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "jst_ph_mated",
+      "b": "ui_plate",
+      "kind": "module/feature",
+      "clearance_mm": 1.342,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "jst_ph_mated",
+      "b": "ui_post_1",
+      "kind": "module/feature",
+      "clearance_mm": 16.161,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "jst_ph_mated",
+      "b": "ui_post_2",
+      "kind": "module/feature",
+      "clearance_mm": 5.949,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "jst_ph_mated",
+      "b": "batt_rib_1",
+      "kind": "module/feature",
+      "clearance_mm": 3.1,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "jst_ph_mated",
+      "b": "batt_rib_2",
+      "kind": "module/feature",
+      "clearance_mm": 21.792,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "jst_ph_mated",
+      "b": "switch_wall",
+      "kind": "module/feature",
+      "clearance_mm": 17.201,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "jst_ph_mated",
+      "b": "mic_ledge",
+      "kind": "module/feature",
+      "clearance_mm": 1.2,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "jst_ph_mated",
+      "b": "xiao_ledge_1",
+      "kind": "module/feature",
+      "clearance_mm": 0.35,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "jst_ph_mated",
+      "b": "xiao_ledge_2",
+      "kind": "module/feature",
+      "clearance_mm": 18.219,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "jst_ph_mated",
+      "b": "speaker_ring",
+      "kind": "module/feature",
+      "clearance_mm": 18.301,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "jst_ph_mated",
+      "b": "shell",
+      "kind": "module/feature",
+      "clearance_mm": 0.0,
+      "result": "PASS (CONTACT)",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "jst_ph_mated",
+      "b": "lid",
+      "kind": "module/feature",
+      "clearance_mm": 1.342,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "jst_ph_mated",
+      "b": "button_cap",
+      "kind": "module/feature",
+      "clearance_mm": 10.539,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "jst_ph_mated",
+      "b": "light_pipe",
+      "kind": "module/feature",
+      "clearance_mm": 6.911,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "slide_switch",
+      "b": "boss_1",
+      "kind": "module/feature",
+      "clearance_mm": 37.395,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "slide_switch",
+      "b": "boss_2",
+      "kind": "module/feature",
+      "clearance_mm": 31.927,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "slide_switch",
+      "b": "boss_3",
+      "kind": "module/feature",
+      "clearance_mm": 18.344,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "slide_switch",
+      "b": "boss_4",
+      "kind": "module/feature",
+      "clearance_mm": 5.5,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "slide_switch",
+      "b": "ui_plate",
+      "kind": "module/feature",
+      "clearance_mm": 3.4,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "slide_switch",
+      "b": "ui_post_1",
+      "kind": "module/feature",
+      "clearance_mm": 4.201,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "slide_switch",
+      "b": "ui_post_2",
+      "kind": "module/feature",
+      "clearance_mm": 11.356,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "slide_switch",
+      "b": "batt_rib_1",
+      "kind": "module/feature",
+      "clearance_mm": 22.157,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "slide_switch",
+      "b": "batt_rib_2",
+      "kind": "module/feature",
+      "clearance_mm": 0.8,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "slide_switch",
+      "b": "switch_wall",
+      "kind": "module/feature",
+      "clearance_mm": 0.0,
+      "result": "PASS (CONTACT)",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "slide_switch",
+      "b": "mic_ledge",
+      "kind": "module/feature",
+      "clearance_mm": 5.0,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "slide_switch",
+      "b": "xiao_ledge_1",
+      "kind": "module/feature",
+      "clearance_mm": 19.234,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "slide_switch",
+      "b": "xiao_ledge_2",
+      "kind": "module/feature",
+      "clearance_mm": 0.651,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "slide_switch",
+      "b": "speaker_ring",
+      "kind": "module/feature",
+      "clearance_mm": 17.434,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "slide_switch",
+      "b": "shell",
+      "kind": "module/feature",
+      "clearance_mm": 0.0,
+      "result": "PASS (CONTACT)",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "slide_switch",
+      "b": "lid",
+      "kind": "module/feature",
+      "clearance_mm": 3.4,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "slide_switch",
+      "b": "button_cap",
+      "kind": "module/feature",
+      "clearance_mm": 8.984,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "slide_switch",
+      "b": "light_pipe",
+      "kind": "module/feature",
+      "clearance_mm": 15.761,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "xiao_esp32s3",
+      "b": "boss_1",
+      "kind": "module/feature",
+      "clearance_mm": 17.15,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "xiao_esp32s3",
+      "b": "boss_2",
+      "kind": "module/feature",
+      "clearance_mm": 17.15,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "xiao_esp32s3",
+      "b": "boss_3",
+      "kind": "module/feature",
+      "clearance_mm": 2.202,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "xiao_esp32s3",
+      "b": "boss_4",
+      "kind": "module/feature",
+      "clearance_mm": 2.202,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "xiao_esp32s3",
+      "b": "ui_plate",
+      "kind": "module/feature",
+      "clearance_mm": 1.167,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "xiao_esp32s3",
+      "b": "ui_post_1",
+      "kind": "module/feature",
+      "clearance_mm": 0.6,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "xiao_esp32s3",
+      "b": "ui_post_2",
+      "kind": "module/feature",
+      "clearance_mm": 4.8,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "xiao_esp32s3",
+      "b": "batt_rib_1",
+      "kind": "module/feature",
+      "clearance_mm": 9.617,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "xiao_esp32s3",
+      "b": "batt_rib_2",
+      "kind": "module/feature",
+      "clearance_mm": 9.617,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "xiao_esp32s3",
+      "b": "switch_wall",
+      "kind": "module/feature",
+      "clearance_mm": 7.47,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "xiao_esp32s3",
+      "b": "mic_ledge",
+      "kind": "module/feature",
+      "clearance_mm": 5.432,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "xiao_esp32s3",
+      "b": "xiao_ledge_1",
+      "kind": "module/feature",
+      "clearance_mm": 0.05,
+      "result": "PASS (TIGHT)",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "xiao_esp32s3",
+      "b": "xiao_ledge_2",
+      "kind": "module/feature",
+      "clearance_mm": 0.05,
+      "result": "PASS (TIGHT)",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "xiao_esp32s3",
+      "b": "speaker_ring",
+      "kind": "module/feature",
+      "clearance_mm": 1.1,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "xiao_esp32s3",
+      "b": "shell",
+      "kind": "module/feature",
+      "clearance_mm": 0.05,
+      "result": "PASS (TIGHT)",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "xiao_esp32s3",
+      "b": "lid",
+      "kind": "module/feature",
+      "clearance_mm": 0.45,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "xiao_esp32s3",
+      "b": "button_cap",
+      "kind": "module/feature",
+      "clearance_mm": 2.28,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "xiao_esp32s3",
+      "b": "light_pipe",
+      "kind": "module/feature",
+      "clearance_mm": 3.774,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "amp_MAX98357A",
+      "b": "boss_1",
+      "kind": "module/feature",
+      "clearance_mm": 4.2,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "amp_MAX98357A",
+      "b": "boss_2",
+      "kind": "module/feature",
+      "clearance_mm": 4.1,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "amp_MAX98357A",
+      "b": "boss_3",
+      "kind": "module/feature",
+      "clearance_mm": 23.092,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "amp_MAX98357A",
+      "b": "boss_4",
+      "kind": "module/feature",
+      "clearance_mm": 23.093,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "amp_MAX98357A",
+      "b": "ui_plate",
+      "kind": "module/feature",
+      "clearance_mm": 20.806,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "amp_MAX98357A",
+      "b": "ui_post_1",
+      "kind": "module/feature",
+      "clearance_mm": 21.298,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "amp_MAX98357A",
+      "b": "ui_post_2",
+      "kind": "module/feature",
+      "clearance_mm": 25.466,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "amp_MAX98357A",
+      "b": "batt_rib_1",
+      "kind": "module/feature",
+      "clearance_mm": 5.093,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "amp_MAX98357A",
+      "b": "batt_rib_2",
+      "kind": "module/feature",
+      "clearance_mm": 5.115,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "amp_MAX98357A",
+      "b": "switch_wall",
+      "kind": "module/feature",
+      "clearance_mm": 25.505,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "amp_MAX98357A",
+      "b": "mic_ledge",
+      "kind": "module/feature",
+      "clearance_mm": 22.5,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "amp_MAX98357A",
+      "b": "xiao_ledge_1",
+      "kind": "module/feature",
+      "clearance_mm": 3.278,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "amp_MAX98357A",
+      "b": "xiao_ledge_2",
+      "kind": "module/feature",
+      "clearance_mm": 3.294,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "amp_MAX98357A",
+      "b": "speaker_ring",
+      "kind": "module/feature",
+      "clearance_mm": 4.794,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "amp_MAX98357A",
+      "b": "shell",
+      "kind": "module/feature",
+      "clearance_mm": 0.973,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "amp_MAX98357A",
+      "b": "lid",
+      "kind": "module/feature",
+      "clearance_mm": 4.1,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "amp_MAX98357A",
+      "b": "button_cap",
+      "kind": "module/feature",
+      "clearance_mm": 22.057,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "amp_MAX98357A",
+      "b": "light_pipe",
+      "kind": "module/feature",
+      "clearance_mm": 23.982,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "speaker_20mm",
+      "b": "boss_1",
+      "kind": "module/feature",
+      "clearance_mm": 0.85,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "speaker_20mm",
+      "b": "boss_2",
+      "kind": "module/feature",
+      "clearance_mm": 0.85,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "speaker_20mm",
+      "b": "boss_3",
+      "kind": "module/feature",
+      "clearance_mm": 21.857,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "speaker_20mm",
+      "b": "boss_4",
+      "kind": "module/feature",
+      "clearance_mm": 21.857,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "speaker_20mm",
+      "b": "ui_plate",
+      "kind": "module/feature",
+      "clearance_mm": 18.848,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "speaker_20mm",
+      "b": "ui_post_1",
+      "kind": "module/feature",
+      "clearance_mm": 19.718,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "speaker_20mm",
+      "b": "ui_post_2",
+      "kind": "module/feature",
+      "clearance_mm": 22.865,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "speaker_20mm",
+      "b": "batt_rib_1",
+      "kind": "module/feature",
+      "clearance_mm": 11.172,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "speaker_20mm",
+      "b": "batt_rib_2",
+      "kind": "module/feature",
+      "clearance_mm": 11.172,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "speaker_20mm",
+      "b": "switch_wall",
+      "kind": "module/feature",
+      "clearance_mm": 25.769,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "speaker_20mm",
+      "b": "mic_ledge",
+      "kind": "module/feature",
+      "clearance_mm": 21.85,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "speaker_20mm",
+      "b": "xiao_ledge_1",
+      "kind": "module/feature",
+      "clearance_mm": 5.297,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "speaker_20mm",
+      "b": "xiao_ledge_2",
+      "kind": "module/feature",
+      "clearance_mm": 5.297,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
     },
     {
       "a": "speaker_20mm",
       "b": "speaker_ring",
-      "clearance_mm": 0.2,
+      "kind": "module/feature",
+      "clearance_mm": 0.15,
       "result": "PASS (TIGHT)",
-      "note": "radial"
+      "overlap_mm3": 0.0,
+      "note": ""
     },
     {
-      "a": "lanyard_cord",
-      "b": "ear_hole",
+      "a": "speaker_20mm",
+      "b": "shell",
+      "kind": "module/feature",
+      "clearance_mm": 1.5,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "speaker_20mm",
+      "b": "lid",
+      "kind": "module/feature",
+      "clearance_mm": 0.0,
+      "result": "PASS (CONTACT)",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "speaker_20mm",
+      "b": "button_cap",
+      "kind": "module/feature",
+      "clearance_mm": 17.685,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "speaker_20mm",
+      "b": "light_pipe",
+      "kind": "module/feature",
+      "clearance_mm": 20.401,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "tact_button",
+      "b": "boss_1",
+      "kind": "module/feature",
+      "clearance_mm": 37.55,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "tact_button",
+      "b": "boss_2",
+      "kind": "module/feature",
+      "clearance_mm": 36.209,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "tact_button",
+      "b": "boss_3",
+      "kind": "module/feature",
+      "clearance_mm": 8.5,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "tact_button",
+      "b": "boss_4",
+      "kind": "module/feature",
+      "clearance_mm": 1.74,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "tact_button",
+      "b": "ui_plate",
+      "kind": "module/feature",
+      "clearance_mm": 0.0,
+      "result": "PASS (CONTACT)",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "tact_button",
+      "b": "ui_post_1",
+      "kind": "module/feature",
+      "clearance_mm": 0.9,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "tact_button",
+      "b": "ui_post_2",
+      "kind": "module/feature",
+      "clearance_mm": 1.5,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "tact_button",
+      "b": "batt_rib_1",
+      "kind": "module/feature",
+      "clearance_mm": 16.442,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "tact_button",
+      "b": "batt_rib_2",
+      "kind": "module/feature",
+      "clearance_mm": 11.745,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "tact_button",
+      "b": "switch_wall",
+      "kind": "module/feature",
+      "clearance_mm": 4.168,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "tact_button",
+      "b": "mic_ledge",
+      "kind": "module/feature",
+      "clearance_mm": 3.1,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "tact_button",
+      "b": "xiao_ledge_1",
+      "kind": "module/feature",
+      "clearance_mm": 10.085,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "tact_button",
+      "b": "xiao_ledge_2",
+      "kind": "module/feature",
+      "clearance_mm": 3.191,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "tact_button",
+      "b": "speaker_ring",
+      "kind": "module/feature",
+      "clearance_mm": 18.458,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "tact_button",
+      "b": "shell",
+      "kind": "module/feature",
+      "clearance_mm": 0.8,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "tact_button",
+      "b": "lid",
+      "kind": "module/feature",
+      "clearance_mm": 0.0,
+      "result": "PASS (CONTACT)",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "tact_button",
+      "b": "button_cap",
+      "kind": "module/feature",
       "clearance_mm": 0.1,
       "result": "PASS (TIGHT)",
-      "note": "radial"
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "tact_button",
+      "b": "light_pipe",
+      "kind": "module/feature",
+      "clearance_mm": 3.669,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "led_3mm",
+      "b": "boss_1",
+      "kind": "module/feature",
+      "clearance_mm": 37.057,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "led_3mm",
+      "b": "boss_2",
+      "kind": "module/feature",
+      "clearance_mm": 39.57,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "led_3mm",
+      "b": "boss_3",
+      "kind": "module/feature",
+      "clearance_mm": 0.794,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "led_3mm",
+      "b": "boss_4",
+      "kind": "module/feature",
+      "clearance_mm": 11.006,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "led_3mm",
+      "b": "ui_plate",
+      "kind": "module/feature",
+      "clearance_mm": 0.0,
+      "result": "PASS (CONTACT)",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "led_3mm",
+      "b": "ui_post_1",
+      "kind": "module/feature",
+      "clearance_mm": 10.363,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "led_3mm",
+      "b": "ui_post_2",
+      "kind": "module/feature",
+      "clearance_mm": 0.249,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "led_3mm",
+      "b": "batt_rib_1",
+      "kind": "module/feature",
+      "clearance_mm": 13.029,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "led_3mm",
+      "b": "batt_rib_2",
+      "kind": "module/feature",
+      "clearance_mm": 20.215,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "led_3mm",
+      "b": "switch_wall",
+      "kind": "module/feature",
+      "clearance_mm": 12.975,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "led_3mm",
+      "b": "mic_ledge",
+      "kind": "module/feature",
+      "clearance_mm": 3.9,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "led_3mm",
+      "b": "xiao_ledge_1",
+      "kind": "module/feature",
+      "clearance_mm": 4.756,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "led_3mm",
+      "b": "xiao_ledge_2",
+      "kind": "module/feature",
+      "clearance_mm": 12.766,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "led_3mm",
+      "b": "speaker_ring",
+      "kind": "module/feature",
+      "clearance_mm": 19.603,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "led_3mm",
+      "b": "shell",
+      "kind": "module/feature",
+      "clearance_mm": 1.55,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "led_3mm",
+      "b": "lid",
+      "kind": "module/feature",
+      "clearance_mm": 0.0,
+      "result": "PASS (CONTACT)",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "led_3mm",
+      "b": "button_cap",
+      "kind": "module/feature",
+      "clearance_mm": 3.175,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "led_3mm",
+      "b": "light_pipe",
+      "kind": "module/feature",
+      "clearance_mm": 0.201,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "insert_1",
+      "b": "boss_2",
+      "kind": "module/feature",
+      "clearance_mm": 16.84,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": "insert pressed into its own boss"
+    },
+    {
+      "a": "insert_1",
+      "b": "boss_3",
+      "kind": "module/feature",
+      "clearance_mm": 37.85,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": "insert pressed into its own boss"
+    },
+    {
+      "a": "insert_1",
+      "b": "boss_4",
+      "kind": "module/feature",
+      "clearance_mm": 42.877,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": "insert pressed into its own boss"
+    },
+    {
+      "a": "insert_1",
+      "b": "ui_plate",
+      "kind": "module/feature",
+      "clearance_mm": 36.001,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "insert_1",
+      "b": "ui_post_1",
+      "kind": "module/feature",
+      "clearance_mm": 40.562,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "insert_1",
+      "b": "ui_post_2",
+      "kind": "module/feature",
+      "clearance_mm": 41.268,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "insert_1",
+      "b": "batt_rib_1",
+      "kind": "module/feature",
+      "clearance_mm": 9.515,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "insert_1",
+      "b": "batt_rib_2",
+      "kind": "module/feature",
+      "clearance_mm": 23.646,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "insert_1",
+      "b": "switch_wall",
+      "kind": "module/feature",
+      "clearance_mm": 45.089,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "insert_1",
+      "b": "mic_ledge",
+      "kind": "module/feature",
+      "clearance_mm": 38.159,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "insert_1",
+      "b": "xiao_ledge_1",
+      "kind": "module/feature",
+      "clearance_mm": 17.857,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "insert_1",
+      "b": "xiao_ledge_2",
+      "kind": "module/feature",
+      "clearance_mm": 26.164,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "insert_1",
+      "b": "speaker_ring",
+      "kind": "module/feature",
+      "clearance_mm": 1.0,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "insert_1",
+      "b": "shell",
+      "kind": "module/feature",
+      "clearance_mm": 0.856,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "insert_1",
+      "b": "button_cap",
+      "kind": "module/feature",
+      "clearance_mm": 37.461,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "insert_1",
+      "b": "light_pipe",
+      "kind": "module/feature",
+      "clearance_mm": 38.009,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "insert_2",
+      "b": "boss_1",
+      "kind": "module/feature",
+      "clearance_mm": 16.84,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": "insert pressed into its own boss"
+    },
+    {
+      "a": "insert_2",
+      "b": "boss_3",
+      "kind": "module/feature",
+      "clearance_mm": 42.877,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": "insert pressed into its own boss"
+    },
+    {
+      "a": "insert_2",
+      "b": "boss_4",
+      "kind": "module/feature",
+      "clearance_mm": 37.85,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": "insert pressed into its own boss"
+    },
+    {
+      "a": "insert_2",
+      "b": "ui_plate",
+      "kind": "module/feature",
+      "clearance_mm": 35.886,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "insert_2",
+      "b": "ui_post_1",
+      "kind": "module/feature",
+      "clearance_mm": 36.317,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "insert_2",
+      "b": "ui_post_2",
+      "kind": "module/feature",
+      "clearance_mm": 42.273,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "insert_2",
+      "b": "batt_rib_1",
+      "kind": "module/feature",
+      "clearance_mm": 23.646,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "insert_2",
+      "b": "batt_rib_2",
+      "kind": "module/feature",
+      "clearance_mm": 9.515,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "insert_2",
+      "b": "switch_wall",
+      "kind": "module/feature",
+      "clearance_mm": 41.09,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "insert_2",
+      "b": "mic_ledge",
+      "kind": "module/feature",
+      "clearance_mm": 38.527,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "insert_2",
+      "b": "xiao_ledge_1",
+      "kind": "module/feature",
+      "clearance_mm": 26.164,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "insert_2",
+      "b": "xiao_ledge_2",
+      "kind": "module/feature",
+      "clearance_mm": 17.857,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "insert_2",
+      "b": "speaker_ring",
+      "kind": "module/feature",
+      "clearance_mm": 1.0,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "insert_2",
+      "b": "shell",
+      "kind": "module/feature",
+      "clearance_mm": 0.856,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "insert_2",
+      "b": "button_cap",
+      "kind": "module/feature",
+      "clearance_mm": 35.796,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "insert_2",
+      "b": "light_pipe",
+      "kind": "module/feature",
+      "clearance_mm": 40.522,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "insert_3",
+      "b": "boss_1",
+      "kind": "module/feature",
+      "clearance_mm": 37.85,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": "insert pressed into its own boss"
+    },
+    {
+      "a": "insert_3",
+      "b": "boss_2",
+      "kind": "module/feature",
+      "clearance_mm": 42.877,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": "insert pressed into its own boss"
+    },
+    {
+      "a": "insert_3",
+      "b": "boss_4",
+      "kind": "module/feature",
+      "clearance_mm": 16.94,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": "insert pressed into its own boss"
+    },
+    {
+      "a": "insert_3",
+      "b": "ui_plate",
+      "kind": "module/feature",
+      "clearance_mm": 1.874,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "insert_3",
+      "b": "ui_post_1",
+      "kind": "module/feature",
+      "clearance_mm": 16.353,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "insert_3",
+      "b": "ui_post_2",
+      "kind": "module/feature",
+      "clearance_mm": 5.771,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "insert_3",
+      "b": "batt_rib_1",
+      "kind": "module/feature",
+      "clearance_mm": 12.165,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "insert_3",
+      "b": "batt_rib_2",
+      "kind": "module/feature",
+      "clearance_mm": 25.225,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "insert_3",
+      "b": "switch_wall",
+      "kind": "module/feature",
+      "clearance_mm": 18.219,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "insert_3",
+      "b": "mic_ledge",
+      "kind": "module/feature",
+      "clearance_mm": 5.372,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "insert_3",
+      "b": "xiao_ledge_1",
+      "kind": "module/feature",
+      "clearance_mm": 4.428,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "insert_3",
+      "b": "xiao_ledge_2",
+      "kind": "module/feature",
+      "clearance_mm": 18.693,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "insert_3",
+      "b": "speaker_ring",
+      "kind": "module/feature",
+      "clearance_mm": 22.007,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "insert_3",
+      "b": "shell",
+      "kind": "module/feature",
+      "clearance_mm": 0.855,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "insert_3",
+      "b": "button_cap",
+      "kind": "module/feature",
+      "clearance_mm": 7.843,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "insert_3",
+      "b": "light_pipe",
+      "kind": "module/feature",
+      "clearance_mm": 1.79,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "insert_4",
+      "b": "boss_1",
+      "kind": "module/feature",
+      "clearance_mm": 42.877,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": "insert pressed into its own boss"
+    },
+    {
+      "a": "insert_4",
+      "b": "boss_2",
+      "kind": "module/feature",
+      "clearance_mm": 37.85,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": "insert pressed into its own boss"
+    },
+    {
+      "a": "insert_4",
+      "b": "boss_3",
+      "kind": "module/feature",
+      "clearance_mm": 16.94,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": "insert pressed into its own boss"
+    },
+    {
+      "a": "insert_4",
+      "b": "ui_plate",
+      "kind": "module/feature",
+      "clearance_mm": 1.3,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "insert_4",
+      "b": "ui_post_1",
+      "kind": "module/feature",
+      "clearance_mm": 1.084,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "insert_4",
+      "b": "ui_post_2",
+      "kind": "module/feature",
+      "clearance_mm": 9.987,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "insert_4",
+      "b": "batt_rib_1",
+      "kind": "module/feature",
+      "clearance_mm": 25.225,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "insert_4",
+      "b": "batt_rib_2",
+      "kind": "module/feature",
+      "clearance_mm": 12.165,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "insert_4",
+      "b": "switch_wall",
+      "kind": "module/feature",
+      "clearance_mm": 5.7,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "insert_4",
+      "b": "mic_ledge",
+      "kind": "module/feature",
+      "clearance_mm": 6.936,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "insert_4",
+      "b": "xiao_ledge_1",
+      "kind": "module/feature",
+      "clearance_mm": 19.088,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "insert_4",
+      "b": "xiao_ledge_2",
+      "kind": "module/feature",
+      "clearance_mm": 2.943,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "insert_4",
+      "b": "speaker_ring",
+      "kind": "module/feature",
+      "clearance_mm": 22.007,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "insert_4",
+      "b": "shell",
+      "kind": "module/feature",
+      "clearance_mm": 0.855,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "insert_4",
+      "b": "button_cap",
+      "kind": "module/feature",
+      "clearance_mm": 1.573,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "insert_4",
+      "b": "light_pipe",
+      "kind": "module/feature",
+      "clearance_mm": 11.962,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
     },
     {
       "a": "metal_clip",
-      "b": "clip_recess",
-      "clearance_mm": 0.5,
+      "b": "boss_1",
+      "kind": "module/feature",
+      "clearance_mm": 14.068,
       "result": "PASS",
-      "note": "recess fit"
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "metal_clip",
+      "b": "boss_2",
+      "kind": "module/feature",
+      "clearance_mm": 14.068,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "metal_clip",
+      "b": "boss_3",
+      "kind": "module/feature",
+      "clearance_mm": 14.205,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "metal_clip",
+      "b": "boss_4",
+      "kind": "module/feature",
+      "clearance_mm": 14.205,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "metal_clip",
+      "b": "ui_plate",
+      "kind": "module/feature",
+      "clearance_mm": 10.068,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "metal_clip",
+      "b": "ui_post_1",
+      "kind": "module/feature",
+      "clearance_mm": 11.772,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "metal_clip",
+      "b": "ui_post_2",
+      "kind": "module/feature",
+      "clearance_mm": 13.283,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "metal_clip",
+      "b": "batt_rib_1",
+      "kind": "module/feature",
+      "clearance_mm": 8.767,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "metal_clip",
+      "b": "batt_rib_2",
+      "kind": "module/feature",
+      "clearance_mm": 8.767,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "metal_clip",
+      "b": "switch_wall",
+      "kind": "module/feature",
+      "clearance_mm": 10.23,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "metal_clip",
+      "b": "mic_ledge",
+      "kind": "module/feature",
+      "clearance_mm": 7.973,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "metal_clip",
+      "b": "xiao_ledge_1",
+      "kind": "module/feature",
+      "clearance_mm": 11.121,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "metal_clip",
+      "b": "xiao_ledge_2",
+      "kind": "module/feature",
+      "clearance_mm": 11.121,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "metal_clip",
+      "b": "speaker_ring",
+      "kind": "module/feature",
+      "clearance_mm": 13.25,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "metal_clip",
+      "b": "shell",
+      "kind": "module/feature",
+      "clearance_mm": 0.05,
+      "result": "PASS (TIGHT)",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "metal_clip",
+      "b": "lid",
+      "kind": "module/feature",
+      "clearance_mm": 10.068,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "metal_clip",
+      "b": "button_cap",
+      "kind": "module/feature",
+      "clearance_mm": 15.069,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "metal_clip",
+      "b": "light_pipe",
+      "kind": "module/feature",
+      "clearance_mm": 16.494,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "lanyard_cord",
+      "b": "boss_1",
+      "kind": "module/feature",
+      "clearance_mm": 46.236,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "lanyard_cord",
+      "b": "boss_2",
+      "kind": "module/feature",
+      "clearance_mm": 46.236,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "lanyard_cord",
+      "b": "boss_3",
+      "kind": "module/feature",
+      "clearance_mm": 8.925,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "lanyard_cord",
+      "b": "boss_4",
+      "kind": "module/feature",
+      "clearance_mm": 8.925,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "lanyard_cord",
+      "b": "ui_plate",
+      "kind": "module/feature",
+      "clearance_mm": 2.95,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "lanyard_cord",
+      "b": "ui_post_1",
+      "kind": "module/feature",
+      "clearance_mm": 10.64,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "lanyard_cord",
+      "b": "ui_post_2",
+      "kind": "module/feature",
+      "clearance_mm": 3.755,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "lanyard_cord",
+      "b": "batt_rib_1",
+      "kind": "module/feature",
+      "clearance_mm": 20.684,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "lanyard_cord",
+      "b": "batt_rib_2",
+      "kind": "module/feature",
+      "clearance_mm": 20.684,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "lanyard_cord",
+      "b": "switch_wall",
+      "kind": "module/feature",
+      "clearance_mm": 9.827,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "lanyard_cord",
+      "b": "mic_ledge",
+      "kind": "module/feature",
+      "clearance_mm": 4.318,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "lanyard_cord",
+      "b": "xiao_ledge_1",
+      "kind": "module/feature",
+      "clearance_mm": 14.713,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "lanyard_cord",
+      "b": "xiao_ledge_2",
+      "kind": "module/feature",
+      "clearance_mm": 13.532,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "lanyard_cord",
+      "b": "speaker_ring",
+      "kind": "module/feature",
+      "clearance_mm": 27.6,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "lanyard_cord",
+      "b": "shell",
+      "kind": "module/feature",
+      "clearance_mm": 0.1,
+      "result": "PASS (TIGHT)",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "lanyard_cord",
+      "b": "lid",
+      "kind": "module/feature",
+      "clearance_mm": 1.148,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "lanyard_cord",
+      "b": "button_cap",
+      "kind": "module/feature",
+      "clearance_mm": 2.409,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "lanyard_cord",
+      "b": "light_pipe",
+      "kind": "module/feature",
+      "clearance_mm": 5.794,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "battery_502535",
+      "b": "shell",
+      "kind": "module/enclosure",
+      "clearance_mm": 0.0,
+      "result": "PASS (CONTACT)",
+      "overlap_mm3": 0.0,
+      "note": "distance to the shell solid"
+    },
+    {
+      "a": "battery_502535",
+      "b": "lid",
+      "kind": "module/enclosure",
+      "clearance_mm": 5.2,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": "distance to the lid solid"
+    },
+    {
+      "a": "mic_INMP441",
+      "b": "shell",
+      "kind": "module/enclosure",
+      "clearance_mm": 0.0,
+      "result": "PASS (CONTACT)",
+      "overlap_mm3": 0.0,
+      "note": "distance to the shell solid"
+    },
+    {
+      "a": "mic_INMP441",
+      "b": "lid",
+      "kind": "module/enclosure",
+      "clearance_mm": 0.9,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": "distance to the lid solid"
+    },
+    {
+      "a": "jst_ph_mated",
+      "b": "shell",
+      "kind": "module/enclosure",
+      "clearance_mm": 0.0,
+      "result": "PASS (CONTACT)",
+      "overlap_mm3": 0.0,
+      "note": "distance to the shell solid"
+    },
+    {
+      "a": "jst_ph_mated",
+      "b": "lid",
+      "kind": "module/enclosure",
+      "clearance_mm": 1.342,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": "distance to the lid solid"
+    },
+    {
+      "a": "slide_switch",
+      "b": "shell",
+      "kind": "module/enclosure",
+      "clearance_mm": 0.0,
+      "result": "PASS (CONTACT)",
+      "overlap_mm3": 0.0,
+      "note": "distance to the shell solid"
+    },
+    {
+      "a": "slide_switch",
+      "b": "lid",
+      "kind": "module/enclosure",
+      "clearance_mm": 3.4,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": "distance to the lid solid"
+    },
+    {
+      "a": "xiao_esp32s3",
+      "b": "shell",
+      "kind": "module/enclosure",
+      "clearance_mm": 0.05,
+      "result": "PASS (TIGHT)",
+      "overlap_mm3": 0.0,
+      "note": "distance to the shell solid"
+    },
+    {
+      "a": "xiao_esp32s3",
+      "b": "lid",
+      "kind": "module/enclosure",
+      "clearance_mm": 0.45,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": "distance to the lid solid"
+    },
+    {
+      "a": "amp_MAX98357A",
+      "b": "shell",
+      "kind": "module/enclosure",
+      "clearance_mm": 0.973,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": "distance to the shell solid"
+    },
+    {
+      "a": "amp_MAX98357A",
+      "b": "lid",
+      "kind": "module/enclosure",
+      "clearance_mm": 4.1,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": "distance to the lid solid"
+    },
+    {
+      "a": "speaker_20mm",
+      "b": "shell",
+      "kind": "module/enclosure",
+      "clearance_mm": 1.5,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": "distance to the shell solid"
+    },
+    {
+      "a": "speaker_20mm",
+      "b": "lid",
+      "kind": "module/enclosure",
+      "clearance_mm": 0.0,
+      "result": "PASS (CONTACT)",
+      "overlap_mm3": 0.0,
+      "note": "distance to the lid solid"
+    },
+    {
+      "a": "tact_button",
+      "b": "shell",
+      "kind": "module/enclosure",
+      "clearance_mm": 0.8,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": "distance to the shell solid"
+    },
+    {
+      "a": "tact_button",
+      "b": "lid",
+      "kind": "module/enclosure",
+      "clearance_mm": 0.0,
+      "result": "PASS (CONTACT)",
+      "overlap_mm3": 0.0,
+      "note": "distance to the lid solid"
+    },
+    {
+      "a": "led_3mm",
+      "b": "shell",
+      "kind": "module/enclosure",
+      "clearance_mm": 1.55,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": "distance to the shell solid"
+    },
+    {
+      "a": "led_3mm",
+      "b": "lid",
+      "kind": "module/enclosure",
+      "clearance_mm": 0.0,
+      "result": "PASS (CONTACT)",
+      "overlap_mm3": 0.0,
+      "note": "distance to the lid solid"
+    },
+    {
+      "a": "insert_1",
+      "b": "shell",
+      "kind": "module/enclosure",
+      "clearance_mm": 0.856,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": "distance to the shell solid"
+    },
+    {
+      "a": "insert_1",
+      "b": "lid",
+      "kind": "module/enclosure",
+      "clearance_mm": 0.0,
+      "result": "PASS (PRESS FIT)",
+      "overlap_mm3": 0.0,
+      "note": "heat-set insert in its own boss, by design"
+    },
+    {
+      "a": "insert_2",
+      "b": "shell",
+      "kind": "module/enclosure",
+      "clearance_mm": 0.856,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": "distance to the shell solid"
+    },
+    {
+      "a": "insert_2",
+      "b": "lid",
+      "kind": "module/enclosure",
+      "clearance_mm": 0.0,
+      "result": "PASS (PRESS FIT)",
+      "overlap_mm3": 0.0,
+      "note": "heat-set insert in its own boss, by design"
+    },
+    {
+      "a": "insert_3",
+      "b": "shell",
+      "kind": "module/enclosure",
+      "clearance_mm": 0.855,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": "distance to the shell solid"
+    },
+    {
+      "a": "insert_3",
+      "b": "lid",
+      "kind": "module/enclosure",
+      "clearance_mm": 0.0,
+      "result": "PASS (PRESS FIT)",
+      "overlap_mm3": 0.0,
+      "note": "heat-set insert in its own boss, by design"
+    },
+    {
+      "a": "insert_4",
+      "b": "shell",
+      "kind": "module/enclosure",
+      "clearance_mm": 0.855,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": "distance to the shell solid"
+    },
+    {
+      "a": "insert_4",
+      "b": "lid",
+      "kind": "module/enclosure",
+      "clearance_mm": 0.0,
+      "result": "PASS (PRESS FIT)",
+      "overlap_mm3": 0.0,
+      "note": "heat-set insert in its own boss, by design"
+    },
+    {
+      "a": "metal_clip",
+      "b": "shell",
+      "kind": "module/enclosure",
+      "clearance_mm": 0.05,
+      "result": "PASS (TIGHT)",
+      "overlap_mm3": 0.0,
+      "note": "distance to the shell solid"
+    },
+    {
+      "a": "metal_clip",
+      "b": "lid",
+      "kind": "module/enclosure",
+      "clearance_mm": 10.068,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": "distance to the lid solid"
+    },
+    {
+      "a": "boss_1",
+      "b": "shell",
+      "kind": "feature/enclosure",
+      "clearance_mm": 0.156,
+      "result": "PASS (TIGHT)",
+      "overlap_mm3": 0.0,
+      "note": "lid feature inside the cavity"
+    },
+    {
+      "a": "boss_2",
+      "b": "shell",
+      "kind": "feature/enclosure",
+      "clearance_mm": 0.156,
+      "result": "PASS (TIGHT)",
+      "overlap_mm3": 0.0,
+      "note": "lid feature inside the cavity"
+    },
+    {
+      "a": "boss_3",
+      "b": "shell",
+      "kind": "feature/enclosure",
+      "clearance_mm": 0.155,
+      "result": "PASS (TIGHT)",
+      "overlap_mm3": 0.0,
+      "note": "lid feature inside the cavity"
+    },
+    {
+      "a": "boss_4",
+      "b": "shell",
+      "kind": "feature/enclosure",
+      "clearance_mm": 0.155,
+      "result": "PASS (TIGHT)",
+      "overlap_mm3": 0.0,
+      "note": "lid feature inside the cavity"
+    },
+    {
+      "a": "ui_plate",
+      "b": "shell",
+      "kind": "feature/enclosure",
+      "clearance_mm": 0.2,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": "lid feature inside the cavity"
+    },
+    {
+      "a": "ui_post_1",
+      "b": "shell",
+      "kind": "feature/enclosure",
+      "clearance_mm": 0.908,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": "lid feature inside the cavity"
+    },
+    {
+      "a": "ui_post_2",
+      "b": "shell",
+      "kind": "feature/enclosure",
+      "clearance_mm": 1.0,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": "lid feature inside the cavity"
+    },
+    {
+      "a": "speaker_ring",
+      "b": "shell",
+      "kind": "feature/enclosure",
+      "clearance_mm": 0.95,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": "lid feature inside the cavity"
+    },
+    {
+      "a": "boss_1",
+      "b": "boss_2",
+      "kind": "feature/feature",
+      "clearance_mm": 16.14,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": "both hang from the lid"
+    },
+    {
+      "a": "boss_1",
+      "b": "boss_3",
+      "kind": "feature/feature",
+      "clearance_mm": 37.15,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": "both hang from the lid"
+    },
+    {
+      "a": "boss_1",
+      "b": "boss_4",
+      "kind": "feature/feature",
+      "clearance_mm": 42.177,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": "both hang from the lid"
+    },
+    {
+      "a": "boss_1",
+      "b": "ui_plate",
+      "kind": "feature/feature",
+      "clearance_mm": 35.289,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": "both hang from the lid"
+    },
+    {
+      "a": "boss_1",
+      "b": "ui_post_1",
+      "kind": "feature/feature",
+      "clearance_mm": 39.862,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": "both hang from the lid"
+    },
+    {
+      "a": "boss_1",
+      "b": "ui_post_2",
+      "kind": "feature/feature",
+      "clearance_mm": 40.568,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": "both hang from the lid"
+    },
+    {
+      "a": "boss_1",
+      "b": "speaker_ring",
+      "kind": "feature/feature",
+      "clearance_mm": 0.3,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": "both hang from the lid"
+    },
+    {
+      "a": "boss_2",
+      "b": "boss_3",
+      "kind": "feature/feature",
+      "clearance_mm": 42.177,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": "both hang from the lid"
+    },
+    {
+      "a": "boss_2",
+      "b": "boss_4",
+      "kind": "feature/feature",
+      "clearance_mm": 37.15,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": "both hang from the lid"
+    },
+    {
+      "a": "boss_2",
+      "b": "ui_plate",
+      "kind": "feature/feature",
+      "clearance_mm": 35.174,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": "both hang from the lid"
+    },
+    {
+      "a": "boss_2",
+      "b": "ui_post_1",
+      "kind": "feature/feature",
+      "clearance_mm": 35.617,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": "both hang from the lid"
+    },
+    {
+      "a": "boss_2",
+      "b": "ui_post_2",
+      "kind": "feature/feature",
+      "clearance_mm": 41.573,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": "both hang from the lid"
+    },
+    {
+      "a": "boss_2",
+      "b": "speaker_ring",
+      "kind": "feature/feature",
+      "clearance_mm": 0.3,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": "both hang from the lid"
+    },
+    {
+      "a": "boss_3",
+      "b": "boss_4",
+      "kind": "feature/feature",
+      "clearance_mm": 16.24,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": "both hang from the lid"
+    },
+    {
+      "a": "boss_3",
+      "b": "ui_plate",
+      "kind": "feature/feature",
+      "clearance_mm": 1.393,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": "both hang from the lid"
+    },
+    {
+      "a": "boss_3",
+      "b": "ui_post_1",
+      "kind": "feature/feature",
+      "clearance_mm": 15.653,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": "both hang from the lid"
+    },
+    {
+      "a": "boss_3",
+      "b": "ui_post_2",
+      "kind": "feature/feature",
+      "clearance_mm": 5.071,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": "both hang from the lid"
+    },
+    {
+      "a": "boss_3",
+      "b": "speaker_ring",
+      "kind": "feature/feature",
+      "clearance_mm": 21.307,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": "both hang from the lid"
+    },
+    {
+      "a": "boss_4",
+      "b": "ui_plate",
+      "kind": "feature/feature",
+      "clearance_mm": 1.3,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": "both hang from the lid"
+    },
+    {
+      "a": "boss_4",
+      "b": "ui_post_1",
+      "kind": "feature/feature",
+      "clearance_mm": 0.384,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": "both hang from the lid"
+    },
+    {
+      "a": "boss_4",
+      "b": "ui_post_2",
+      "kind": "feature/feature",
+      "clearance_mm": 9.287,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": "both hang from the lid"
+    },
+    {
+      "a": "boss_4",
+      "b": "speaker_ring",
+      "kind": "feature/feature",
+      "clearance_mm": 21.307,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": "both hang from the lid"
+    },
+    {
+      "a": "ui_plate",
+      "b": "ui_post_1",
+      "kind": "feature/feature",
+      "clearance_mm": 0.0,
+      "result": "PASS (CONTACT)",
+      "overlap_mm3": 0.0,
+      "note": "both hang from the lid"
+    },
+    {
+      "a": "ui_plate",
+      "b": "ui_post_2",
+      "kind": "feature/feature",
+      "clearance_mm": 0.0,
+      "result": "PASS (CONTACT)",
+      "overlap_mm3": 0.0,
+      "note": "both hang from the lid"
+    },
+    {
+      "a": "ui_plate",
+      "b": "speaker_ring",
+      "kind": "feature/feature",
+      "clearance_mm": 17.956,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": "both hang from the lid"
+    },
+    {
+      "a": "ui_post_1",
+      "b": "ui_post_2",
+      "kind": "feature/feature",
+      "clearance_mm": 9.216,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": "both hang from the lid"
+    },
+    {
+      "a": "ui_post_1",
+      "b": "speaker_ring",
+      "kind": "feature/feature",
+      "clearance_mm": 19.168,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": "both hang from the lid"
+    },
+    {
+      "a": "ui_post_2",
+      "b": "speaker_ring",
+      "kind": "feature/feature",
+      "clearance_mm": 22.315,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": "both hang from the lid"
+    },
+    {
+      "a": "button_cap",
+      "b": "lid",
+      "kind": "feature/enclosure",
+      "clearance_mm": 0.0,
+      "result": "PASS (CONTACT)",
+      "overlap_mm3": 0.0,
+      "note": "printed part seated in the lid"
+    },
+    {
+      "a": "light_pipe",
+      "b": "lid",
+      "kind": "feature/enclosure",
+      "clearance_mm": 0.0,
+      "result": "PASS (CONTACT)",
+      "overlap_mm3": 0.0,
+      "note": "printed part seated in the lid"
+    },
+    {
+      "a": "screw_1",
+      "b": "lid",
+      "kind": "screw",
+      "clearance_mm": 0.0,
+      "result": "PASS (CONTACT)",
+      "overlap_mm3": 0.0,
+      "note": "M2 screw in the lid counterbore"
+    },
+    {
+      "a": "screw_1",
+      "b": "shell",
+      "kind": "screw",
+      "clearance_mm": 1.101,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": "M2 screw in the lid counterbore"
+    },
+    {
+      "a": "screw_1",
+      "b": "insert_1",
+      "kind": "screw",
+      "clearance_mm": 0.05,
+      "result": "PASS (TIGHT)",
+      "overlap_mm3": 0.0,
+      "note": "M2 screw in the lid counterbore"
+    },
+    {
+      "a": "screw_2",
+      "b": "lid",
+      "kind": "screw",
+      "clearance_mm": 0.0,
+      "result": "PASS (CONTACT)",
+      "overlap_mm3": 0.0,
+      "note": "M2 screw in the lid counterbore"
+    },
+    {
+      "a": "screw_2",
+      "b": "shell",
+      "kind": "screw",
+      "clearance_mm": 1.101,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": "M2 screw in the lid counterbore"
+    },
+    {
+      "a": "screw_2",
+      "b": "insert_2",
+      "kind": "screw",
+      "clearance_mm": 0.05,
+      "result": "PASS (TIGHT)",
+      "overlap_mm3": 0.0,
+      "note": "M2 screw in the lid counterbore"
+    },
+    {
+      "a": "screw_3",
+      "b": "lid",
+      "kind": "screw",
+      "clearance_mm": 0.0,
+      "result": "PASS (CONTACT)",
+      "overlap_mm3": 0.0,
+      "note": "M2 screw in the lid counterbore"
+    },
+    {
+      "a": "screw_3",
+      "b": "shell",
+      "kind": "screw",
+      "clearance_mm": 1.1,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": "M2 screw in the lid counterbore"
+    },
+    {
+      "a": "screw_3",
+      "b": "insert_3",
+      "kind": "screw",
+      "clearance_mm": 0.05,
+      "result": "PASS (TIGHT)",
+      "overlap_mm3": 0.0,
+      "note": "M2 screw in the lid counterbore"
+    },
+    {
+      "a": "screw_4",
+      "b": "lid",
+      "kind": "screw",
+      "clearance_mm": 0.0,
+      "result": "PASS (CONTACT)",
+      "overlap_mm3": 0.0,
+      "note": "M2 screw in the lid counterbore"
+    },
+    {
+      "a": "screw_4",
+      "b": "shell",
+      "kind": "screw",
+      "clearance_mm": 1.1,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": "M2 screw in the lid counterbore"
+    },
+    {
+      "a": "screw_4",
+      "b": "insert_4",
+      "kind": "screw",
+      "clearance_mm": 0.05,
+      "result": "PASS (TIGHT)",
+      "overlap_mm3": 0.0,
+      "note": "M2 screw in the lid counterbore"
     }
   ],
-  "volume_available_mm3": 16972.4,
-  "volume_used_mm3": 10960.8,
+  "antenna": [
+    {
+      "part": "tact_button",
+      "clearance_mm": 1.0
+    },
+    {
+      "part": "insert_4",
+      "clearance_mm": 2.902
+    },
+    {
+      "part": "speaker_20mm",
+      "clearance_mm": 3.147
+    },
+    {
+      "part": "screw_4",
+      "clearance_mm": 3.752
+    },
+    {
+      "part": "mic_INMP441",
+      "clearance_mm": 4.056
+    },
+    {
+      "part": "amp_MAX98357A",
+      "clearance_mm": 4.867
+    },
+    {
+      "part": "battery_502535",
+      "clearance_mm": 5.05
+    },
+    {
+      "part": "slide_switch",
+      "clearance_mm": 5.35
+    },
+    {
+      "part": "led_3mm",
+      "clearance_mm": 9.098
+    },
+    {
+      "part": "metal_clip",
+      "clearance_mm": 11.201
+    },
+    {
+      "part": "lanyard_cord",
+      "clearance_mm": 11.433
+    },
+    {
+      "part": "jst_ph_mated",
+      "clearance_mm": 14.545
+    },
+    {
+      "part": "insert_3",
+      "clearance_mm": 14.991
+    },
+    {
+      "part": "screw_3",
+      "clearance_mm": 15.542
+    },
+    {
+      "part": "insert_2",
+      "clearance_mm": 17.85
+    },
+    {
+      "part": "screw_2",
+      "clearance_mm": 18.299
+    },
+    {
+      "part": "insert_1",
+      "clearance_mm": 23.584
+    },
+    {
+      "part": "screw_1",
+      "clearance_mm": 23.902
+    }
+  ],
+  "antenna_to_cell_mm": 5.05,
+  "volume_available_mm3": 19998.5,
+  "volume_used_mm3": 11602.9,
   "fails": 0,
-  "tight": 7
+  "tight": 19
 }

@@ -3,12 +3,12 @@
 open-pin enclosure v2 — "river pebble" redesign, XIAO ESP32-S3 primary build.
 
 Contract: docs/spec-v2.md §5.3 / §7.4 (V2-ENC), docs/module-dimensions.md.
-Envelope: 55 x 32 x 16 mm (outer bounding box), rev B, XIAO primary.
+Envelope: 55 x 32 x 18 mm (outer bounding box), rev B, XIAO primary.
 v1 files under enclosure/ are NOT touched; everything lives in enclosure/v2/.
 
 Form language
   * superellipse plan (n=8), long walls drafted (bottom 0.95x), domed lid
-  * two-tone split: shell (base) + lid (accent), parting line at z=14.1
+  * two-tone split: shell (base) + lid (accent), parting line at z=16.4
   * sculpted sunburst speaker grille (12 radial slots + centre dot)
   * protruding lanyard ear at the +X end with a vertical cord hole
   * domed button cap in accent filament, seated in a lid recess
@@ -16,6 +16,7 @@ Form language
   * raised wordmark on the truncated crown plateau
   * 0.4 mm grip ribs on both long walls
   * 4 x M2 heat-set bosses hanging from the lid (OD 5.0 mm)
+  * two 45 deg wall ledges that carry the XIAO 5 mm above the cell
 
 Units: mm. Global origin = outer -X/-Y bottom corner of the body.
 Cavity-local origin (used for the module layout) = inner floor corner.
@@ -32,7 +33,7 @@ import cadquery as cq
 # ---------------------------------------------------------------------------
 # Parameters
 # ---------------------------------------------------------------------------
-L, W, H = 55.0, 32.0, 16.0          # outer envelope (fixed)
+L, W, H = 55.0, 32.0, 18.0          # outer envelope (fixed)
 WALL = 1.2                          # 3 perimeters @ 0.4 mm nozzle
 FLOOR = 1.2
 RIB = 0.4                           # grip-rib relief per side
@@ -41,10 +42,10 @@ EAR_L = L - BODY_L                  # 4.3
 SE_N = 8.0
 TAPER = 0.95                        # bottom width scale (long walls only)
 B_HALF = W / 2 - RIB                # 15.6 outer half width at the parting line
-CAV_H = 12.9                        # cavity height
-PART_Z = FLOOR + CAV_H              # 14.1 parting line / lid inner face
+CAV_H = 15.2                        # cavity height
+PART_Z = FLOOR + CAV_H              # 16.4 parting line / lid inner face
 LID_T = 1.1                         # lid plate thickness at the rim
-CROWN = 15.65                       # truncated crown plateau (wordmark relief = 0.35)
+CROWN = H - 0.35                    # 17.65 truncated crown plateau (wordmark relief 0.35)
 B_HALF_FLOOR = B_HALF * TAPER - WALL   # 13.62 cavity half width at the floor
 CAV_L = BODY_L - 2 * WALL           # 48.3 cavity length
 CAV_W = 2 * B_HALF_FLOOR            # 27.24 cavity width at the floor
@@ -54,34 +55,47 @@ INSERT_D, INSERT_DEPTH = 3.3, 4.0
 SCREW_D, CBORE_D, CBORE_T = 2.2, 4.2, 0.8
 BOSS_D, BOSS_H = 5.0, 4.5
 MIC_PORT_D, LED_D, GRILLE_D = 1.5, 3.0, 20.0
-EAR = dict(y0=11.0, y1=21.0, z0=9.0, hole_d=2.2)
+EAR = dict(y0=11.0, y1=21.0, z0=10.0, hole_d=2.2)
 FONT = r"C:\Windows\Fonts\arialbd.ttf"
+
+# 6x6x5 tactile switch: 4.3 mm body + 0.7 mm plunger (module table: 4.3-5.5 mm
+# overall, plunger travel ~0.25 mm). Used to seat the printed cap above the body.
+TACT_BODY_H, TACT_PLUNGER_H = 4.3, 0.7
+
+# light pipe: bottom sits 0.2 mm above the LED dome, flange under the lid rim
+PIPE_Z0 = FLOOR + 14.4 + 0.2            # 15.8 global (LED dome top is 15.6)
+PIPE_FLANGE_Z = PART_Z - 0.4 - PIPE_Z0  # flange bottom, local to the pipe
 
 # cavity-local module layout (x, y = cavity floor coordinates; z from the floor)
 LAYOUT = dict(
-    battery=(0.4, 0.87, 37.5, 25.5, 0.0, 5.5),
-    mic=(38.3, 7.0, 9.0, 13.0, 0.0, 2.2),
-    jst=(41.0, 0.4, 6.0, 4.5, 0.0, 8.0),
-    switch=(39.4, 23.2, 8.5, 3.8, 0.0, 4.0),
-    xiao=(21.4, 3.12, 17.8, 21.0, 6.0, 9.5),
-    amp=(21.5, 3.62, 19.0, 20.0, 9.7, 12.7),
-    speaker=(10.8, 13.62, 21.0, 21.0, 6.9, 12.4),     # bbox of the ⌀21 disc
-    tact=(40.9, 15.0, 6.0, 6.0, 7.8, 12.8),
-    led=(42.4, 7.5, 3.0, 3.0, 7.4, 12.4),
-    boss=[(2.5, 2.5), (2.5, 24.74), (45.7, 2.5), (45.7, 24.74)],
-    ring=dict(c=(10.8, 13.62), id=21.4, od=22.4, z0=11.4, z1=12.9),
-    ui_plate=dict(x0=40.5, x1=48.0, y0=10.6, y1=25.0, z0=7.0, z1=7.8,
-                  posts=[(42.2, 13.0), (42.2, 24.0)], post_d=3.0),
-    mic_port=(42.8, 13.5),
-    cap=(43.9, 18.0),
-    usb_slot=dict(xc=30.3, w=12.6, z0=6.6, z1=13.0),      # cavity-local z
-    switch_slot=dict(xc=43.65, zc=2.0, w=5.4, h=2.9),     # cavity-local z
+    battery=(1.7, 0.87, 35.0, 25.5, 0.0, 5.5),   # 35 mm variant of the 502535 pack
+    mic=(29.1, 4.9, 16.0, 14.0, 5.5, 7.7),        # INMP441 at its MAX envelope
+    jst=(39.3, 0.3, 6.0, 4.5, 0.0, 8.0),
+    switch=(37.0, 23.0, 8.5, 3.8, 0.6, 4.6),      # body box; the actuator leaves +y
+    xiao=(22.7, 3.12, 17.8, 21.0, 10.5, 14.75),   # board outline; USB overhangs
+    amp=(1.0, 3.6, 19.0, 20.0, 5.5, 8.5),
+    speaker=(12.0, 13.62, 21.0, 21.0, 9.7, 15.2),  # centre x, y; bbox of the ⌀21 disc
+    tact=(41.5, 14.0, 6.0, 6.0, 8.6, 14.4),       # 0.8 mm pins + 6 x 6 x 5 body
+    led=(42.25, 6.25, 4.5, 4.5, 9.4, 14.4),       # ⌀4.5 flange box
+    boss=[(3.05, 3.05), (3.05, 24.19), (45.2, 3.0), (45.2, 24.24)],
+    ring=dict(c=(12.0, 13.62), id=21.3, od=22.1, z0=12.7, z1=15.2),
+    ui_plate=dict(x0=40.7, x1=47.7, y0=6.0, y1=24.8, z0=8.6, z1=9.4,
+                  posts=[(42.1, 21.9), (46.3, 11.5)], post_d=2.0),
+    mic_port=(41.6, 11.9),
+    cap=(44.5, 17.0),
+    # open at the parting line: the lid rim closes the top of the opening
+    usb_slot=dict(xc=31.6, w=12.6, z0=8.8, z1=CAV_H + 0.5),
+    switch_slot=dict(xc=42.0, zc=3.2, w=5.4, h=2.9),
     clip_recess=(26.0, 14.0, 0.7, 24.0, 13.62),           # l, w, depth, cx, cy
-    batt_ribs=[(2.0, 0.0, 34.0, 0.87, 0.0, 1.2),
-               (2.0, 26.37, 34.0, 0.87, 0.0, 1.2)],
+    batt_ribs=[(2.2, 0.0, 34.0, 0.87, 0.0, 1.2),
+               (2.2, 26.37, 34.0, 0.87, 0.0, 1.2)],
+    # wall ledges under the XIAO board: (depth into the cavity, x0, x1)
+    xiao_ledge=dict(depth=4.3, thick=0.8, short_y=1.5),
+    # shelf on the +X wall that carries the +X end of the INMP441 board
+    mic_ledge=dict(x0=42.5, y0=6.0, y1=18.0, thick=0.8),
 )
 CAP = dict(flange_d=9.0, flange_t=0.6, dome_rise=0.4, recess_d=9.6,
-           recess_z=15.0, plunger_d=6.0, barb_d=6.8, barb_t=0.5,
+           recess_z=H - 1.0, plunger_d=6.0, barb_d=6.8, barb_t=0.5,
            bore_d=4.0, bore_depth=1.2, hole_d=6.4)
 
 
@@ -138,6 +152,69 @@ def gbox(x, y, l, w, z0, z1):
     return box_at(gx, gy, gz, gx + l, gy + w, gz + (z1 - z0))
 
 
+def xiao_ledges():
+    """Two ledges on the long cavity walls that carry the XIAO board.
+
+    The board sits 5.0 mm above the 502535 cell (antenna keep-out), so it can
+    no longer rest on the cell. Each ledge is 0.8 mm thick and 4.3 mm deep and
+    carries a 45 deg chamfer underneath, which keeps it self-supporting when
+    the shell is printed opening-up. Plastic only, so the ledge under the
+    antenna end does not load the antenna.
+    """
+    x = LAYOUT["xiao"]
+    lg = LAYOUT["xiao_ledge"]
+    gx0, gx1 = CAV_X0 + x[0], CAV_X0 + x[0] + x[2]
+    zt = FLOOR + x[4]                      # board underside (global)
+    zc = zt - lg["thick"]
+    zk = zc - lg["depth"]                  # 45 deg run = rise
+    out = []
+    # the -Y ledge stops short of the board's +X edge so that it stays clear of
+    # the JST-PH mated pair in the +X strip
+    for yw, sgn, x1 in ((CAV_Y0, 1, gx1 - lg["short_y"]),
+                        (CAV_Y0 + CAV_W, -1, gx1)):
+        y0 = yw - sgn * 0.3                 # 0.3 mm into the wall for the union
+        y1 = yw + sgn * lg["depth"]
+        out.append(cq.Workplane("YZ", origin=(gx0, 0, 0))
+                   .polyline([(y0, zk), (y1, zc), (y1, zt), (y0, zt)])
+                   .close().extrude(x1 - gx0))
+    return out
+
+
+def mic_ledge():
+    """Printed shelf on the +X wall that carries the +X end of the INMP441
+    board, so the board is not a cantilever past the cell.  0.8 mm thick with a
+    45 deg chamfer underneath, which keeps it self-supporting when the shell is
+    printed opening-up (the chamfer simply runs into the floor)."""
+    ml = LAYOUT["mic_ledge"]
+    xw = CAV_X0 + CAV_L                        # +X cavity wall (global)
+    x0 = CAV_X0 + ml["x0"]
+    zt = FLOOR + LAYOUT["mic"][4]              # board underside (global)
+    zc = zt - ml["thick"]
+    zk = zc - (xw + 0.3 - x0)                  # 45 deg run = rise
+    ym = CAV_Y0 + (ml["y0"] + ml["y1"]) / 2
+    return (cq.Workplane("XZ", origin=(0, ym, 0))
+            .polyline([(xw + 0.3, zk), (x0, zc), (x0, zt), (xw + 0.3, zt)])
+            .close().extrude((ml["y1"] - ml["y0"]) / 2, both=True))
+
+
+def make_ui_plate():
+    """Hanging UI plate that carries the tactile switch and the LED, with its
+    clearance holes.  Shared by the lid and by the interference report so the
+    report measures the real plate, not a plain box."""
+    up = LAYOUT["ui_plate"]
+    plate = gbox(up["x0"], up["y0"], up["x1"] - up["x0"], up["y1"] - up["y0"],
+                 up["z0"], up["z1"])
+    mp = LAYOUT["mic_port"]
+    plate = plate.cut(cyl(MIC_PORT_D + 1.5, 2.0, G(mp[0], mp[1]),
+                          FLOOR + up["z0"] - 0.5))
+    # through-holes for the tactile switch pins
+    tc = LAYOUT["tact"]
+    for (dx, dy) in ((1.5, 0.35), (4.5, 0.35), (1.5, 5.65), (4.5, 5.65)):
+        plate = plate.cut(cyl(0.8, 2.0, G(tc[0] + dx, tc[1] + dy),
+                              FLOOR + up["z0"] - 0.5))
+    return plate
+
+
 # ---------------------------------------------------------------------------
 # Shell
 # ---------------------------------------------------------------------------
@@ -178,9 +255,15 @@ def make_shell():
     for (x, y, l, w, z0, z1) in LAYOUT["batt_ribs"]:
         feats.append(gbox(x, y, l, w, z0, z1))
 
-    # switch pocket walls (+X strip) and knob slot through the +Y wall
+    # wall ledges carrying the XIAO board 5 mm above the cell
+    feats.extend(xiao_ledges())
+
+    # shelf carrying the +X end of the INMP441 board
+    feats.append(mic_ledge())
+
+    # switch pocket wall (+X side only: the cell's +X face locates the other
+    # side) and knob slot through the +Y wall
     sw = LAYOUT["switch"]
-    feats.append(gbox(sw[0] - 1.0, sw[1] - 1.0, 1.0, 5.2, 0.0, sw[5] + 0.4))
     feats.append(gbox(sw[0] + sw[2], sw[1] - 1.0, 1.0, 5.2, 0.0, sw[5] + 0.4))
     ss = LAYOUT["switch_slot"]
     gx, gy, gz = G(ss["xc"], CAV_W, ss["zc"])
@@ -222,9 +305,10 @@ def make_lid():
     feats, cuts = [], []
 
     # raised wordmark on the crown plateau (0.35 mm relief, chamfered so it
-    # still reads in a straight top view)
+    # still reads in a straight top view).  It is centred between the speaker
+    # grille (x <= 22.7) and the button recess (x >= 40.9).
     try:
-        wm = cq.Workplane("XY", origin=(31.0, W / 2, CROWN)) \
+        wm = cq.Workplane("XY", origin=(32.0, W / 2, CROWN)) \
                  .text("open-pin", 3.2, H - CROWN, fontPath=FONT)
         try:
             wm = wm.edges(">Z").chamfer(0.12)
@@ -237,7 +321,9 @@ def make_lid():
     # screw clearance + counterbores, hanging bosses with insert holes
     for (bx, by) in LAYOUT["boss"]:
         gx, gy, _ = G(bx, by)
-        cuts.append(cyl(SCREW_D, H, (gx, gy), PART_Z - 0.1))
+        # the clearance hole starts inside the insert pocket so that no solid
+        # boss material is left between the pocket and the hole
+        cuts.append(cyl(SCREW_D, H, (gx, gy), PART_Z - 0.4))
         cuts.append(cyl(CBORE_D, CBORE_T + 0.1, (gx, gy), H - CBORE_T))
         boss = cyl(BOSS_D, BOSS_H, (gx, gy), PART_Z - BOSS_H)
         boss = boss.cut(cyl(INSERT_D, INSERT_DEPTH + 0.3, (gx, gy),
@@ -271,13 +357,9 @@ def make_lid():
     cuts.append(cyl(CAP["recess_d"], H, (cx_, cy_), CAP["recess_z"]))
     cuts.append(cyl(CAP["hole_d"], H, (cx_, cy_), PART_Z - 0.5))
 
-    # hanging UI plate (supports the tactile switch) + posts
+    # hanging UI plate (supports the tactile switch and the LED) + posts
     up = LAYOUT["ui_plate"]
-    plate = gbox(up["x0"], up["y0"], up["x1"] - up["x0"], up["y1"] - up["y0"],
-                 up["z0"], up["z1"])
-    plate = plate.cut(cyl(MIC_PORT_D + 1.5, 2.0, G(mp[0], mp[1]),
-                          FLOOR + up["z0"] - 0.5))
-    feats.append(plate)
+    feats.append(make_ui_plate())
     for (px, py) in up["posts"]:
         feats.append(cyl(up["post_d"], CAV_H - up["z1"], G(px, py),
                          FLOOR + up["z1"]))
@@ -294,9 +376,9 @@ def make_lid():
 # ---------------------------------------------------------------------------
 def make_cap():
     c = CAP
-    stem_top = FLOOR + LAYOUT["tact"][5]          # tactile switch top (global)
-    bore_ceiling = stem_top + 0.2
-    bottom = bore_ceiling - c["bore_depth"]
+    stem_top = FLOOR + LAYOUT["tact"][5]          # tactile plunger top (global)
+    body_top = stem_top - TACT_PLUNGER_H          # tactile body top
+    bottom = body_top + 0.1                       # cap clears the switch body
     cap = cyl(c["barb_d"], c["barb_t"], (0, 0), 0)
     cap = cap.edges(">Z").chamfer(0.2)
     pl = c["recess_z"] - (bottom + c["barb_t"])
@@ -315,9 +397,12 @@ def make_cap():
 
 
 def make_lightpipe():
-    """Printed light-pipe plug: ⌀4.0 flange seats under the lid, ⌀3.3 body
-    fills the ⌀3.4 window and stops flush with the 15.9 mm crown plateau."""
-    return cyl(LED_D + 1.0, 0.4, (0, 0), 0).union(cyl(LED_D + 0.3, 1.8, (0, 0), 0.4))
+    """Printed light-pipe plug: ⌀3.3 body fills the ⌀3.4 lid window from just
+    above the LED dome up to the crown plateau, ⌀4.0 flange seats under the lid.
+    Local z 0 is the bottom of the body; the flange sits at PIPE_FLANGE_Z."""
+    body = CROWN - PIPE_Z0
+    return (cyl(LED_D + 0.3, body, (0, 0), 0)
+            .union(cyl(LED_D + 1.0, 0.4, (0, 0), PIPE_FLANGE_Z)))
 
 
 def make_clip():

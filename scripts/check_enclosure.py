@@ -18,12 +18,12 @@ TARGETS = {
     "openpin_case_a.stl": (85.0, 40.0, 22.0),
     "openpin_case_b.stl": (55.0, 32.0, 16.0),
     # v2 pebble redesign, XIAO-primary rev B (enclosure/v2/)
-    "v2/openpin_case_v2.stl": (55.0, 32.0, 16.0),
-    "v2/openpin_shell_v2.stl": (55.0, 32.0, 14.1),
-    "v2/openpin_lid_v2.stl": (50.75, 31.2, 7.8),
+    "v2/openpin_case_v2.stl": (55.0, 32.0, 18.0),
+    "v2/openpin_shell_v2.stl": (55.0, 32.0, 16.4),
+    "v2/openpin_lid_v2.stl": (50.75, 31.2, 8.2),
     "v2/openpin_cap_v2.stl": (9.0, 9.0, 3.0),
     "v2/openpin_clip_v2.stl": (26.0, 6.9, 14.0),
-    "v2/openpin_lightpipe_v2.stl": (4.0, 4.0, 2.2),
+    "v2/openpin_lightpipe_v2.stl": (4.0, 4.0, 1.85),
 }
 # Multi-body display assemblies (several closed solids in one file, deliberately
 # touching) are not printable parts and are excluded from the manifold scan.
