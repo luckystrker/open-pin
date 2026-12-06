@@ -11,8 +11,8 @@ antenna end can sit >= 5 mm above the cell. The v1 sources and exports under
 | item | value |
 |---|---|
 | outer envelope | 55.0 x 32.0 x 18.0 mm (verified, +/- 0.15 mm) |
-| wall | **1.2 mm** = 3 perimeters at a 0.4 mm nozzle |
-| floor | 1.2 mm |
+| wall | **1.37 to 1.95 mm** from the floor to the parting line (measured on the exported mesh; the cavity is a straight prism while the outer wall is drafted). The slicer fills it with 4 to 5 variable-width beads at a 0.4 mm nozzle - it is not three 0.4 mm perimeters. |
+| floor | **1.2 mm** - the only 1.2 mm section in the part |
 | lid plate | 1.1 mm at the rim, rising to a 17.65 mm crown plateau |
 | cavity | 48.3 x 27.24 x 15.2 mm, corner fillet r4.0 (needed for a 1.2 mm corner wall) |
 | parting line | z = 16.4 mm |
@@ -29,9 +29,11 @@ antenna end can sit >= 5 mm above the cell. The v1 sources and exports under
 
 * **Plan** — superellipse (n = 8), so the corners are soft but the long walls
   stay straight enough to carry the USB-C and switch slots.
-* **Draft** — the long walls are drafted to 0.95x at the floor. The X direction
-  is deliberately **not** drafted: a draft there would thin the wall below
-  1.2 mm at the floor where the cavity is already at its smallest.
+* **Draft** — the long walls are drafted to 0.95x at the floor, while the
+  cavity stays a straight prism, so the side wall grows from about 1.2 mm at
+  the bottom to 1.95 mm at the parting line. The X direction is deliberately
+  **not** drafted: a draft there would thin the wall below 1.2 mm at the floor
+  where the cavity is already at its smallest.
 * **Lid** — a domed crown (cylinder of large radius intersected with the
   superellipse prism) truncated at 17.65 mm; the plateau carries the raised
   `open-pin` wordmark (0.35 mm relief) up to exactly 18.0 mm. The wordmark is
@@ -82,9 +84,12 @@ tighter than 0.2 mm. **Antenna region to cell: 5.05 mm** (requirement >= 5 mm).
 | `openpin_lightpipe_v2.stl` | flange down | ⌀3.3 body, ⌀4.0 x 0.4 mm flange, 1.85 mm tall |
 
 Two-tone: print the shell in the body colour, then the lid, cap and light pipe
-in the accent colour. 0.4 mm nozzle, 0.2 mm layers, 3 perimeters (walls are
-exactly 3 perimeters thick). The 2.2 mm cord hole in the lanyard ear and the
-⌀1.5 mic port print without supports at this layer height.
+in the accent colour. 0.4 mm nozzle, 0.2 mm layers, 3 wall loops requested.
+The floor is 1.2 mm and the side walls are 1.37 to 1.95 mm, so the slicer
+resolves them with 4 to 5 variable-width beads rather than three perimeters;
+raising or lowering the wall-loop count does not change that at the wall
+itself. The 2.2 mm cord hole in the lanyard ear and the ⌀1.5 mic port print
+without supports at this layer height.
 
 ## 5. Deviations and recommendations
 
