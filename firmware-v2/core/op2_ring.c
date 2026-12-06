@@ -687,16 +687,18 @@ static int ring_list(void *ctx, uint32_t start_index, char *out, size_t cap,
             continue;
         }
         char sid[OP2_ID_LEN];
-        char crc[9];
         op2_uuid_to_str(r->slots[i].sid, sid);
-        snprintf(crc, sizeof(crc), "%08x", (unsigned)r->slots[i].crc32);
         char entry[224];
+        /* crc32 is a u32 and travels as a JSON number, like every other
+         * numeric field of a v:2 envelope. A phone that still expects the
+         * old hex string accepts both (see the app parser). */
         int n = snprintf(entry, sizeof(entry),
                          "%s{\"session_id\":\"%s\",\"codec\":\"%s\",\"bytes\":%u,"
-                         "\"duration_ms\":%u,\"crc32\":\"%s\",\"synced\":%s}",
+                         "\"duration_ms\":%u,\"crc32\":%u,\"synced\":%s}",
                          emitted ? "," : "", sid, codec_name(r->slots[i].codec),
                          (unsigned)r->slots[i].payload_bytes,
-                         (unsigned)r->slots[i].duration_ms, crc,
+                         (unsigned)r->slots[i].duration_ms,
+                         (unsigned)r->slots[i].crc32,
                          (r->slots[i].flags & OP2_SHDR_F_SYNCED) ? "true" : "false");
         if (n <= 0 || pos + (size_t)n + 2 > cap) {
             if (next_index) {

@@ -147,6 +147,60 @@ class Op2EnvelopeTest {
     }
 
     @Test
+    fun offlineListAcceptsANumericCrc32() {
+        val r = parse(
+            """{"v":2,"type":"offline_list","sessions":[
+               {"session_id":"a","codec":"ima-adpcm","bytes":8000,
+                "duration_ms":1000,"crc32":3195135782,"synced":false}]}"""
+        )
+        assertEquals(Op2Envelope.ParseError.OK, r.error)
+        assertEquals(3195135782L, r.envelope!!.sessions!![0].crc32)
+    }
+
+    @Test
+    fun offlineListAcceptsTheLegacyHexStringCrc32() {
+        val r = parse(
+            """{"v":2,"type":"offline_list","sessions":[
+               {"session_id":"a","codec":"adpcm","bytes":8000,
+                "duration_ms":1000,"crc32":"be604326","synced":false}]}"""
+        )
+        assertEquals(Op2Envelope.ParseError.OK, r.error)
+        assertEquals(0xBE604326L, r.envelope!!.sessions!![0].crc32)
+    }
+
+    @Test
+    fun offlineListRejectsAnUnreadableCrc32() {
+        val bad = listOf(
+            "\"crc32\":\"be6043\"",
+            "\"crc32\":\"be60432g\"",
+            "\"crc32\":\"be6043260\"",
+            "\"crc32\":-1",
+            "\"crc32\":4294967296",
+            "\"crc32\":true",
+            "\"crc32\":null",
+        )
+        for (field in bad) {
+            val json = "{\"v\":2,\"type\":\"offline_list\",\"sessions\":[{" +
+                "\"session_id\":\"a\",\"codec\":\"adpcm\",\"bytes\":8," +
+                "\"duration_ms\":1," + field + ",\"synced\":false}]}"
+            val r = parse(json)
+            assertEquals(
+                "expected $field to be rejected",
+                Op2Envelope.ParseError.BAD_FIELD, r.error
+            )
+            assertNull(r.envelope)
+        }
+        // a missing crc32 is rejected too: the whole-session CRC check needs it
+        val missing = parse(
+            """{"v":2,"type":"offline_list","sessions":[
+               {"session_id":"a","codec":"adpcm","bytes":8,"duration_ms":1,
+                "synced":false}]}"""
+        )
+        assertEquals(Op2Envelope.ParseError.BAD_FIELD, missing.error)
+        assertNull(missing.envelope)
+    }
+
+    @Test
     fun offlineListRejectsANonArraySessions() {
         val r = parse("""{"v":2,"type":"offline_list","sessions":{}}""")
         assertEquals(Op2Envelope.ParseError.BAD_FIELD, r.error)

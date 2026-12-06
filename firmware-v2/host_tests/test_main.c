@@ -1131,6 +1131,19 @@ static void test_ring_record_list_frame(void)
     CHECK(strstr(page, "\"synced\":false") != NULL, "the list reports not synced");
     CHECK(strstr(page, "\"bytes\":2400") != NULL, "the list reports the payload size");
     CHECK(strlen(page) <= OP2_CTRL_MAX_BYTES - 64u, "the page fits the notify budget");
+    /* crc32 must travel as a JSON number: the phone parses it as a number and
+     * the whole-session CRC check depends on it (defect D-01). */
+    CHECK(strstr(page, "\"crc32\":\"") == NULL, "crc32 is not a JSON string");
+    CHECK(strstr(page, "\"crc32\":") != NULL, "crc32 is present");
+    {
+        const char *c = strstr(page, "\"crc32\":");
+        int numeric = 0;
+        if (c) {
+            c += strlen("\"crc32\":");
+            numeric = (*c >= '0' && *c <= '9');
+        }
+        CHECK(numeric, "crc32 is a JSON number");
+    }
 
     /* stream the whole payload back and check the session CRC */
     uint8_t payload[OP2_SYNC_PAYLOAD_MAX];

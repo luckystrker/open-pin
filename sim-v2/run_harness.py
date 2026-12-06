@@ -49,6 +49,20 @@ def unhex(s: str) -> bytes:
     return bytes.fromhex(s)
 
 
+def split_frames(blob: str) -> list:
+    """Split a concatenation of AA05 bulk frames into single frames."""
+    out = []
+    data = unhex(blob)
+    i = 0
+    while i + 26 <= len(data):
+        ln = int.from_bytes(data[i + 20:i + 22], "little")
+        if i + 26 + ln > len(data):
+            break
+        out.append(hexs(data[i:i + 26 + ln]))
+        i += 26 + ln
+    return out
+
+
 def hexs(b: bytes) -> str:
     return b.hex()
 
@@ -281,15 +295,9 @@ def crosscheck(fw: Driver, app: Driver) -> None:
             ["msg_parse", hexs(env.encode()) if env else "-"],
         ))
 
-    # The firmware parses battery_mv and buffer_used_pct on `hello` and then
-    # discards them: the pin has its own counters and the phone's numbers are
-    # not needed. The app keeps them. That is a modelling difference, not a
-    # wire divergence, so those two fields are compared separately below.
     def normalise(line: str) -> dict:
         out = {}
         for tok in line.split():
-            if tok.startswith("battery_mv=") or tok.startswith("buffer_used_pct="):
-                continue
             if "=" in tok:
                 k, _, v = tok.partition("=")
                 out[k] = v
@@ -319,11 +327,13 @@ def crosscheck(fw: Driver, app: Driver) -> None:
 
     if discarded:
         ids = ", ".join(d[0] for d in discarded)
-        check("X-03", "fields the firmware validates but does not retain",
-              "PASS", f"{len(discarded)} envelopes where only "
-                     f"battery_mv/buffer_used_pct differ ({ids}); the firmware "
-                     f"parses and accepts them and stores no copy, the app "
-                     f"keeps them")
+        check("X-03", "no field is parsed on one side only",
+              "FAIL", f"{len(discarded)} envelopes differ ({ids})")
+    else:
+        check("X-03", "no field is parsed on one side only",
+              "PASS", "every field of every decoded envelope is present on "
+                     "both sides, including hello battery_mv and "
+                     "buffer_used_pct")
 
     # the app builds the 20-byte resume request; the firmware parses it
     sid = bytes(range(16))
@@ -464,12 +474,13 @@ def s_sync(fw: Driver, app: Driver) -> None:
     crc_field = next((f for f in r if f.startswith("crc=")), "crc=?")
     fw_token = payload.split('"crc32"')[1].split(",")[0] if '"crc32"' in payload else "?"
     quoted = fw_token.strip().startswith(':"')
+    numeric_ok = (not quoted) and crc_field != "crc=0"
     check("S-07b", "offline_list crc32 has the same JSON type on both sides",
-          "FAIL" if quoted and crc_field == "crc=0" else "PASS",
-          f"firmware emits crc32{fw_token} (a JSON string, "
-          f"firmware-v2/core/op2_ring.c:692) and the app parses it as a number, "
-          f"so the session CRC becomes {crc_field}; the whole-session CRC check "
-          f"can never pass")
+          "PASS" if numeric_ok else "FAIL",
+          f"firmware emits crc32{fw_token} as a JSON number and the app "
+          f"parsed {crc_field}" if numeric_ok else
+          f"firmware emits crc32{fw_token} and the app parsed {crc_field}; "
+          f"the whole-session CRC check cannot pass")
 
     # walk the frames the firmware actually emits
     sid = json.loads(payload)[0]["session_id"] if payload != "[]" else None
@@ -485,18 +496,6 @@ def s_sync(fw: Driver, app: Driver) -> None:
     app.ok("sync_seed", sid, str(meta["bytes"]), str(meta["duration_ms"]),
            str(real_crc))
     app.ok("sync_start", sid)
-
-    def split_frames(blob: str) -> list:
-        out = []
-        data = unhex(blob)
-        i = 0
-        while i + 26 <= len(data):
-            ln = int.from_bytes(data[i + 20:i + 22], "little")
-            if i + 26 + ln > len(data):
-                break
-            out.append(hexs(data[i:i + 26 + ln]))
-            i += 26 + ln
-        return out
 
     frames = []
     for _ in range(40):
@@ -565,6 +564,68 @@ def s_sync(fw: Driver, app: Driver) -> None:
     off = next((f for f in r if f.startswith("offset=")), "offset=?")
     check("S-13", "a disconnect resumes from the persisted offset, not from zero",
           "PASS" if off == "offset=50" else "FAIL", f"resume {off}")
+
+
+def s_sync_end_to_end(fw: Driver, app: Driver) -> None:
+    """A whole offline session: listed, fetched, CRC verified, acked, deleted."""
+    fw.ok("core_open", "64", "0")
+    fw.ok("core_link", "0", "0", "0", "0")
+    fw.ok("core_event", "0", "0")          # short press, no link -> offline
+    for i in range(4):
+        fw.ok("core_poll", str(i * 8))
+    fw.ok("core_event", "0", "100")        # end the capture
+    fw.ok("core_tick", "200")
+    tok = hexs(bytes(range(32)))
+    fw.ok("core_link", "1", "1", "1", "300")
+    fw.ok("core_token", tok, "300")
+    fw.ok("core_control", hexs(('{"v":2,"type":"hello","token":"%s"}'
+                                % tok).encode()), "300")
+
+    listing = fw.ok("core_ring_list", "0")
+    payload = next((f for f in listing if f.startswith("json=")), "json=[]")[len("json="):]
+    if payload == "[]":
+        check("S-07c", "an offline session syncs end to end",
+              "UNVERIFIED", "the pin recorded no session")
+        return
+    meta = json.loads(payload)[0]
+    sid = meta["session_id"]
+
+    app.ok("sync_reset")
+    app.ok("sync_reply", hexs(('{"v":2,"type":"offline_list","sessions":%s}'
+                               % payload).encode()))
+    app.ok("sync_start", sid)
+
+    frames_fed = 0
+    synced = False
+    for _ in range(8):
+        req = app.ok("sync_resume_hex")[0]
+        if req == "-":
+            break
+        fw.ok("core_sync", req, "400")
+        d = fw.ok("core_drain")
+        field = next((f for f in d if f.startswith("sync=")), "sync=-")
+        if field == "sync=-":
+            break
+        for frame in split_frames(field[len("sync="):]):
+            r = app.ok("sync_frame", frame, sid)
+            frames_fed += 1
+            if "synced=true" in r:
+                synced = True
+        if synced:
+            break
+
+    control = app.ok("sync_control")[0]
+    state = app.ok("sync_state")
+    synced_events = next((f for f in state if f.startswith("synced_events=")), "")
+    acked = '"crc_ok":true' in control
+    deleted = "delete_session" in control
+    synced = synced_events == "synced_events=1"
+    ok = synced and acked and deleted
+    check("S-07c", "an offline session is listed, fetched, CRC-verified, "
+                   "acknowledged with crc_ok and then deleted",
+          "PASS" if ok else "FAIL",
+          f"frames={frames_fed} synced={synced} crc_ok_ack={acked} "
+          f"delete_sent={deleted} state={state}")
 
 
 def s_buffer_full(fw: Driver) -> None:
@@ -786,6 +847,7 @@ def main() -> int:
         s_link_degraded(fw)
         s_offline_capture(fw)
         s_sync(fw, app)
+        s_sync_end_to_end(fw, app)
         s_buffer_full(fw)
         s_bonding(fw, app)
         s_gateway(app, port)

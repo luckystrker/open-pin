@@ -252,10 +252,20 @@ op2_err_t op2_msg_parse(const char *json, size_t len, op2_msg_t *out)
                 out->has_token = true;
             }
         }
-        if (!get_u32(root, "battery_mv", NULL, false) ||
-            !get_u32(root, "buffer_used_pct", NULL, false)) {
-            rc = OP2_ERR_FIELD;
-            goto done;
+        {
+            /* Retained so the parser matches the phone's model exactly; the
+             * pin never acts on the phone's numbers, it has its own. */
+            uint32_t mv = 0;
+            uint32_t pct = 0;
+            if (!get_u32(root, "battery_mv", &mv, false) ||
+                !get_u32(root, "buffer_used_pct", &pct, false)) {
+                rc = OP2_ERR_FIELD;
+                goto done;
+            }
+            if (out) {
+                out->battery_mv = (int32_t)mv;
+                out->buffer_used_pct = (int32_t)pct;
+            }
         }
         break;
     }

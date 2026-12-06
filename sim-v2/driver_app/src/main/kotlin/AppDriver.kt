@@ -375,13 +375,13 @@ fun main() {
                             "max_session_s=" + n(e.maxSessionS),
                             "battery_mv=" + n(e.batteryMv),
                             "buffer_used_pct=" + n(e.bufferUsedPct),
-                            "used_pct=" + n(e.usedPct),
                             "ok=" + b(e.ok),
                             "accepted=" + b(e.accepted),
                             "crc_ok=" + b(e.crcOk),
                             "stored_offline=" + b(e.storedOffline),
                             "has_ok=" + b(e.hasOk),
                             "has_token=" + b(e.token != null),
+                            "used_pct=" + n(e.usedPct),
                             "token=" + (e.token?.let { hex(it) } ?: "-")
                         )
                     }
@@ -526,6 +526,20 @@ fun main() {
                     )
                 }
                 "sync_control" -> ok("control=" + syncLink.control.joinToString("|"))
+                "sync_resume_hex" -> ok(
+                    syncLink.resumes.lastOrNull()?.let { hex(Op2Sync.resumeRequest(it.first, it.second)) }
+                        ?: "-"
+                )
+                "sync_state" -> {
+                    val st = syncStore.sessions.values.lastOrNull()
+                    ok(
+                        "offset=" + (st?.offset ?: -1L),
+                        "synced=" + (st?.synced ?: false),
+                        "corrupt=" + (st?.corrupt ?: false),
+                        "failures=" + (st?.failures ?: -1),
+                        "synced_events=" + syncListener.synced.size
+                    )
+                }
                 "sync_disconnect" -> {
                     sync.onDisconnect()
                     ok("1")

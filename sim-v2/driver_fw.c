@@ -469,7 +469,8 @@ static void op_msg_parse(char **a, int n)
            m.fw[0] ? m.fw : "-",
            (unsigned)m.offset, (unsigned)m.next, (unsigned)m.received_bytes,
            (unsigned)m.chunks, (unsigned)m.duration_ms, (unsigned)m.timeout_s,
-           (unsigned)m.max_session_s, m.battery_mv, m.buffer_used_pct,
+           (unsigned)m.max_session_s, m.battery_mv,
+           m.type == OP2_MSG_HELLO ? m.buffer_used_pct : 0,
            m.ok ? 1 : 0, m.accepted ? 1 : 0, m.crc_ok ? 1 : 0,
            m.stored_offline ? 1 : 0, m.has_ok ? 1 : 0, m.has_token ? 1 : 0,
            m.type == OP2_MSG_BUFFER_FULL ? m.buffer_used_pct : 0u, tok);

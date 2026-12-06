@@ -229,7 +229,11 @@ object Op2Envelope {
                             codec = str(o, "codec") ?: "",
                             bytes = u32(o, "bytes") ?: 0L,
                             durationMs = u32(o, "duration_ms") ?: 0L,
-                            crc32 = u32(o, "crc32") ?: 0L,
+                            // required: the whole-session CRC check depends on
+                            // it, so a missing or unreadable value is an error
+                            // rather than a silent zero
+                            crc32 = u32OrHex(o, "crc32", required = true)
+                                ?: return bad(),
                             synced = bool(o, "synced", required = false) ?: false,
                         )
                     }
@@ -302,6 +306,21 @@ object Op2Envelope {
         val n = v.asLongOrNull() ?: return null
         if (n < 0 || n > 4294967295L) return null
         return n
+    }
+
+    /**
+     * A u32 that may arrive as a JSON number or, from a pin that predates the
+     * numeric form, as an 8-hex-digit string. Anything else is an error.
+     */
+    private fun u32OrHex(obj: JsonValue.Obj, key: String, required: Boolean): Long? {
+        val v = obj.entries[key] ?: return if (required) null else 0L
+        val n = v.asLongOrNull()
+        if (n != null) return if (n in 0L..4294967295L) n else null
+        val text = v.asStringOrNull() ?: return null
+        if (text.length != 8) return null
+        if (!text.all { it.isDigit() || it in 'a'..'f' || it in 'A'..'F' }) return null
+        val parsed = text.toLongOrNull(16) ?: return null
+        return if (parsed in 0L..0xFFFFFFFFL) parsed else null
     }
 
     private fun bool(obj: JsonValue.Obj, key: String, required: Boolean): Boolean? {
