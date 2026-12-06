@@ -1,0 +1,34 @@
+# Internal engineering/process documents — not part of the public product
+docs/spec.md
+docs/spec-v2.md
+docs/bom.md
+docs/bom-v2.md
+docs/module-dimensions.md
+docs/test-report*.md
+docs/review*.md
+docs/evidence/
+docs/test-run/
+
+# Superseded first-prototype code (kept locally for reference, not published)
+legacy/
+app/
+firmware/
+sim/
+
+# Build artifacts and caches
+**/__pycache__/
+*.pyc
+.pytest_cache/
+node_modules/
+dist/
+build/
+*.log
+*.bin
+*.elf
+*.map
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
