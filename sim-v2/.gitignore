@@ -1,0 +1,5 @@
+# harness build output and driver binaries
+out/
+driver_app/build/
+driver_app/.gradle/
+*.exe
