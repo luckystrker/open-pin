@@ -1,0 +1,135 @@
+package com.openpin.ble
+
+import android.content.Context
+import com.openpin.protocol.Op2Envelope
+import com.openpin.protocol.Op2Status
+import com.openpin.protocol.Op2Sync
+import com.openpin.protocol.Op2Token
+import com.openpin.protocol.PcmSink
+import com.openpin.protocol.PinGattClient
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
+
+/**
+ * Process-wide owner of the pin link.
+ *
+ * The foreground service keeps the process alive and the UI observes these
+ * flows, so the link survives a configuration change and the screens never
+ * touch the radio directly.
+ */
+object PinLinkManager {
+
+    private var client: PinGattClient? = null
+    private var transport: AndroidGattTransport? = null
+    private var tokenStore: TokenStore? = null
+
+    private val _snapshot = MutableStateFlow(PinGattClient.Snapshot(PinGattClient.Phase.IDLE))
+    val snapshot: StateFlow<PinGattClient.Snapshot> = _snapshot.asStateFlow()
+
+    private val _status = MutableStateFlow<Op2Status.Status?>(null)
+    val status: StateFlow<Op2Status.Status?> = _status.asStateFlow()
+
+    private val _envelopes = MutableSharedFlow<Op2Envelope.Envelope>(extraBufferCapacity = 32)
+    val envelopes: SharedFlow<Op2Envelope.Envelope> = _envelopes.asSharedFlow()
+
+    private val _errors = MutableSharedFlow<Pair<String, String>>(extraBufferCapacity = 32)
+    val errors: SharedFlow<Pair<String, String>> = _errors.asSharedFlow()
+
+    private val _deviceInfo =
+        MutableStateFlow<Triple<String?, String?, String?>?>(null)
+    val deviceInfo: StateFlow<Triple<String?, String?, String?>?> = _deviceInfo.asStateFlow()
+
+    private val _battery = MutableStateFlow(-1)
+    val battery: StateFlow<Int> = _battery.asStateFlow()
+
+    /** Replaced by the next stage's streaming speech-to-text adapter. */
+    var pcmSink: PcmSink = PcmSink.Noop
+
+    val audio: com.openpin.protocol.AudioUplink?
+        get() = client?.audio
+
+    fun init(context: Context) {
+        if (client != null) return
+        val app = context.applicationContext
+        val store = TokenStore(app)
+        tokenStore = store
+        val t = AndroidGattTransport(app)
+        transport = t
+        val c = PinGattClient(t, { store.load() })
+        c.listener = object : PinGattClient.Listener {
+            override fun onSnapshot(s: PinGattClient.Snapshot) {
+                _snapshot.value = s
+            }
+
+            override fun onStatus(status: Op2Status.Status) {
+                _status.value = status
+            }
+
+            override fun onEnvelope(envelope: Op2Envelope.Envelope) {
+                _envelopes.tryEmit(envelope)
+            }
+
+            override fun onSyncFrame(frame: Op2Sync.Parsed) {
+                // the offline-sync consumer is the next stage
+            }
+
+            override fun onDeviceInfo(
+                manufacturer: String?,
+                model: String?,
+                firmware: String?,
+            ) {
+                _deviceInfo.value = Triple(manufacturer, model, firmware)
+            }
+
+            override fun onBatteryLevel(percent: Int) {
+                _battery.value = percent
+            }
+
+            override fun onError(code: String, message: String) {
+                _errors.tryEmit(code to message)
+            }
+        }
+        client = c
+    }
+
+    fun connect(address: String) {
+        client?.connect(address)
+    }
+
+    fun disconnect() {
+        client?.disconnect()
+    }
+
+    fun sendControl(json: String): Boolean = client?.sendControl(json) ?: false
+
+    fun sendTtsChunk(seq: Int, flags: Int, pcm: ByteArray): Boolean =
+        client?.sendTtsChunk(seq, flags, pcm) ?: false
+
+    /** Provision a fresh token: store it, write it to AA06 and re-authenticate. */
+    fun provisionToken(): ByteArray? {
+        val store = tokenStore ?: return null
+        val token = ByteArray(Op2Token.BYTES).also { java.security.SecureRandom().nextBytes(it) }
+        store.store(token)
+        client?.writeToken(token)
+        client?.sendControl(Op2Envelope.hello(token, deviceId = "android"))
+        return token
+    }
+
+    fun hasToken(): Boolean = tokenStore?.hasToken() ?: false
+
+    fun clearToken() {
+        tokenStore?.clear()
+    }
+
+    fun release() {
+        transport?.release()
+        transport = null
+        client = null
+        tokenStore = null
+        _snapshot.value = PinGattClient.Snapshot(PinGattClient.Phase.IDLE)
+    }
+}

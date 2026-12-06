@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">open-pin</string>
+
+    <string name="section_scan">Scan and pair</string>
+    <string name="action_scan">Scan</string>
+    <string name="action_stop">Stop</string>
+    <string name="action_connect">Connect</string>
+    <string name="action_disconnect">Disconnect</string>
+    <string name="action_provision_token">Provision app token</string>
+    <string name="scan_empty">No pin found yet. Hold the pin\'s button until the LED blinks, then scan.</string>
+    <string name="scan_item">%1$s  %2$s  %3$d dBm</string>
+    <string name="scan_bonded">bonded</string>
+    <string name="scan_unbonded">not bonded</string>
+    <string name="scan_no_name">Unnamed pin</string>
+
+    <string name="section_status">Device status</string>
+    <string name="status_state">State</string>
+    <string name="status_battery">Battery</string>
+    <string name="status_buffer">Offline buffer</string>
+    <string name="status_flags">Flags</string>
+    <string name="status_firmware">Firmware</string>
+    <string name="status_uptime">Uptime</string>
+    <string name="status_device">Device</string>
+    <string name="status_unknown">—</string>
+    <string name="value_battery">%1$d mV (%2$d %%)</string>
+    <string name="value_buffer">%1$d %% used</string>
+    <string name="value_uptime">%1$d s</string>
+    <string name="value_flags">bonded %1$s · charging %2$s · LED %3$s · 2M %4$s</string>
+    <string name="yes">yes</string>
+    <string name="no">no</string>
+
+    <string name="section_capture">Capture</string>
+    <string name="capture_idle">Idle</string>
+    <string name="capture_recording">Recording</string>
+    <string name="capture_session">Session %1$s</string>
+    <string name="capture_chunks">%1$d chunks · %2$d bytes</string>
+
+    <string name="section_link">Link quality</string>
+    <string name="link_phase">Phase</string>
+    <string name="link_mtu">Negotiated MTU</string>
+    <string name="link_phy">PHY</string>
+    <string name="link_rate">Notify rate</string>
+    <string name="link_dropped">Dropped frames</string>
+    <string name="link_detail">Detail</string>
+    <string name="value_phy_2m">LE 2M</string>
+    <string name="value_phy_1m">LE 1M</string>
+    <string name="value_rate">%1$.1f Hz</string>
+    <string name="value_dropped">%1$d (%2$d gaps)</string>
+
+    <string name="state_idle">idle</string>
+    <string name="state_capturing">capturing</string>
+    <string name="state_waiting">waiting</string>
+    <string name="state_playing">playing</string>
+    <string name="state_confirm_wait">confirm</string>
+    <string name="state_syncing">syncing</string>
+    <string name="state_error">error</string>
+    <string name="state_unknown">unknown</string>
+
+    <string name="phase_idle">idle</string>
+    <string name="phase_connecting">connecting</string>
+    <string name="phase_discovering">discovering</string>
+    <string name="phase_negotiating">negotiating</string>
+    <string name="phase_bonding">bonding</string>
+    <string name="phase_notify_setup">enabling notifications</string>
+    <string name="phase_authenticating">authenticating</string>
+    <string name="phase_ready">ready</string>
+    <string name="phase_degraded">degraded</string>
+    <string name="phase_disconnected">disconnected</string>
+    <string name="phase_failed">failed</string>
+
+    <string name="error_prefix">%1$s: %2$s</string>
+</resources>

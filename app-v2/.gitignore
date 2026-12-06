@@ -1,0 +1,18 @@
+# Build output and caches
+build/
+.gradle/
+local.properties
+*.apk
+*.aab
+*.ap_
+*.dex
+captures/
+
+# IDE files
+.idea/
+*.iml
+.DS_Store
+
+# The repository root ignores the superseded WiFi-era `app/` directory by name.
+# This module is not that directory, so re-include it here.
+!app/
