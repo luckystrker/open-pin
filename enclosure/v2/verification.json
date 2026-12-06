@@ -1,0 +1,112 @@
+{
+  "case": {
+    "ok": true,
+    "triangles": 43508,
+    "non_manifold_edges": 0,
+    "volume_mm3": 6867.5,
+    "bbox_mm": [
+      55.004,
+      32.0,
+      16.0
+    ],
+    "bbox_min": [
+      -0.004,
+      0.0,
+      0.0
+    ],
+    "dims_target": [
+      55.0,
+      32.0,
+      16.0
+    ],
+    "dims_ok": true
+  },
+  "shell": {
+    "ok": true,
+    "triangles": 6720,
+    "non_manifold_edges": 0,
+    "volume_mm3": 4532.6,
+    "bbox_mm": [
+      55.0,
+      32.0,
+      14.1
+    ],
+    "bbox_min": [
+      -0.0,
+      0.0,
+      0.0
+    ]
+  },
+  "lid": {
+    "ok": true,
+    "triangles": 38074,
+    "non_manifold_edges": 0,
+    "volume_mm3": 2370.1,
+    "bbox_mm": [
+      50.749,
+      31.204,
+      7.8
+    ],
+    "bbox_min": [
+      -0.004,
+      0.398,
+      8.2
+    ]
+  },
+  "cap": {
+    "ok": true,
+    "triangles": 3172,
+    "non_manifold_edges": 0,
+    "volume_mm3": 101.7,
+    "bbox_mm": [
+      9.0,
+      9.0,
+      3.0
+    ],
+    "bbox_min": [
+      -4.5,
+      -4.5,
+      0.0
+    ]
+  },
+  "clip": {
+    "ok": true,
+    "triangles": 36,
+    "non_manifold_edges": 0,
+    "volume_mm3": 1039.5,
+    "bbox_mm": [
+      26.0,
+      6.9,
+      14.0
+    ],
+    "bbox_min": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  "lightpipe": {
+    "ok": true,
+    "triangles": 1260,
+    "non_manifold_edges": 0,
+    "volume_mm3": 20.4,
+    "bbox_mm": [
+      4.0,
+      3.999,
+      2.2
+    ],
+    "bbox_min": [
+      -2.0,
+      -2.0,
+      0.0
+    ]
+  },
+  "step_roundtrip": {
+    "ok": true,
+    "bbox_mm": [
+      55.004,
+      32.0,
+      16.0
+    ]
+  }
+}

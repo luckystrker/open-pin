@@ -1,31 +1,24 @@
 #!/usr/bin/env python3
 """
-open-pin enclosure v2 — creative redesign ("river pebble").
+open-pin enclosure v2 — "river pebble" redesign, XIAO ESP32-S3 primary build.
 
-Stage: ad-hoc redesign. Contract unchanged: docs/spec.md §9 + docs/hardware.md.
-v1 files are NOT touched; everything lives in enclosure/v2/.
+Contract: docs/spec-v2.md §5.3 / §7.4 (V2-ENC), docs/module-dimensions.md.
+Envelope: 55 x 32 x 16 mm (outer bounding box), rev B, XIAO primary.
+v1 files under enclosure/ are NOT touched; everything lives in enclosure/v2/.
 
-Form language (v2 vs v1 slab):
-  * superellipse plan (n=8) — soft river-stone silhouette, no sharp corners
-  * tapered walls (~7 deg draft, lofted) — pebble undercut look, FDM-safe
-  * softly domed lid with a truncated crown plateau carrying a RAISED
-    'open-pin' wordmark (two-tone: accent lid filament)
-  * chamfered parting line + reveal groove between shell and lid
-  * sculpted sunburst speaker grille (12 radial slots + center dot, >=1.2 mm)
-  * INTEGRATED PROTRUDING lanyard loop (sculpted end tab, cord hole ⌀3/2.8,
-    gusseted) — replaces v1's flush cord tube; stays inside the envelope
-  * domed tactile button cap in accent filament, seated in a lid recess ring
-  * LED dot window with countersink + optional printed light-pipe plug
-  * 0.4 mm grip ribs on the long side walls
-  * metal-clip recess kept (durable default) + sculpted PETG spring clip
+Form language
+  * superellipse plan (n=8), long walls drafted (bottom 0.95x), domed lid
+  * two-tone split: shell (base) + lid (accent), parting line at z=14.1
+  * sculpted sunburst speaker grille (12 radial slots + centre dot)
+  * protruding lanyard ear at the +X end with a vertical cord hole
+  * domed button cap in accent filament, seated in a lid recess
+  * LED window with a printed light-pipe plug
+  * raised wordmark on the truncated crown plateau
+  * 0.4 mm grip ribs on both long walls
+  * 4 x M2 heat-set bosses hanging from the lid (OD 5.0 mm)
 
-Envelopes (acceptance ±0.15): A 85x40x22, B 55x32x16 — FIXED; wall grows inward.
-FDM: 0.4 nozzle / 0.2 layers, shell opening-up, lid inner-face-up (shelves hang
-on posts, bridges <= ~17 mm), cap barb-down, clip profile-down. Minimal supports.
-
-Usage:
-    python openpin_case_v2.py                    # A+B, all parts, verify
-    python openpin_case_v2.py --variant b --wall 2.4 --outdir _chk
+Units: mm. Global origin = outer -X/-Y bottom corner of the body.
+Cavity-local origin (used for the module layout) = inner floor corner.
 """
 import argparse
 import json
@@ -39,96 +32,97 @@ import cadquery as cq
 # ---------------------------------------------------------------------------
 # Parameters
 # ---------------------------------------------------------------------------
-DEF = {
-    "a": dict(
-        outer=(85.0, 40.0, 22.0), body_l=78.0, wall=1.6, lid_t=1.2,
-        floor=1.6, cav_h=17.3, cav_r=4.0, se_n=8.0, taper=0.94,
-        b_half=19.6,                      # outer half-width (ribs +0.4 -> 20)
-        dome_crown=21.6,                  # truncated crown z (wordmark base)
-        loop=dict(x0=78.0, x1=85.0, y0=13.0, y1=27.0, z0=13.5, hole_d=3.0, hx=81.5),
-        # cavity-local layout (origin = inner floor corner)
-        devkit=(2.4, 5.65, 69.0, 25.5), devkit_z=7.2,
-        battery=(6.5, 3.4, 40.0, 30.0, 6.0),
-        tp4056=(47.0, 2.5, 27.0, 17.0), tp_pad=1.5,
-        usb_cut=(12.0, 7.0, 1.2), usb_y=11.0,
-        tps63020=(47.0, 20.0, 21.0, 16.0),
-        shelf_x=(24.0, 54.0), shelf_z=(12.3, 13.3),
-        amp=(26.0, 13.0), mic=(40.0, 0.0), mic_port=(47.0, 5.0),
-        button=(48.0, 23.0), led=(48.0, 14.0),
-        spk=(63.0, 18.4), spk_t=4.0,
-        plat_x=(52.0, 73.3), plat_y=(4.0, 32.8), plat_z=(12.3, 13.5),
-        switch_x=(18.0, 26.7), switch_z=(2.0, 6.5),
-        bosses=[(8.0, 2.9), (8.0, 33.9), (68.0, 2.9), (68.0, 33.9)],
-        boss_d=5.0, boss_z0=11.3,         # hanging from lid inner face
-        clip_recess=(26.0, 14.0, 0.5), clip_center=(39.0, 20.0),
-        cap=dict(flange_d=11.6, flange_t=0.8, dome_rise=0.6, recess_d=13.6,
-                 recess_z=20.6, plunger_d=7.6, barb_d=8.6, barb_t=0.5,
-                 bore_d=4.2, bore_depth=1.8),
-    ),
-    "b": dict(
-        outer=(55.0, 32.0, 16.0), body_l=48.0, wall=1.4, lid_t=1.2,
-        floor=1.0, cav_h=12.5, cav_r=3.0, se_n=8.0, taper=0.94,
-        b_half=15.6,
-        dome_crown=15.7,
-        loop=dict(x0=48.0, x1=55.0, y0=9.0, y1=23.0, z0=8.5, hole_d=2.8, hx=51.5),
-        devkit=(3.0, 4.5, 21.0, 17.5), devkit_z=8.1,   # XIAO
-        battery=(4.0, 1.7, 35.0, 25.0, 5.0),
-        tp4056=None, tp_pad=0.0, usb_cut=(12.0, 4.4, 8.1), usb_y=13.25,
-        tps63020=None,
-        deck_z=5.1, deck_t=2.6,
-        amp=(6.0, 3.0), mic=(26.0, 3.0), mic_port=(33.0, 5.0),
-        shelf_x=(27.0, 45.2), shelf_z=(7.7, 8.5),
-        spk=(36.0, 14.2), spk_t=4.0,
-        button_ped=(42.0, 24.0), led_ped=(42.0, 17.0), ped_z=7.5,
-        switch_y=(6.0, 14.7), switch_z=(2.0, 6.5),
-        bosses=[(3.0, 3.0), (3.0, 25.4), (42.0, 3.0), (42.0, 25.4)],
-        boss_d=4.5, boss_z0=8.0,
-        clip_recess=(26.0, 14.0, 0.4), clip_center=(24.0, 16.0),
-        cap=dict(flange_d=11.0, flange_t=0.8, dome_rise=0.5, recess_d=13.0,
-                 recess_z=14.7, plunger_d=7.6, barb_d=8.6, barb_t=0.5,
-                 bore_d=4.2, bore_depth=1.8),
-    ),
-}
+L, W, H = 55.0, 32.0, 16.0          # outer envelope (fixed)
+WALL = 1.2                          # 3 perimeters @ 0.4 mm nozzle
+FLOOR = 1.2
+RIB = 0.4                           # grip-rib relief per side
+BODY_L = 50.7                       # body length; the ear adds 4.3 -> 55.0
+EAR_L = L - BODY_L                  # 4.3
+SE_N = 8.0
+TAPER = 0.95                        # bottom width scale (long walls only)
+B_HALF = W / 2 - RIB                # 15.6 outer half width at the parting line
+CAV_H = 12.9                        # cavity height
+PART_Z = FLOOR + CAV_H              # 14.1 parting line / lid inner face
+LID_T = 1.1                         # lid plate thickness at the rim
+CROWN = 15.65                       # truncated crown plateau (wordmark relief = 0.35)
+B_HALF_FLOOR = B_HALF * TAPER - WALL   # 13.62 cavity half width at the floor
+CAV_L = BODY_L - 2 * WALL           # 48.3 cavity length
+CAV_W = 2 * B_HALF_FLOOR            # 27.24 cavity width at the floor
+CAV_X0, CAV_Y0 = WALL, W / 2 - B_HALF_FLOOR   # cavity floor origin (global)
+
 INSERT_D, INSERT_DEPTH = 3.3, 4.0
 SCREW_D, CBORE_D, CBORE_T = 2.2, 4.2, 0.8
+BOSS_D, BOSS_H = 5.0, 4.5
 MIC_PORT_D, LED_D, GRILLE_D = 1.5, 3.0, 20.0
-CAP_HOLE_D = 8.0
+EAR = dict(y0=11.0, y1=21.0, z0=9.0, hole_d=2.2)
 FONT = r"C:\Windows\Fonts\arialbd.ttf"
 
+# cavity-local module layout (x, y = cavity floor coordinates; z from the floor)
+LAYOUT = dict(
+    battery=(0.4, 0.87, 37.5, 25.5, 0.0, 5.5),
+    mic=(38.3, 7.0, 9.0, 13.0, 0.0, 2.2),
+    jst=(41.0, 0.4, 6.0, 4.5, 0.0, 8.0),
+    switch=(39.4, 23.2, 8.5, 3.8, 0.0, 4.0),
+    xiao=(21.4, 3.12, 17.8, 21.0, 6.0, 9.5),
+    amp=(21.5, 3.62, 19.0, 20.0, 9.7, 12.7),
+    speaker=(10.8, 13.62, 21.0, 21.0, 6.9, 12.4),     # bbox of the ⌀21 disc
+    tact=(40.9, 15.0, 6.0, 6.0, 7.8, 12.8),
+    led=(42.4, 7.5, 3.0, 3.0, 7.4, 12.4),
+    boss=[(2.5, 2.5), (2.5, 24.74), (45.7, 2.5), (45.7, 24.74)],
+    ring=dict(c=(10.8, 13.62), id=21.4, od=22.4, z0=11.4, z1=12.9),
+    ui_plate=dict(x0=40.5, x1=48.0, y0=10.6, y1=25.0, z0=7.0, z1=7.8,
+                  posts=[(42.2, 13.0), (42.2, 24.0)], post_d=3.0),
+    mic_port=(42.8, 13.5),
+    cap=(43.9, 18.0),
+    usb_slot=dict(xc=30.3, w=12.6, z0=6.6, z1=13.0),      # cavity-local z
+    switch_slot=dict(xc=43.65, zc=2.0, w=5.4, h=2.9),     # cavity-local z
+    clip_recess=(26.0, 14.0, 0.7, 24.0, 13.62),           # l, w, depth, cx, cy
+    batt_ribs=[(2.0, 0.0, 34.0, 0.87, 0.0, 1.2),
+               (2.0, 26.37, 34.0, 0.87, 0.0, 1.2)],
+)
+CAP = dict(flange_d=9.0, flange_t=0.6, dome_rise=0.4, recess_d=9.6,
+           recess_z=15.0, plunger_d=6.0, barb_d=6.8, barb_t=0.5,
+           bore_d=4.0, bore_depth=1.2, hole_d=6.4)
 
-def params(v, wall=None, tol=0.2):
-    p = json.loads(json.dumps(DEF[v]))
-    p["variant"], p["tol"] = v, tol
-    if wall is not None:
-        p["wall"] = wall
-    L, W, H = p["outer"]
-    p["cav"] = (p["body_l"] - 2 * p["wall"], W - 2 * p["wall"] - 0.8, p["cav_h"])
-    # cavity width excludes the 0.4 grip-rib relief per side
-    p["cav_w"] = W - 2 * p["wall"] - 0.8
-    p["cx"] = p["body_l"] / 2.0
-    p["cy"] = W / 2.0
-    return p
+
+def G(x, y, z=0.0):
+    """cavity-local -> global."""
+    return (x + CAV_X0, y + CAV_Y0, z + FLOOR)
 
 
-def g(p, x, y, z=0.0):
-    return (x + p["wall"], y + p["wall"] + 0.4, z + p["floor"])
-
-
-def se_points(a, b, n, cx, cy, scale=1.0, np_=160):
+def se_points(a, b, cx, cy, np_=140):
     pts = []
     for i in range(np_):
         t = 2 * math.pi * i / np_
         ct, st = math.cos(t), math.sin(t)
-        pts.append((cx + a * scale * math.copysign(abs(ct) ** (2.0 / n), ct),
-                    cy + b * scale * math.copysign(abs(st) ** (2.0 / n), st)))
+        pts.append((cx + a * math.copysign(abs(ct) ** (2.0 / SE_N), ct),
+                    cy + b * math.copysign(abs(st) ** (2.0 / SE_N), st)))
     return pts
 
 
-def se_loft(a, b, n, cx, cy, z0, h, s0, s1):
-    wp = cq.Workplane("XY", origin=(0, 0, z0)).spline(se_points(a, b, n, cx, cy, s0),
-                                                     periodic=True)
-    wp = wp.workplane(offset=h).spline(se_points(a, b, n, cx, cy, s1), periodic=True)
-    return wp.loft()
+def se_wire(a, b, z):
+    pts = [cq.Vector(x, y, z) for x, y in se_points(a, b, BODY_L / 2, W / 2)]
+    return cq.Wire.assembleEdges([cq.Edge.makeSpline(pts, periodic=True)])
+
+
+def se_loft(a0, b0, z0, a1, b1, z1):
+    return cq.Workplane(obj=cq.Solid.makeLoft([se_wire(a0, b0, z0),
+                                               se_wire(a1, b1, z1)]))
+
+
+def se_prism(a, b, z0, z1):
+    return cq.Workplane(obj=cq.Solid.makeLoft([se_wire(a, b, z0),
+                                               se_wire(a, b, z1)]))
+
+
+def box_at(x0, y0, z0, x1, y1, z1):
+    return (cq.Workplane("XY").box(x1 - x0, y1 - y0, z1 - z0,
+                                   centered=(False, False, False))
+            .translate((x0, y0, z0)))
+
+
+def cyl(d, h, c, z0=0.0):
+    return cq.Workplane("XY", origin=(c[0], c[1], z0)).circle(d / 2).extrude(h)
 
 
 def rbox(l, w, h, r, pos):
@@ -138,258 +132,155 @@ def rbox(l, w, h, r, pos):
     return b.translate(pos)
 
 
-def box_at(x0, y0, z0, x1, y1, z1):
-    return cq.Workplane("XY").box(x1 - x0, y1 - y0, z1 - z0,
-                                  centered=(False, False, False)).translate((x0, y0, z0))
-
-
-def cyl(d, h, c, z0=0.0):
-    return cq.Workplane("XY", origin=(c[0], c[1], z0)).circle(d / 2).extrude(h)
+def gbox(x, y, l, w, z0, z1):
+    """cavity-local box -> global."""
+    gx, gy, gz = G(x, y, z0)
+    return box_at(gx, gy, gz, gx + l, gy + w, gz + (z1 - z0))
 
 
 # ---------------------------------------------------------------------------
 # Shell
 # ---------------------------------------------------------------------------
-def make_shell(p):
-    L, W, H = p["outer"]
-    w, fl, ch = p["wall"], p["floor"], p["cav_h"]
-    cl, cw = p["cav"][0], p["cav_w"]
-    cx, cy = p["cx"], p["cy"]
-    part_z = fl + ch                                  # parting line
-
-    shell = se_loft(p["body_l"] / 2, p["b_half"], p["se_n"], cx, cy,
-                    0, part_z, p["taper"], 1.0)
-    cavity = rbox(cl, cw, ch + 1, p["cav_r"], g(p, 0, 0, 0))
-    shell = shell.cut(cavity)
+def make_shell():
+    a = BODY_L / 2
+    body = se_loft(a, B_HALF * TAPER, 0.0, a, B_HALF, PART_Z)
+    cav = rbox(CAV_L, CAV_W, CAV_H + 1.0, 4.0, (CAV_X0, CAV_Y0, FLOOR))
+    shell = body.cut(cav)
 
     feats, cuts = [], []
 
-    # --- protruding sculpted lanyard loop (within envelope) ------------------
-    lp = p["loop"]
-    tab = rbox(lp["x1"] - lp["x0"], lp["y1"] - lp["y0"], part_z - lp["z0"], 2.5,
-               (lp["x0"], lp["y0"], lp["z0"]))
-    # taper the tab plan toward the tip (sculpted): cut two corner wedges
-    wedge = 1.6
-    for sy in (lp["y0"], lp["y1"] - wedge):
-        cut = cq.Workplane("XY").polyline([
-            (lp["x1"] - 3.0, sy), (lp["x1"] + 0.1, sy),
-            (lp["x1"] + 0.1, sy + wedge)]).close().extrude(part_z)
-        tab = tab.cut(cut.translate((0, 0, lp["z0"] - 0.1)))
-    feats.append(tab)
-    # 45-deg gusset under the tab (printable, strength)
-    gx = lp["x0"]
-    gus = cq.Workplane("XZ", origin=(0, cy, 0)).polyline([
-        (gx - 4.0, lp["z0"]), (gx + 0.1, lp["z0"]), (gx + 0.1, lp["z0"] - 4.0)
-    ]).close().extrude(7.0, both=True)
+    # protruding lanyard ear (+X end, inside the envelope) + 45 deg gusset
+    e = EAR
+    ear = rbox(EAR_L + 0.6, e["y1"] - e["y0"], PART_Z - e["z0"], 1.6,
+               (BODY_L - 0.6, e["y0"], e["z0"]))
+    for sy, sgn in ((e["y0"], 1), (e["y1"], -1)):
+        wedge = (cq.Workplane("XY").polyline([
+            (L - 2.2, sy), (L + 0.2, sy), (L + 0.2, sy + sgn * 2.2)])
+            .close().extrude(PART_Z))
+        ear = ear.cut(wedge.translate((0, 0, e["z0"] - 0.1)))
+    feats.append(ear)
+    gus = (cq.Workplane("XZ", origin=(0, W / 2, 0)).polyline([
+        (BODY_L - 0.5, e["z0"]), (BODY_L + 3.6, e["z0"]),
+        (BODY_L - 0.5, e["z0"] - 4.1)]).close().extrude(4.0, both=True))
     feats.append(gus)
-    cuts.append(cyl(lp["hole_d"], part_z + 1, (lp["hx"], cy), lp["z0"] - 0.5))
+    cuts.append(cyl(e["hole_d"], PART_Z, (BODY_L + EAR_L / 2, W / 2), e["z0"] - 0.5))
 
-    # --- grip ribs (0.4 proud, within the 40/32 envelope) --------------------
-    a = p["body_l"] / 2
+    # grip ribs, 0.4 mm proud, 10 per long wall
     for i in range(10):
-        x = p["body_l"] * 0.2 + i * (p["body_l"] * 0.6 / 9)
-        yedge = p["b_half"] * (1 - abs(x - cx) ** p["se_n"] / a ** p["se_n"]) ** (1 / p["se_n"])
+        x = BODY_L * 0.18 + i * (BODY_L * 0.64 / 9)
+        yedge = B_HALF * (1 - abs(x - a) ** SE_N / a ** SE_N) ** (1 / SE_N)
         for sgn in (-1, 1):
-            yc = cy + sgn * (yedge - 0.2)
-            feats.append(box_at(x - 0.5, yc - 0.4, fl + 2.0, x + 0.5, yc + 0.4, part_z - 3.0))
+            yc = W / 2 + sgn * (yedge - 0.05)
+            feats.append(box_at(x - 0.6, yc - 0.45, FLOOR + 1.6,
+                                x + 0.6, yc + 0.45, PART_Z - 2.4))
 
-    # --- battery pocket ribs + retention (foam tape, doc) --------------------
-    bx, by, bl, bw, bt = p["battery"]
-    px0, py0 = bx - p["tol"], by - p["tol"]
-    px1, py1 = bx + bl + p["tol"], by + bw + p["tol"]
-    rib = box_at(px0 - 1.2, py0 - 1.2, 0, px1 + 1.2, py1 + 1.2, 2.6)
-    rib = rib.cut(box_at(px0, py0, -0.1, px1, py1, 2.8))
-    feats.append(rib.translate(g(p, 0, 0, 0)))
+    # battery retention ribs (foam tape does the rest)
+    for (x, y, l, w, z0, z1) in LAYOUT["batt_ribs"]:
+        feats.append(gbox(x, y, l, w, z0, z1))
 
-    if p["variant"] == "a":
-        _shell_a(p, feats, cuts)
-    else:
-        _shell_b(p, feats, cuts)
+    # switch pocket walls (+X strip) and knob slot through the +Y wall
+    sw = LAYOUT["switch"]
+    feats.append(gbox(sw[0] - 1.0, sw[1] - 1.0, 1.0, 5.2, 0.0, sw[5] + 0.4))
+    feats.append(gbox(sw[0] + sw[2], sw[1] - 1.0, 1.0, 5.2, 0.0, sw[5] + 0.4))
+    ss = LAYOUT["switch_slot"]
+    gx, gy, gz = G(ss["xc"], CAV_W, ss["zc"])
+    cuts.append(box_at(gx - ss["w"] / 2, gy - 0.6, gz - ss["h"] / 2,
+                       gx + ss["w"] / 2, W + 0.2, gz + ss["h"] / 2))
+
+    # USB-C slot through the -Y wall (slim overmold <= 6 mm)
+    us = LAYOUT["usb_slot"]
+    gx, _, gz0 = G(us["xc"], 0, us["z0"])
+    cuts.append(box_at(gx - us["w"] / 2, -0.2, gz0,
+                       gx + us["w"] / 2, CAV_Y0 + 0.6,
+                       gz0 + (us["z1"] - us["z0"])))
+
+    # metal-clip recess on the back (adhesive only, no through holes)
+    rl, rw, rd, rcx, rcy = LAYOUT["clip_recess"]
+    gx, gy, _ = G(rcx, rcy)
+    cuts.append(box_at(gx - rl / 2, gy - rw / 2, -0.05,
+                       gx + rl / 2, gy + rw / 2, rd))
 
     for f in feats:
         shell = shell.union(f)
-    shell = shell.intersect(se_loft(a, p["b_half"], p["se_n"], cx, cy, 0, H, 1.0, 1.0)
-                            .union(box_at(lp["x0"], lp["y0"], lp["z0"], lp["x1"], lp["y1"], part_z)))
-    for p_ in []:
-        pass
-    # clip recess on back (adhesive metal clip; no through-holes)
-    rl, rw, rd = p["clip_recess"]
-    rcx, rcy = p["clip_center"]
-    shell = shell.cut(box_at(rcx - rl / 2, rcy - rw / 2, -0.05, rcx + rl / 2, rcy + rw / 2, rd))
+    shell = shell.intersect(box_at(0.0, 0.0, 0.0, L, W, PART_Z))
     for c in cuts:
         shell = shell.cut(c)
-    # chamfered parting line (reveal) — best effort on spline rim
-    try:
-        shell = shell.edges(">Z").chamfer(0.35)
-    except Exception:
-        pass
     return shell
 
 
-def _shell_a(p, feats, cuts):
-    w, fl, tol = p["wall"], p["floor"], p["tol"]
-    cl, cw, ch = p["cav"][0], p["cav_w"], p["cav_h"]
-    dx, dy, dl, dw = p["devkit"]
-    dz = p["devkit_z"]
-    # DevKit front rail + rear posts (foam 0.5 on top)
-    rail_h = dz - 0.5
-    feats.append(box_at(dx, dy - 2.2, 0, dx + dl, dy, rail_h).translate(g(p, 0, 0, 0)))
-    for px, py in [(dx + 1.0, dy + dw - 2.0), (dx + dl - 3.0, dy + dw - 2.0)]:
-        feats.append(cyl(4.0, rail_h, g(p, px, py), fl))
-    # TP4056 pedestal + USB cutout (+X wall)
-    tx, ty, tl, tw = p["tp4056"]
-    feats.append(box_at(tx, ty, 0, tx + tl, ty + tw, p["tp_pad"]).translate(g(p, 0, 0, 0)))
-    uw, uh, uz = p["usb_cut"]
-    gx0 = w + cl - 0.1
-    cuts.append(box_at(gx0, w + 0.4 + p["usb_y"] - uw / 2, fl + uz,
-                       gx0 + w + 0.2, w + 0.4 + p["usb_y"] + uw / 2, fl + uz + uh))
-    # TPS retention ribs
-    sx, sy, sl, sw = p["tps63020"]
-    feats.append(box_at(sx - 1.2, sy - 1.2, 0, sx + 0.4, sy + sw, 3.0).translate(g(p, 0, 0, 0)))
-    feats.append(box_at(sx, sy - 1.2, 0, sx + sl, sy, 3.0).translate(g(p, 0, 0, 0)))
-    # switch pocket + slot (Y0 wall)
-    sx0, sx1 = p["switch_x"]
-    sz0, sz1 = p["switch_z"]
-    feats.append(box_at(sx0 - 1.0, 0, 0, sx0, 5.0, sz1 + 0.5).translate(g(p, 0, 0, 0)))
-    feats.append(box_at(sx1, 0, 0, sx1 + 1.0, 5.0, sz1 + 0.5).translate(g(p, 0, 0, 0)))
-    scx, scz = (sx0 + sx1) / 2, (sz0 + sz1) / 2
-    cuts.append(box_at(w + scx - 2.7, -0.1, fl + scz - 1.45,
-                       w + scx + 2.7, w + 0.5, fl + scz + 1.45))
-
-
-def _shell_b(p, feats, cuts):
-    w, fl, tol = p["wall"], p["floor"], p["tol"]
-    cl, cw, ch = p["cav"][0], p["cav_w"], p["cav_h"]
-    # XIAO USB notch (-X wall, open top + lid notch)
-    uw, uh, uz = p["usb_cut"]
-    cuts.append(box_at(-0.1, w + 0.4 + p["usb_y"] - uw / 2, fl + uz,
-                       w + 0.1, w + 0.4 + p["usb_y"] + uw / 2, fl + ch + 0.1))
-    # button + LED pedestals (hollow)
-    bx, by = p["button_ped"]
-    bz = p["ped_z"]
-    ped = box_at(bx - 3, by - 3, 0, bx + 3, by + 3, bz)
-    ped = ped.cut(cyl(3.5, bz + 0.2, (bx, by), -0.1))
-    feats.append(ped.translate(g(p, 0, 0, 0)))
-    ex, ey = p["led_ped"]
-    ped2 = cyl(4.5, bz, g(p, ex, ey), fl).cut(cyl(1.6, bz + 0.2, g(p, ex, ey), fl - 0.1))
-    feats.append(ped2)
-    # switch pocket + slot (+X wall)
-    sy0, sy1 = p["switch_y"]
-    sz0, sz1 = p["switch_z"]
-    feats.append(box_at(cl - 5, sy0 - 1, 0, cl, sy0, sz1 + 0.5).translate(g(p, 0, 0, 0)))
-    feats.append(box_at(cl - 5, sy1, 0, cl, sy1 + 1, sz1 + 0.5).translate(g(p, 0, 0, 0)))
-    scy, scz = (sy0 + sy1) / 2, (sz0 + sz1) / 2
-    cuts.append(box_at(w + cl - 0.1, w + 0.4 + scy - 2.7, fl + scz - 1.45,
-                       w + cl + w + 0.1, w + 0.4 + scy + 2.7, fl + scz + 1.45))
-
-
 # ---------------------------------------------------------------------------
-# Lid (domed crown + wordmark + sunburst grille + hanging shelves/bosses)
+# Lid
 # ---------------------------------------------------------------------------
-def make_lid(p):
-    L, W, H = p["outer"]
-    w, fl, ch, lt = p["wall"], p["floor"], p["cav_h"], p["lid_t"]
-    cx, cy = p["cx"], p["cy"]
-    z0 = fl + ch                                   # lid inner face
-    a, b = p["body_l"] / 2, p["b_half"]
-    rise = H - (z0 + lt)                           # dome edge->crown height
-    R = (b * b + rise * rise) / (2 * rise)
-    dome = cq.Solid.makeCylinder(R, p["body_l"] + 2,
-                                 cq.Vector(-1, cy, H - R), cq.Vector(1, 0, 0))
-    plate = se_loft(a, b, p["se_n"], cx, cy, z0, lt, 1.0, 1.0)
-    lid = plate.union(cq.Workplane(obj=dome))
-    lid = lid.intersect(box_at(-1, -1, z0 - 0.1, L + 1, W + 1, p["dome_crown"]))
-    try:
-        lid = lid.edges("<Z").chamfer(0.3)           # reveal counterpart
-    except Exception:
-        pass
+def make_lid():
+    a = BODY_L / 2
+    rise = H - (PART_Z + LID_T)
+    R = (B_HALF ** 2 + rise ** 2) / (2 * rise)
+    dome = cq.Solid.makeCylinder(R, BODY_L + 4,
+                                 cq.Vector(-2, W / 2, H - R), cq.Vector(1, 0, 0))
+    lid = se_prism(a, B_HALF, PART_Z, CROWN).intersect(cq.Workplane(obj=dome))
 
     feats, cuts = [], []
-    # raised wordmark on the crown plateau
+
+    # raised wordmark on the crown plateau (0.35 mm relief, chamfered so it
+    # still reads in a straight top view)
     try:
-        txt = (cq.Workplane("XY", origin=(cx, cy, p["dome_crown"]))
-               .text("open-pin", 4.6, H - p["dome_crown"], fontPath=FONT))
-        feats.append(txt)
-    except Exception:
-        pass
+        wm = cq.Workplane("XY", origin=(31.0, W / 2, CROWN)) \
+                 .text("open-pin", 3.2, H - CROWN, fontPath=FONT)
+        try:
+            wm = wm.edges(">Z").chamfer(0.12)
+        except Exception as exc:                               # pragma: no cover
+            print("wordmark chamfer skipped:", exc)
+        feats.append(wm)
+    except Exception as exc:                                   # pragma: no cover
+        print("wordmark skipped:", exc)
 
-    # screw counterbores + clearance (bosses hang below)
-    for (bx, by) in p["bosses"]:
-        gx, gy, _ = g(p, bx, by)
-        cuts.append(cyl(SCREW_D, H, (gx, gy), z0 - 0.1))
-        cuts.append(cyl(CBORE_D, CBORE_T + 0.05, (gx, gy), H - CBORE_T))
-
-    # sunburst grille over the speaker
-    sx, sy = p["spk"]
-    gsx, gsy, _ = g(p, sx, sy)
-    for k in range(12):
-        ang = k * 30.0
-        slot = (cq.Workplane("XY", origin=(gsx, gsy, z0 - 0.5))
-                .center(6.0 * math.cos(math.radians(ang)), 6.0 * math.sin(math.radians(ang)))
-                .slot2D(7.0, 1.6, ang).extrude(lt + rise + 1))
-        cuts.append(slot)
-    cuts.append(cyl(2.4, lt + rise + 1, (gsx, gsy), z0 - 0.5))
-    # speaker locating ring (inner face)
-    ring = cyl(GRILLE_D + 2.0, 0.5, (gsx, gsy), z0 - 0.5)
-    ring = ring.cut(cyl(GRILLE_D + 0.8, 0.7, (gsx, gsy), z0 - 0.6))
-    feats.append(ring)
-
-    # mic port, LED dot window (countersunk), button recess + hole
-    mp = p["mic_port"]
-    cuts.append(cyl(MIC_PORT_D, H, g(p, *mp), z0 - 0.5))
-    lx, ly = p["led"] if p["variant"] == "a" else p["led_ped"]
-    gl = g(p, lx, ly)
-    cuts.append(cyl(LED_D + 2 * p["tol"], H, gl, z0 - 0.5))
-    cuts.append(cq.Workplane("XY", origin=(gl[0], gl[1], H - 0.01))
-                .circle(LED_D / 2 + p["tol"]).workplane(offset=-0.5)
-                .circle(LED_D / 2 + p["tol"] + 0.9).loft())
-    btn = p["button"] if p["variant"] == "a" else p["button_ped"]
-    gb = g(p, *btn)
-    cp = p["cap"]
-    cuts.append(cyl(cp["recess_d"], H, gb, cp["recess_z"]))
-    cuts.append(cyl(CAP_HOLE_D + 2 * p["tol"], H, gb, z0 - 0.5))
-
-    # hanging bosses (lid-side, above modules)
-    for (bx, by) in p["bosses"]:
-        gb2 = g(p, bx, by)
-        boss = cyl(p["boss_d"], z0 - p["boss_z0"], gb2, p["boss_z0"])
-        boss = boss.cut(cyl(INSERT_D, INSERT_DEPTH + 0.1, gb2, p["boss_z0"] - 0.05))
+    # screw clearance + counterbores, hanging bosses with insert holes
+    for (bx, by) in LAYOUT["boss"]:
+        gx, gy, _ = G(bx, by)
+        cuts.append(cyl(SCREW_D, H, (gx, gy), PART_Z - 0.1))
+        cuts.append(cyl(CBORE_D, CBORE_T + 0.1, (gx, gy), H - CBORE_T))
+        boss = cyl(BOSS_D, BOSS_H, (gx, gy), PART_Z - BOSS_H)
+        boss = boss.cut(cyl(INSERT_D, INSERT_DEPTH + 0.3, (gx, gy),
+                            PART_Z - BOSS_H - 0.05))
         feats.append(boss)
 
-    # hanging shelf / platform
-    if p["variant"] == "a":
-        sx0, sx1 = p["shelf_x"]
-        sz0, sz1 = p["shelf_z"]
-        posts = [(x, y) for x in (27.0, 39.0, 51.0) for y in (2.5, 18.0, 33.5)]
-        feats.append(_shelf(p, sx0, sx1, 0, p["cav_w"], sz0, sz1, posts))
-        px0, px1 = p["plat_x"]
-        py0, py1 = p["plat_y"]
-        pz0, pz1 = p["plat_z"]
-        pposts = [(55.0, 6.0), (70.0, 26.0), (72.0, 12.0)]
-        plat = _shelf(p, px0, px1, py0, py1, pz0, pz1, pposts)
-        for (bx, by) in p["bosses"]:
-            if px0 - 3 < bx < px1 + 3 and py0 - 3 < by < py1 + 3:
-                plat = plat.cut(cyl(p["boss_d"] + 0.6, pz1 - pz0 + 0.2, g(p, bx, by), pz0 - 0.1))
-        feats.append(plat)
-        # wire notches at shelf rear edge
-        for nx in (28.0, 44.0):
-            cuts.append(box_at(*g(p, nx, p["cav_w"] - 2, sz0 - 0.1),
-                               *g(p, nx + 6, p["cav_w"] + 0.1, sz1 + 0.1)))
-    else:
-        sx0, sx1 = p["shelf_x"]
-        sz0, sz1 = p["shelf_z"]
-        posts = [(30.0, 2.5), (42.0, 2.5), (30.0, 14.0), (43.0, 12.0),
-                 (30.0, 25.5), (43.0, 25.5)]
-        shelf = _shelf(p, sx0, sx1, 0, p["cav_w"], sz0, sz1, posts)
-        shelf = shelf.cut(cyl(MIC_PORT_D + 0.4, sz1 - sz0 + 0.2, g(p, *mp), sz0 - 0.1))
-        for (bx, by) in p["bosses"]:
-            if sx0 - 3 < bx < sx1 + 3:
-                shelf = shelf.cut(cyl(p["boss_d"] + 0.6, sz1 - sz0 + 0.2, g(p, bx, by), sz0 - 0.1))
-        feats.append(shelf)
-        # lid USB edge notch
-        uw = p["usb_cut"][0]
-        cuts.append(box_at(-0.1, w + 0.4 + p["usb_y"] - uw / 2, z0 - 0.1,
-                           w + 0.1, w + 0.4 + p["usb_y"] + uw / 2, H + 0.1))
+    # sunburst grille over the speaker
+    sx, sy = LAYOUT["speaker"][0], LAYOUT["speaker"][1]
+    gx, gy, _ = G(sx, sy)
+    for k in range(12):
+        ang = k * 30.0
+        cuts.append(cq.Workplane("XY", origin=(gx, gy, PART_Z - 0.5))
+                    .center(6.0 * math.cos(math.radians(ang)),
+                            6.0 * math.sin(math.radians(ang)))
+                    .slot2D(7.0, 1.6, ang).extrude(H - PART_Z + 1))
+    cuts.append(cyl(2.4, H - PART_Z + 1, (gx, gy), PART_Z - 0.5))
+    rg = LAYOUT["ring"]
+    ring = cyl(rg["od"], rg["z1"] - rg["z0"], (gx, gy), FLOOR + rg["z0"])
+    ring = ring.cut(cyl(rg["id"], rg["z1"] - rg["z0"] + 0.2, (gx, gy),
+                        FLOOR + rg["z0"] - 0.1))
+    feats.append(ring)
+
+    # mic port, LED window, button recess + hole
+    mp = LAYOUT["mic_port"]
+    cuts.append(cyl(MIC_PORT_D, H, G(mp[0], mp[1]), PART_Z - 0.5))
+    led = LAYOUT["led"]
+    lx, ly, _ = G(led[0] + led[2] / 2, led[1] + led[3] / 2)
+    cuts.append(cyl(LED_D + 0.4, H, (lx, ly), PART_Z - 0.5))
+    cp = LAYOUT["cap"]
+    cx_, cy_, _ = G(cp[0], cp[1])
+    cuts.append(cyl(CAP["recess_d"], H, (cx_, cy_), CAP["recess_z"]))
+    cuts.append(cyl(CAP["hole_d"], H, (cx_, cy_), PART_Z - 0.5))
+
+    # hanging UI plate (supports the tactile switch) + posts
+    up = LAYOUT["ui_plate"]
+    plate = gbox(up["x0"], up["y0"], up["x1"] - up["x0"], up["y1"] - up["y0"],
+                 up["z0"], up["z1"])
+    plate = plate.cut(cyl(MIC_PORT_D + 1.5, 2.0, G(mp[0], mp[1]),
+                          FLOOR + up["z0"] - 0.5))
+    feats.append(plate)
+    for (px, py) in up["posts"]:
+        feats.append(cyl(up["post_d"], CAV_H - up["z1"], G(px, py),
+                         FLOOR + up["z1"]))
 
     for f in feats:
         lid = lid.union(f)
@@ -398,57 +289,38 @@ def make_lid(p):
     return lid
 
 
-def _shelf(p, x0, x1, y0, y1, z0, z1, posts):
-    ch = p["cav_h"]
-    plate = box_at(x0, y0, z0, x1, y1, z1)
-    solid = plate
-    for (px, py) in posts:
-        solid = solid.union(cyl(4.0, ch - z1, (px, py), z1))
-    return solid.translate(g(p, 0, 0, 0))
-
-
 # ---------------------------------------------------------------------------
-# Cap (domed, accent; print barb-down) + light pipe + clip
+# Cap / light pipe / clip
 # ---------------------------------------------------------------------------
-def make_cap(p):
-    cp = p["cap"]
-    H = p["outer"][2]
-    fl, ch = p["floor"], p["cav_h"]
-    if p["variant"] == "a":
-        stem_top = fl + p["shelf_z"][1] + 5.0
-    else:
-        stem_top = fl + p["ped_z"] + 5.0
+def make_cap():
+    c = CAP
+    stem_top = FLOOR + LAYOUT["tact"][5]          # tactile switch top (global)
     bore_ceiling = stem_top + 0.2
-    barb_bottom = bore_ceiling - cp["bore_depth"]
-    total = H - barb_bottom
-    # print orientation: barb on bed (z=0), dome up
-    cap = cyl(cp["barb_d"], cp["barb_t"], (0, 0), 0)
-    cap = cap.edges(">Z").chamfer(0.25)
-    pl_len = (cp["recess_z"] - (barb_bottom + cp["barb_t"]))
-    cap = cap.union(cyl(cp["plunger_d"], pl_len, (0, 0), cp["barb_t"]))
-    fz = cp["barb_t"] + pl_len
-    cap = cap.union(cyl(cp["flange_d"], cp["flange_t"], (0, 0), fz))
-    # dome on flange top
-    rise = cp["dome_rise"]
-    rr = cp["flange_d"] / 2
+    bottom = bore_ceiling - c["bore_depth"]
+    cap = cyl(c["barb_d"], c["barb_t"], (0, 0), 0)
+    cap = cap.edges(">Z").chamfer(0.2)
+    pl = c["recess_z"] - (bottom + c["barb_t"])
+    cap = cap.union(cyl(c["plunger_d"], pl, (0, 0), c["barb_t"]))
+    fz = c["barb_t"] + pl
+    cap = cap.union(cyl(c["flange_d"], c["flange_t"], (0, 0), fz))
+    rr, rise = c["flange_d"] / 2, c["dome_rise"]
     R = (rr * rr + rise * rise) / (2 * rise)
-    dome = cq.Solid.makeCylinder(R, cp["flange_d"] + 2,
-                                 cq.Vector(-rr - 1, 0, fz + cp["flange_t"] + rise - R),
+    dome = cq.Solid.makeCylinder(R, c["flange_d"] + 2,
+                                 cq.Vector(-rr - 1, 0, fz + c["flange_t"] + rise - R),
                                  cq.Vector(1, 0, 0))
-    dome_wp = cq.Workplane(obj=dome).intersect(
-        cyl(cp["flange_d"], rise + 0.1, (0, 0), fz + cp["flange_t"]))
-    cap = cap.union(dome_wp)
-    cap = cap.cut(cyl(cp["bore_d"], cp["bore_depth"] + 0.05, (0, 0),
-                      total - cp["bore_depth"]))
+    cap = cap.union(cq.Workplane(obj=dome).intersect(
+        cyl(c["flange_d"], rise + 0.1, (0, 0), fz + c["flange_t"])))
+    cap = cap.cut(cyl(c["bore_d"], c["bore_depth"] + 0.05, (0, 0), 0))
     return cap
 
 
-def make_lightpipe(p):
-    return (cyl(LED_D + 2 * p["tol"] - 0.1, 2.2, (0, 0), 0)
-            .union(cyl(LED_D + 2.4, 0.5, (0, 0), 2.2)))
+def make_lightpipe():
+    """Printed light-pipe plug: ⌀4.0 flange seats under the lid, ⌀3.3 body
+    fills the ⌀3.4 window and stops flush with the 15.9 mm crown plateau."""
+    return cyl(LED_D + 1.0, 0.4, (0, 0), 0).union(cyl(LED_D + 0.3, 1.8, (0, 0), 0.4))
 
 
-def make_clip(p):
+def make_clip():
     t, gap = 1.2, 2.7
     top = t + gap + 3.0
     pts = [(0, 0), (26, 0), (26, top), (3, top), (3, t + gap),
@@ -458,12 +330,13 @@ def make_clip(p):
 
 
 # ---------------------------------------------------------------------------
-# Export + verification
+# Export / verification
 # ---------------------------------------------------------------------------
 def export(shape, stem, outdir):
     stl = os.path.join(outdir, stem + ".stl")
     step = os.path.join(outdir, stem + ".step")
-    cq.exporters.export(shape, stl, exportType="STL", tolerance=0.05, angularTolerance=0.1)
+    cq.exporters.export(shape, stl, exportType="STL", tolerance=0.03,
+                        angularTolerance=0.08)
     cq.exporters.export(shape, step, exportType="STEP")
     return stl, step
 
@@ -474,87 +347,79 @@ def stl_report(path):
     if len(data) != 84 + 50 * n:
         return {"ok": False, "error": "not binary STL"}
     edges, vol = {}, 0.0
-    mins, maxs = [1e9] * 3, [-1e9] * 3
+    lo, hi = [1e9] * 3, [-1e9] * 3
     for i in range(n):
-        rec = struct.unpack("<12fH", data[84 + 50 * i:84 + 50 * (i + 1)])
-        v = [tuple(round(c, 4) for c in rec[3 + 3 * k:6 + 3 * k]) for k in range(3)]
-        for a, b in ((v[0], v[1]), (v[1], v[2]), (v[2], v[0])):
-            k = (a, b) if a <= b else (b, a)
+        r = struct.unpack("<12fH", data[84 + 50 * i:84 + 50 * (i + 1)])
+        v = [tuple(round(c, 4) for c in r[3 + 3 * k:6 + 3 * k]) for k in range(3)]
+        for p, q in ((v[0], v[1]), (v[1], v[2]), (v[2], v[0])):
+            k = (p, q) if p <= q else (q, p)
             edges[k] = edges.get(k, 0) + 1
         (x1, y1, z1), (x2, y2, z2), (x3, y3, z3) = v
         vol += (x1 * (y2 * z3 - y3 * z2) - x2 * (y1 * z3 - y3 * z1)
                 + x3 * (y1 * z2 - y2 * z1)) / 6
-        for vv in v:
+        for p in v:
             for k in range(3):
-                mins[k] = min(mins[k], vv[k])
-                maxs[k] = max(maxs[k], vv[k])
+                lo[k] = min(lo[k], p[k])
+                hi[k] = max(hi[k], p[k])
     bad = sum(1 for c in edges.values() if c != 2)
-    return {"ok": bad == 0 and vol > 0, "triangles": n, "non_manifold_edges": bad,
-            "volume_mm3": round(vol, 1),
-            "bbox_mm": [round(maxs[k] - mins[k], 3) for k in range(3)]}
+    return {"ok": bad == 0 and vol > 0, "triangles": n,
+            "non_manifold_edges": bad, "volume_mm3": round(vol, 1),
+            "bbox_mm": [round(hi[k] - lo[k], 3) for k in range(3)],
+            "bbox_min": [round(x, 3) for x in lo]}
 
 
-def build(v, wall, tol, outdir):
-    p = params(v, wall, tol)
-    shell, lid = make_shell(p), make_lid(p)
-    cap, clip, pipe = make_cap(p), make_clip(p), make_lightpipe(p)
-    for nm, s in (("shell", shell), ("lid", lid), ("cap", cap), ("clip", clip), ("pipe", pipe)):
+def build(outdir):
+    parts = {"shell": make_shell(), "lid": make_lid(), "cap": make_cap(),
+             "clip": make_clip(), "lightpipe": make_lightpipe()}
+    for nm, s in parts.items():
         if not s.val().isValid():
-            raise RuntimeError(f"{v}/{nm}: invalid BRep")
-    case = shell.union(lid)
+            raise RuntimeError(f"{nm}: invalid BRep")
+    case = parts["shell"].union(parts["lid"])
     if not case.val().isValid():
-        raise RuntimeError(f"{v}/case: invalid fused BRep")
+        raise RuntimeError("case: invalid fused BRep")
+    parts["case"] = case
     files = {}
-    for nm, s in (("case", case), ("shell", shell), ("lid", lid),
-                  ("cap", cap), ("clip", clip), ("lightpipe", pipe)):
-        files[nm] = export(s, f"openpin_{nm}_{v}", outdir)
-    return p, files
+    for nm, s in parts.items():
+        files[nm] = export(s, f"openpin_{nm}_v2", outdir)
+    return parts, files
 
 
-def verify(p, outdir, rep):
-    v = p["variant"]
-    tgt = p["outer"]
-    r = stl_report(os.path.join(outdir, f"openpin_case_{v}.stl"))
-    r["dims_target"] = list(tgt)
-    r["dims_ok"] = all(abs(r["bbox_mm"][i] - tgt[i]) <= 0.15 for i in range(3))
-    rep[f"case_{v}"] = r
-    for nm in ("shell", "lid", "cap", "clip", "lightpipe"):
-        rep[f"{nm}_{v}"] = stl_report(os.path.join(outdir, f"openpin_{nm}_{v}.stl"))
-    # STEP round-trip
-    s = cq.importers.importStep(os.path.join(outdir, f"openpin_case_{v}.step"))
+def verify(outdir):
+    rep, ok = {}, True
+    for nm in ("case", "shell", "lid", "cap", "clip", "lightpipe"):
+        rep[nm] = stl_report(os.path.join(outdir, f"openpin_{nm}_v2.stl"))
+        ok &= rep[nm]["ok"]
+    tgt = (L, W, H)
+    rep["case"]["dims_target"] = list(tgt)
+    rep["case"]["dims_ok"] = all(abs(rep["case"]["bbox_mm"][i] - tgt[i]) <= 0.15
+                                 for i in range(3))
+    ok &= rep["case"]["dims_ok"]
+    s = cq.importers.importStep(os.path.join(outdir, "openpin_case_v2.step"))
     bb = s.val().BoundingBox()
-    rep[f"step_roundtrip_{v}"] = {
-        "ok": s.val().isValid(),
-        "bbox_mm": [round(bb.xlen, 3), round(bb.ylen, 3), round(bb.zlen, 3)]}
-    return r["dims_ok"] and all(rep[k]["ok"] for k in rep if k.endswith(f"_{v}"))
+    rep["step_roundtrip"] = {"ok": bool(s.val().isValid()),
+                             "bbox_mm": [round(bb.xlen, 3), round(bb.ylen, 3),
+                                         round(bb.zlen, 3)]}
+    ok &= rep["step_roundtrip"]["ok"]
+    return rep, ok
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--variant", choices=["a", "b", "all"], default="all")
-    ap.add_argument("--wall", type=float, default=None)
-    ap.add_argument("--tol", type=float, default=0.2)
     ap.add_argument("--outdir", default=os.path.dirname(os.path.abspath(__file__)))
     ap.add_argument("--report", default=None)
     args = ap.parse_args()
     os.makedirs(args.outdir, exist_ok=True)
-    vs = ["a", "b"] if args.variant == "all" else [args.variant]
-    rep, ok_all = {}, True
-    for v in vs:
-        p, files = build(v, args.wall, args.tol, args.outdir)
-        ok = verify(p, args.outdir, rep)
-        ok_all &= ok
-        print(f"[{v}] wall={p['wall']} cavity={tuple(round(x,2) for x in p['cav'])}")
-        for nm, (stl, step) in files.items():
-            print(f"  {nm:9s} -> {os.path.basename(stl)} / {os.path.basename(step)}")
-    print("\nVERIFICATION")
+    _, files = build(args.outdir)
+    rep, ok = verify(args.outdir)
     for k, r in rep.items():
-        extra = f" dims={r.get('bbox_mm')} target={r.get('dims_target')} dims_ok={r.get('dims_ok')}" if "dims_ok" in r else ""
-        print(f"  [{'OK ' if r.get('ok') else 'FAIL'}] {k}: tris={r.get('triangles')} bad_edges={r.get('non_manifold_edges')} vol={r.get('volume_mm3')}{extra}")
+        print(f"  [{'OK ' if r.get('ok') else 'FAIL'}] {k}: "
+              f"tris={r.get('triangles')} bad={r.get('non_manifold_edges')} "
+              f"vol={r.get('volume_mm3')} bbox={r.get('bbox_mm')} "
+              f"{'dims_ok=' + str(r['dims_ok']) if 'dims_ok' in r else ''}")
     if args.report:
         json.dump(rep, open(args.report, "w"), indent=2)
-    print("\nRESULT:", "PASS" if ok_all else "FAIL")
-    sys.exit(0 if ok_all else 1)
+    print("RESULT:", "PASS" if ok else "FAIL")
+    sys.exit(0 if ok else 1)
 
 
 if __name__ == "__main__":

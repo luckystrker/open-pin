@@ -17,7 +17,17 @@ from stl import mesh as stl_mesh
 TARGETS = {
     "openpin_case_a.stl": (85.0, 40.0, 22.0),
     "openpin_case_b.stl": (55.0, 32.0, 16.0),
+    # v2 pebble redesign, XIAO-primary rev B (enclosure/v2/)
+    "v2/openpin_case_v2.stl": (55.0, 32.0, 16.0),
+    "v2/openpin_shell_v2.stl": (55.0, 32.0, 14.1),
+    "v2/openpin_lid_v2.stl": (50.75, 31.2, 7.8),
+    "v2/openpin_cap_v2.stl": (9.0, 9.0, 3.0),
+    "v2/openpin_clip_v2.stl": (26.0, 6.9, 14.0),
+    "v2/openpin_lightpipe_v2.stl": (4.0, 4.0, 2.2),
 }
+# Multi-body display assemblies (several closed solids in one file, deliberately
+# touching) are not printable parts and are excluded from the manifold scan.
+SKIP = {"openpin_assembly_v2.stl"}
 TOL_MM = 0.15
 
 
@@ -60,9 +70,13 @@ def main() -> int:
             all_errors.append(f"missing {p}")
             continue
         all_errors += check(p, target)
-    for p in sorted(enc.glob("*.stl")):
-        if p.name not in TARGETS:
-            all_errors += check(p, None)
+    scanned = sorted(enc.glob("*.stl")) + sorted(enc.glob("v2/*.stl")) \
+        + sorted(enc.glob("v2/modules/*.stl"))
+    for p in scanned:
+        rel = p.relative_to(enc).as_posix()
+        if rel in TARGETS or p.name in SKIP:
+            continue
+        all_errors += check(p, None)
     if all_errors:
         print("\n".join(all_errors), file=sys.stderr)
         return 1
