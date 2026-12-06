@@ -1,0 +1,2 @@
+# Synthetic audio transport for builds without the microphone attached.
+CONFIG_OPENPIN_AUDIO_MOCK=y

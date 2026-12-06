@@ -1,0 +1,2 @@
+# Real audio hardware: INMP441 on I2S0, MAX98357A on I2S1.
+CONFIG_OPENPIN_AUDIO_I2S=y

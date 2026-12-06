@@ -1,0 +1,159 @@
+/* open-pin v2 firmware entry point.
+ *
+ * Brings up the platform (NVS, LED, button, battery ADC, audio, BLE), wires the
+ * transport-abstracted core to it, and runs the single device loop:
+ *
+ *   button -> core events
+ *   core poll  (one 240-byte chunk per iteration while capturing)
+ *   core tick  (timeouts, pairing window, status heartbeat, watchdog)
+ *   LED / BLE housekeeping, battery sampling
+ */
+#include <stdbool.h>
+#include <stdio.h>
+#include <string.h>
+
+#include "ble/ble.h"
+#include "hw/audio_if.h"
+#include "hw/battery_adc.h"
+#include "hw/button.h"
+#include "hw/led.h"
+#include "nvs_store.h"
+#include "pinmap.h"
+#include "platform.h"
+#include "speech.h"
+
+#include "esp_log.h"
+#include "esp_random.h"
+#include "esp_system.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
+
+static const char *TAG = "main";
+
+#define OP2_FW_MAJOR 2
+#define OP2_FW_MINOR 0
+
+#define OP2_BATTERY_PERIOD_MS 5000u
+#define OP2_LOOP_IDLE_MS      5u
+
+static op2_core_t s_core;
+
+static void rnd_bytes(void *ctx, uint8_t *out, size_t n)
+{
+    (void)ctx;
+    esp_fill_random(out, n);
+}
+
+static void battery_sample(uint32_t now_ms)
+{
+    static uint32_t last_ms = 0;
+    if ((now_ms - last_ms) < OP2_BATTERY_PERIOD_MS) {
+        return;
+    }
+    last_ms = now_ms;
+    int mv = battery_adc_read_mv();
+    if (mv < 0) {
+        return;
+    }
+    op2_core_set_battery(&s_core, mv, battery_adc_is_charging(), now_ms);
+}
+
+static void device_loop(void *arg)
+{
+    (void)arg;
+    for (;;) {
+        uint32_t now = platform_now_ms();
+
+        switch (button_poll(now)) {
+        case BTN_EV_SHORT:
+            op2_core_event(&s_core, OP2_EV_BTN_SHORT, now);
+            break;
+        case BTN_EV_LONG:
+            op2_core_event(&s_core, OP2_EV_BTN_LONG, now);
+            break;
+        case BTN_EV_PAIR:
+            ESP_LOGI(TAG, "button hold: opening the pairing window");
+            op2_core_enter_pairing(&s_core, now);
+            break;
+        case BTN_EV_FACTORY:
+            ESP_LOGW(TAG, "button hold 10 s: factory reset");
+            op2_core_factory_reset(&s_core, now);
+            break;
+        case BTN_EV_NONE:
+        default:
+            break;
+        }
+
+        op2_core_poll(&s_core, now);
+        op2_core_tick(&s_core, now);
+        led_poll(now);
+        ble_poll(now);
+        battery_sample(now);
+
+        vTaskDelay(pdMS_TO_TICKS(OP2_LOOP_IDLE_MS));
+    }
+}
+
+void app_main(void)
+{
+    if (nvs_store_init() != 0) {
+        ESP_LOGE(TAG, "NVS unavailable: refusing to boot without persistent state");
+        return;
+    }
+
+    if (led_init() != 0) {
+        ESP_LOGE(TAG, "privacy LED unavailable: refusing to boot, capture would "
+                      "be unobservable");
+        return;
+    }
+    if (button_init() != 0) {
+        ESP_LOGE(TAG, "button unavailable: refusing to boot");
+        return;
+    }
+    battery_adc_init();
+
+    const op2_audio_if_t *audio = audio_if_create();
+    if (!audio) {
+        ESP_LOGE(TAG, "audio transport unavailable");
+        return;
+    }
+
+    char name[OP2_NAME_MAX + 1];
+    if (nvs_store_load_name(name, sizeof(name)) != 0) {
+        snprintf(name, sizeof(name), "open-pin");
+    }
+
+    op2_random_t rnd = { .ctx = NULL, .bytes = rnd_bytes };
+
+    op2_core_init(&s_core, ble_transport(), audio, led_if(), speech_if(),
+                  op2_offline_stub(), nvs_store_if(), rnd, name, BOARD_NAME,
+                  OP2_FW_MAJOR, OP2_FW_MINOR, platform_now_ms());
+
+    /* Build-time defaults; the app can override them over AA07 provisioning. */
+    s_core.sm.max_session_ms = CONFIG_OPENPIN_MAX_SESSION_MS;
+    s_core.sm.confirm_timeout_ms = CONFIG_OPENPIN_CONFIRM_TIMEOUT_MS;
+    s_core.sm.watchdog_ms = CONFIG_OPENPIN_WATCHDOG_MS;
+
+    uint8_t token[OP2_TOKEN_BYTES];
+    if (nvs_store_load_token(token) == 0) {
+        op2_bond_set_token(&s_core.bond, token, sizeof(token));
+    }
+
+    ble_set_core(&s_core);
+    if (ble_init(name) != 0) {
+        ESP_LOGE(TAG, "BLE bring-up failed");
+        return;
+    }
+
+    const char *audio_kind =
+#ifdef CONFIG_OPENPIN_AUDIO_I2S
+        "i2s";
+#else
+        "mock";
+#endif
+    ESP_LOGI(TAG, "open-pin v%d.%d on %s (audio: %s, BLE: %s)", OP2_FW_MAJOR,
+             OP2_FW_MINOR, BOARD_NAME, audio_kind,
+             ble_is_mock() ? "mock (no radio)" : "nimble");
+
+    xTaskCreate(device_loop, "op2_loop", 6144, NULL, 5, NULL);
+}

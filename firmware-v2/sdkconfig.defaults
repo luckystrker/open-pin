@@ -1,0 +1,21 @@
+# Shared defaults for every firmware-v2 build variant.
+# Variant-specific choices live in sdkconfig.<variant>; see build_all.py.
+
+CONFIG_IDF_TARGET="esp32s3"
+
+# 8 MB flash, custom partition table (the offline audio buffer needs its own
+# partition).
+CONFIG_ESPTOOLPY_FLASHSIZE_8MB=y
+CONFIG_ESPTOOLPY_FLASHSIZE="8MB"
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
+
+# The audio path needs a 1 ms tick: a 240-byte chunk is 7.5 ms of audio and the
+# uplink runs at ~133 notifications per second.
+CONFIG_FREERTOS_HZ=1000
+
+# USB-CDC console. This also frees GPIO43 (UART0 TX) for the privacy LED.
+CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y
+
+CONFIG_ESP_MAIN_TASK_STACK_SIZE=8192
+CONFIG_LOG_DEFAULT_LEVEL_INFO=y

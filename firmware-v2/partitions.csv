@@ -1,0 +1,13 @@
+# open-pin v2 partition layout (8 MB flash).
+#
+# The offline audio buffer is a raw data partition; the next stage owns its
+# on-flash format. The custom subtypes keep it out of the way of NVS and the
+# factory image.
+#
+# Name,      Type, SubType,  Offset,   Size,     Flags
+nvs,         data, nvs,      0x9000,   0x6000,
+phy_init,    data, phy,      0xF000,   0x1000,
+factory,     app,  factory,  0x10000,  0x200000,
+coredump,    data, coredump, 0x210000, 0x10000,
+audio_buf,   data, 0x40,     0x220000, 0x500000,
+spare,       data, 0x41,     0x720000, 0xE0000,

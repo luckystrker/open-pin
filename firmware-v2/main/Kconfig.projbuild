@@ -1,0 +1,46 @@
+menu "open-pin v2"
+
+    choice OPENPIN_AUDIO_CHOICE
+        prompt "Audio transport"
+        default OPENPIN_AUDIO_I2S
+        help
+            I2S drives the INMP441 microphone on I2S0 and the MAX98357A
+            amplifier on I2S1. The mock transport generates a synthetic tone
+            and swallows playback, for builds without the hardware attached.
+
+        config OPENPIN_AUDIO_I2S
+            bool "I2S (INMP441 + MAX98357A)"
+        config OPENPIN_AUDIO_MOCK
+            bool "Mock (synthetic tone)"
+    endchoice
+
+    choice OPENPIN_BLE_CHOICE
+        prompt "BLE transport"
+        default OPENPIN_BLE_NIMBLE
+        help
+            NimBLE is the real peripheral. The mock transport has no radio: it
+            prints notifications to the console and accepts injected envelopes
+            as text lines. It never claims to transmit.
+
+        config OPENPIN_BLE_NIMBLE
+            bool "NimBLE peripheral"
+        config OPENPIN_BLE_MOCK
+            bool "Mock (console injection, no radio)"
+    endchoice
+
+    config OPENPIN_MAX_SESSION_MS
+        int "Maximum capture session length (ms)"
+        default 60000
+        range 5000 600000
+
+    config OPENPIN_CONFIRM_TIMEOUT_MS
+        int "Confirmation prompt timeout (ms)"
+        default 15000
+        range 1000 120000
+
+    config OPENPIN_WATCHDOG_MS
+        int "State watchdog budget (ms)"
+        default 120000
+        range 10000 600000
+
+endmenu

@@ -1,0 +1,18 @@
+# firmware-v2 build output and generated artifacts (never commit)
+build_*/
+build/
+build_host/
+sdkconfig
+sdkconfig.old
+managed_components/
+dependencies.lock
+*.bin
+*.elf
+*.map
+*.log
+*.o
+*.a
+*.exe
+*.pdb
+*.gcda
+*.gcno

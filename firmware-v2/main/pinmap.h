@@ -1,0 +1,30 @@
+/* open-pin v2 GPIO pin map — XIAO ESP32-S3 (spec-v2 section 5.1).
+ * Single board profile: v2 is XIAO-primary. */
+#ifndef OPENPIN_V2_PINMAP_H
+#define OPENPIN_V2_PINMAP_H
+
+/* INMP441 on I2S0 RX */
+#define PIN_MIC_SCK    4   /* D3 — BCLK */
+#define PIN_MIC_WS     5   /* D4 — LRCL */
+#define PIN_MIC_SD     6   /* D5 — data; mic L/R tied to GND -> left slot */
+
+/* MAX98357A on I2S1 TX */
+#define PIN_AMP_BCLK   7   /* D8 */
+#define PIN_AMP_LRC    8   /* D9 */
+#define PIN_AMP_DIN    9   /* D10 */
+
+/* Button: internal pull-up, to GND, RTC wake capable */
+#define PIN_BUTTON     2   /* D1 */
+
+/* Status LED (red): privacy invariant. Console runs on USB-CDC, so GPIO43 is
+ * free for the LED. */
+#define PIN_LED        43  /* D6 */
+
+/* Battery sense: external 100k/100k divider from switched BAT+ + 100 nF */
+#define PIN_BAT_ADC    1   /* D0 — ADC1_CH0 */
+
+/* Left unused on purpose: GPIO3 (D2) is a strapping pin, GPIO44 (D7) is spare. */
+
+#define BOARD_NAME     "xiao_s3"
+
+#endif /* OPENPIN_V2_PINMAP_H */

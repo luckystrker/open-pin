@@ -1,0 +1,28 @@
+idf_component_register(
+    SRCS
+        "main.c"
+        "platform.c"
+        "nvs_store.c"
+        "speech_none.c"
+        "hw/audio_i2s.c"
+        "hw/audio_mock.c"
+        "hw/audio_if.c"
+        "hw/led.c"
+        "hw/button.c"
+        "hw/battery_adc.c"
+        "ble/ble_nimble.c"
+        "ble/ble_mock.c"
+    INCLUDE_DIRS
+        "."
+        "hw"
+        "ble"
+    REQUIRES
+        core
+        bt
+        driver
+        esp_adc
+        esp_driver_usb_serial_jtag
+        esp_timer
+        nvs_flash
+        json
+)

@@ -1,0 +1,7 @@
+# QEMU-only variant: no radio, no microphone, no octal PSRAM.
+# Octal PSRAM aborts the simulated boot at cpu_start, so it stays off here.
+# This variant never transmits anything and never claims to.
+CONFIG_SPIRAM=n
+CONFIG_BT_ENABLED=n
+CONFIG_OPENPIN_AUDIO_MOCK=y
+CONFIG_OPENPIN_BLE_MOCK=y
