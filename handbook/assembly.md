@@ -89,11 +89,10 @@ from the junction to the switched battery node is about 100 kohm.
 
 ### 5. Wire the microphone
 
-Identify the header row from the board's own silkscreen - the exported model
-places it along the short edge, and the module documentation says the long
-edge, so do not rely on either. Solder three 30 mm wires to `SCK`, `WS` and
-`SD` and two 20 mm wires to `VDD` and `GND`. Tie the `L/R` pad to ground with
-a short bridge to `GND` so the module uses the left slot.
+The six-pin header row runs along the board's -Y edge, 2.54 mm apart. Solder
+three 30 mm wires to `SCK`, `WS` and `SD` and two 20 mm wires to `VDD` and
+`GND`. Tie the `L/R` pad to ground with a short bridge to `GND` so the module
+uses the left slot.
 
 **Check:** continuity from `L/R` to `GND`; no continuity between `VDD` and
 `GND` on the module.
@@ -150,9 +149,16 @@ reachable through the case opening, but it is easier now.
 ### 11. Seat the cell and the boards
 
 Put the cell on the shell floor between the two printed ribs and hold it with
-foam tape. Put the amplifier on the cell at the -X end and the microphone on
-the cell at the +X end, sound port facing up. Slide the board onto the two
-printed wall ledges with its USB connector facing the -Y wall.
+foam tape. Put the amplifier on the cell at the -X end. Put the microphone at
+the +X end **port-up**: this breakout has its sound port on the underside of
+the board under the MEMS can, so the can faces down and the port hole opens
+upward, directly under the lid's port hole. The module is modelled that way and
+the exported mesh matches.
+
+Because the can is the lowest part, the PCB sits 1.2 mm above the cell: put
+1.2 mm foam tape under the PCB where it overhangs the cell, and let the +X end
+rest on the printed shelf. Slide the board onto the two printed wall ledges
+with its USB connector facing the -Y wall.
 
 **Check:** the board's USB connector lines up with the shell's USB opening;
 the microphone's sound port is under the lid's port hole.
@@ -209,22 +215,14 @@ time for the first power-on.
 Nothing gets warm. If anything does, switch off immediately and re-check
 steps 3, 6 and 9.
 
-## Known modelling inconsistencies
+## Clearances worth knowing
 
-Two things in the exported internals model do not match what the builder must
-do. They are reported rather than fixed, because this stage only documents.
-
-1. **Microphone orientation.** `enclosure/v2/openpin_modules_v2.py` documents
-   the module as "mounted port-up", but the assembly places it unflipped, so
-   the exported mesh has the MEMS can on top and the acoustic port facing the
-   cell. The lid's port hole sits directly above the port in plan view, so the
-   footprint is right and only the flip is missing. Fit the board port-up as
-   described in step 11; the envelope and the clearances are the same either
-   way, because the module is 2.2 mm tall in both orientations.
-2. **Microphone header row.** The model puts the six header holes at
-   `x = 1.6`, `y = 1.6 + i * 2.54`, so the last hole lands at `y = 14.3` on a
-   14 mm board and cuts nothing, while the comment in the same file says the
-   row runs along the -Y edge. Identify the row from the silkscreen.
+- The microphone PCB and the JST-PH connector are 0.1 mm apart in the
+  modelled layout. Insulate the connector or the board edge with a strip of
+  tape before closing the case.
+- The microphone's PCB is 2.9 mm from the XIAO's antenna region, which is
+  inside the 5 mm keep-out the module table asks for. The cell keeps its
+  5.05 mm. This is a documented deviation, not a build error.
 
 ## What to do next
 

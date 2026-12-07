@@ -145,23 +145,28 @@ MIC_HDR_PITCH, MIC_HDR_N = 2.54, 6
 
 
 def mic_inmp441():
-    """Breakout PCB, 6-pin header row, MEMS can on the top face and the
-    acoustic port hole through the PCB under the can.
+    """Breakout PCB, 6-pin header row, MEMS can and the acoustic port hole.
 
-    Local frame: x = 16.0, y = 14.0, z = 0 at the PCB underside.  The sound
-    port is on the underside, so the module is mounted port-up: the enclosure
-    mic port in the lid sits directly above the hole.
+    The module is modelled **as mounted**: this breakout has its sound port on
+    the underside of the board, under the MEMS can, so it is fitted with the
+    can hanging down and the port hole opening upward, directly under the
+    enclosure's mic port in the lid.
+
+    Local frame: x = 16.0, y = 14.0, z = 0 at the bottom of the MEMS can (the
+    face that looks at the cell), z = 2.2 at the top of the PCB.  The port is
+    at `mic_port_xy()`.
     """
-    pcb = box(MIC_L, MIC_W, MIC_PCB_T)
+    cl, cw, ch = MIC_CAN
+    z_pcb = ch                          # the PCB sits on top of the can
+    pcb = box(MIC_L, MIC_W, MIC_PCB_T, (0, 0, z_pcb))
     px = MIC_L - MIC_PORT_OFFSET
     py = MIC_W / 2
-    board = pcb.cut(cyl(MIC_PORT_D, MIC_PCB_T + 0.2, (px, py), -0.1))
-    cl, cw, ch = MIC_CAN
-    board = board.union(box(cl, cw, ch, (px - cl / 2, py - cw / 2, MIC_PCB_T)))
-    # 6-pin header: plated through-holes along the -Y edge
+    board = pcb.cut(cyl(MIC_PORT_D, MIC_PCB_T + 0.2, (px, py), z_pcb - 0.1))
+    board = board.union(box(cl, cw, ch, (px - cl / 2, py - cw / 2, 0.0)))
+    # 6-pin header: plated through-holes along the -Y edge, 2.54 mm apart
     for i in range(MIC_HDR_N):
-        y = 1.6 + i * MIC_HDR_PITCH
-        board = board.cut(cyl(1.0, MIC_PCB_T + 0.2, (1.6, y), -0.1))
+        x = 1.6 + i * MIC_HDR_PITCH
+        board = board.cut(cyl(1.0, MIC_PCB_T + 0.2, (x, 1.6), z_pcb - 0.1))
     return board
 
 

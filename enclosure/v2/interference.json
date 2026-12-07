@@ -4,8 +4,8 @@
       "a": "battery_502535",
       "b": "mic_INMP441",
       "kind": "module/module",
-      "clearance_mm": 0.0,
-      "result": "PASS (CONTACT)",
+      "clearance_mm": 1.2,
+      "result": "PASS",
       "overlap_mm3": 0.0,
       "note": ""
     },
@@ -130,8 +130,8 @@
       "a": "mic_INMP441",
       "b": "jst_ph_mated",
       "kind": "module/module",
-      "clearance_mm": 0.75,
-      "result": "PASS",
+      "clearance_mm": 0.1,
+      "result": "PASS (TIGHT)",
       "overlap_mm3": 0.0,
       "note": ""
     },
@@ -139,7 +139,7 @@
       "a": "mic_INMP441",
       "b": "slide_switch",
       "kind": "module/module",
-      "clearance_mm": 4.111,
+      "clearance_mm": 4.366,
       "result": "PASS",
       "overlap_mm3": 0.0,
       "note": ""
@@ -148,7 +148,7 @@
       "a": "mic_INMP441",
       "b": "xiao_esp32s3",
       "kind": "module/module",
-      "clearance_mm": 2.85,
+      "clearance_mm": 2.8,
       "result": "PASS",
       "overlap_mm3": 0.0,
       "note": ""
@@ -157,7 +157,7 @@
       "a": "mic_INMP441",
       "b": "amp_MAX98357A",
       "kind": "module/module",
-      "clearance_mm": 9.1,
+      "clearance_mm": 9.102,
       "result": "PASS",
       "overlap_mm3": 0.0,
       "note": ""
@@ -166,7 +166,7 @@
       "a": "mic_INMP441",
       "b": "speaker_20mm",
       "kind": "module/module",
-      "clearance_mm": 10.218,
+      "clearance_mm": 9.334,
       "result": "PASS",
       "overlap_mm3": 0.0,
       "note": ""
@@ -175,7 +175,7 @@
       "a": "mic_INMP441",
       "b": "tact_button",
       "kind": "module/module",
-      "clearance_mm": 0.955,
+      "clearance_mm": 0.9,
       "result": "PASS",
       "overlap_mm3": 0.0,
       "note": ""
@@ -184,7 +184,7 @@
       "a": "mic_INMP441",
       "b": "led_3mm",
       "kind": "module/module",
-      "clearance_mm": 2.122,
+      "clearance_mm": 1.7,
       "result": "PASS",
       "overlap_mm3": 0.0,
       "note": ""
@@ -193,7 +193,7 @@
       "a": "mic_INMP441",
       "b": "insert_1",
       "kind": "module/module",
-      "clearance_mm": 24.729,
+      "clearance_mm": 24.539,
       "result": "PASS",
       "overlap_mm3": 0.0,
       "note": ""
@@ -202,7 +202,7 @@
       "a": "mic_INMP441",
       "b": "insert_2",
       "kind": "module/module",
-      "clearance_mm": 25.187,
+      "clearance_mm": 25.0,
       "result": "PASS",
       "overlap_mm3": 0.0,
       "note": ""
@@ -211,7 +211,7 @@
       "a": "mic_INMP441",
       "b": "insert_3",
       "kind": "module/module",
-      "clearance_mm": 4.208,
+      "clearance_mm": 3.011,
       "result": "PASS",
       "overlap_mm3": 0.0,
       "note": ""
@@ -220,7 +220,7 @@
       "a": "mic_INMP441",
       "b": "insert_4",
       "kind": "module/module",
-      "clearance_mm": 5.591,
+      "clearance_mm": 4.756,
       "result": "PASS",
       "overlap_mm3": 0.0,
       "note": ""
@@ -229,7 +229,7 @@
       "a": "mic_INMP441",
       "b": "metal_clip",
       "kind": "module/module",
-      "clearance_mm": 6.05,
+      "clearance_mm": 6.642,
       "result": "PASS",
       "overlap_mm3": 0.0,
       "note": ""
@@ -238,7 +238,7 @@
       "a": "mic_INMP441",
       "b": "lanyard_cord",
       "kind": "module/module",
-      "clearance_mm": 6.216,
+      "clearance_mm": 5.776,
       "result": "PASS",
       "overlap_mm3": 0.0,
       "note": ""
@@ -1120,7 +1120,7 @@
       "a": "mic_INMP441",
       "b": "boss_1",
       "kind": "module/feature",
-      "clearance_mm": 23.986,
+      "clearance_mm": 23.805,
       "result": "PASS",
       "overlap_mm3": 0.0,
       "note": ""
@@ -1129,7 +1129,7 @@
       "a": "mic_INMP441",
       "b": "boss_2",
       "kind": "module/feature",
-      "clearance_mm": 24.445,
+      "clearance_mm": 24.268,
       "result": "PASS",
       "overlap_mm3": 0.0,
       "note": ""
@@ -1138,7 +1138,7 @@
       "a": "mic_INMP441",
       "b": "boss_3",
       "kind": "module/feature",
-      "clearance_mm": 4.2,
+      "clearance_mm": 3.0,
       "result": "PASS",
       "overlap_mm3": 0.0,
       "note": ""
@@ -1147,7 +1147,7 @@
       "a": "mic_INMP441",
       "b": "boss_4",
       "kind": "module/feature",
-      "clearance_mm": 5.071,
+      "clearance_mm": 4.132,
       "result": "PASS",
       "overlap_mm3": 0.0,
       "note": ""
@@ -1165,7 +1165,7 @@
       "a": "mic_INMP441",
       "b": "ui_post_1",
       "kind": "module/feature",
-      "clearance_mm": 3.523,
+      "clearance_mm": 2.625,
       "result": "PASS",
       "overlap_mm3": 0.0,
       "note": ""
@@ -1174,7 +1174,7 @@
       "a": "mic_INMP441",
       "b": "ui_post_2",
       "kind": "module/feature",
-      "clearance_mm": 2.165,
+      "clearance_mm": 1.712,
       "result": "PASS",
       "overlap_mm3": 0.0,
       "note": ""
@@ -1183,7 +1183,7 @@
       "a": "mic_INMP441",
       "b": "batt_rib_1",
       "kind": "module/feature",
-      "clearance_mm": 5.893,
+      "clearance_mm": 6.818,
       "result": "PASS",
       "overlap_mm3": 0.0,
       "note": ""
@@ -1192,7 +1192,7 @@
       "a": "mic_INMP441",
       "b": "batt_rib_2",
       "kind": "module/feature",
-      "clearance_mm": 8.619,
+      "clearance_mm": 9.276,
       "result": "PASS",
       "overlap_mm3": 0.0,
       "note": ""
@@ -1201,7 +1201,7 @@
       "a": "mic_INMP441",
       "b": "switch_wall",
       "kind": "module/feature",
-      "clearance_mm": 3.165,
+      "clearance_mm": 3.558,
       "result": "PASS",
       "overlap_mm3": 0.0,
       "note": ""
@@ -1219,7 +1219,7 @@
       "a": "mic_INMP441",
       "b": "xiao_ledge_1",
       "kind": "module/feature",
-      "clearance_mm": 2.747,
+      "clearance_mm": 1.871,
       "result": "PASS",
       "overlap_mm3": 0.0,
       "note": ""
@@ -1228,7 +1228,7 @@
       "a": "mic_INMP441",
       "b": "xiao_ledge_2",
       "kind": "module/feature",
-      "clearance_mm": 5.154,
+      "clearance_mm": 4.508,
       "result": "PASS",
       "overlap_mm3": 0.0,
       "note": ""
@@ -1237,7 +1237,7 @@
       "a": "mic_INMP441",
       "b": "speaker_ring",
       "kind": "module/feature",
-      "clearance_mm": 8.663,
+      "clearance_mm": 7.849,
       "result": "PASS",
       "overlap_mm3": 0.0,
       "note": ""
@@ -1246,7 +1246,7 @@
       "a": "mic_INMP441",
       "b": "speaker_seat",
       "kind": "module/feature",
-      "clearance_mm": 15.092,
+      "clearance_mm": 14.948,
       "result": "PASS",
       "overlap_mm3": 0.0,
       "note": ""
@@ -4219,6 +4219,10 @@
       "clearance_mm": 1.0
     },
     {
+      "part": "mic_INMP441",
+      "clearance_mm": 2.858
+    },
+    {
       "part": "insert_4",
       "clearance_mm": 2.902
     },
@@ -4229,10 +4233,6 @@
     {
       "part": "screw_4",
       "clearance_mm": 3.752
-    },
-    {
-      "part": "mic_INMP441",
-      "clearance_mm": 4.056
     },
     {
       "part": "amp_MAX98357A",
@@ -4291,5 +4291,5 @@
   "volume_available_mm3": 19998.5,
   "volume_used_mm3": 11602.9,
   "fails": 0,
-  "tight": 19
+  "tight": 20
 }

@@ -39,10 +39,10 @@ Measured from the antenna region (full board width over the last 5.0 mm of the X
 | part | clearance (mm) | result |
 |---|---|---|
 | tact_button | 1.0 | PASS (TIGHT) |
+| mic_INMP441 | 2.858 | PASS (TIGHT) |
 | insert_4 | 2.902 | PASS (TIGHT) |
 | speaker_20mm | 3.147 | PASS (TIGHT) |
 | screw_4 | 3.752 | PASS (TIGHT) |
-| mic_INMP441 | 4.056 | PASS (TIGHT) |
 | amp_MAX98357A | 4.867 | PASS (TIGHT) |
 | battery_502535 | 5.05 | PASS |
 | slide_switch | 5.35 | PASS |
@@ -68,7 +68,7 @@ Measured from the antenna region (full board width over the last 5.0 mm of the X
 
 | A | B | kind | clearance (mm) | result | overlap (mm^3) | note |
 |---|---|---|---|---|---|---|
-| battery_502535 | mic_INMP441 | module/module | 0.0 | PASS (CONTACT) | 0.0 |  |
+| battery_502535 | mic_INMP441 | module/module | 1.2 | PASS | 0.0 |  |
 | battery_502535 | jst_ph_mated | module/module | 3.8 | PASS | 0.0 |  |
 | battery_502535 | slide_switch | module/module | 1.5 | PASS | 0.0 |  |
 | battery_502535 | xiao_esp32s3 | module/module | 5.0 | PASS | 0.0 |  |
@@ -82,19 +82,19 @@ Measured from the antenna region (full board width over the last 5.0 mm of the X
 | battery_502535 | insert_4 | module/module | 10.699 | PASS | 0.0 |  |
 | battery_502535 | metal_clip | module/module | 0.55 | PASS | 0.0 | clip on the outside of the floor |
 | battery_502535 | lanyard_cord | module/module | 15.835 | PASS | 0.0 |  |
-| mic_INMP441 | jst_ph_mated | module/module | 0.75 | PASS | 0.0 |  |
-| mic_INMP441 | slide_switch | module/module | 4.111 | PASS | 0.0 |  |
-| mic_INMP441 | xiao_esp32s3 | module/module | 2.85 | PASS | 0.0 |  |
-| mic_INMP441 | amp_MAX98357A | module/module | 9.1 | PASS | 0.0 |  |
-| mic_INMP441 | speaker_20mm | module/module | 10.218 | PASS | 0.0 |  |
-| mic_INMP441 | tact_button | module/module | 0.955 | PASS | 0.0 |  |
-| mic_INMP441 | led_3mm | module/module | 2.122 | PASS | 0.0 |  |
-| mic_INMP441 | insert_1 | module/module | 24.729 | PASS | 0.0 |  |
-| mic_INMP441 | insert_2 | module/module | 25.187 | PASS | 0.0 |  |
-| mic_INMP441 | insert_3 | module/module | 4.208 | PASS | 0.0 |  |
-| mic_INMP441 | insert_4 | module/module | 5.591 | PASS | 0.0 |  |
-| mic_INMP441 | metal_clip | module/module | 6.05 | PASS | 0.0 |  |
-| mic_INMP441 | lanyard_cord | module/module | 6.216 | PASS | 0.0 |  |
+| mic_INMP441 | jst_ph_mated | module/module | 0.1 | PASS (TIGHT) | 0.0 |  |
+| mic_INMP441 | slide_switch | module/module | 4.366 | PASS | 0.0 |  |
+| mic_INMP441 | xiao_esp32s3 | module/module | 2.8 | PASS | 0.0 |  |
+| mic_INMP441 | amp_MAX98357A | module/module | 9.102 | PASS | 0.0 |  |
+| mic_INMP441 | speaker_20mm | module/module | 9.334 | PASS | 0.0 |  |
+| mic_INMP441 | tact_button | module/module | 0.9 | PASS | 0.0 |  |
+| mic_INMP441 | led_3mm | module/module | 1.7 | PASS | 0.0 |  |
+| mic_INMP441 | insert_1 | module/module | 24.539 | PASS | 0.0 |  |
+| mic_INMP441 | insert_2 | module/module | 25.0 | PASS | 0.0 |  |
+| mic_INMP441 | insert_3 | module/module | 3.011 | PASS | 0.0 |  |
+| mic_INMP441 | insert_4 | module/module | 4.756 | PASS | 0.0 |  |
+| mic_INMP441 | metal_clip | module/module | 6.642 | PASS | 0.0 |  |
+| mic_INMP441 | lanyard_cord | module/module | 5.776 | PASS | 0.0 |  |
 | jst_ph_mated | slide_switch | module/module | 18.2 | PASS | 0.0 |  |
 | jst_ph_mated | xiao_esp32s3 | module/module | 2.55 | PASS | 0.0 |  |
 | jst_ph_mated | amp_MAX98357A | module/module | 19.376 | PASS | 0.0 |  |
@@ -192,21 +192,21 @@ Measured from the antenna region (full board width over the last 5.0 mm of the X
 | battery_502535 | lid | module/feature | 3.4 | PASS | 0.0 |  |
 | battery_502535 | button_cap | module/feature | 10.794 | PASS | 0.0 |  |
 | battery_502535 | light_pipe | module/feature | 12.465 | PASS | 0.0 |  |
-| mic_INMP441 | boss_1 | module/feature | 23.986 | PASS | 0.0 |  |
-| mic_INMP441 | boss_2 | module/feature | 24.445 | PASS | 0.0 |  |
-| mic_INMP441 | boss_3 | module/feature | 4.2 | PASS | 0.0 |  |
-| mic_INMP441 | boss_4 | module/feature | 5.071 | PASS | 0.0 |  |
+| mic_INMP441 | boss_1 | module/feature | 23.805 | PASS | 0.0 |  |
+| mic_INMP441 | boss_2 | module/feature | 24.268 | PASS | 0.0 |  |
+| mic_INMP441 | boss_3 | module/feature | 3.0 | PASS | 0.0 |  |
+| mic_INMP441 | boss_4 | module/feature | 4.132 | PASS | 0.0 |  |
 | mic_INMP441 | ui_plate | module/feature | 0.9 | PASS | 0.0 |  |
-| mic_INMP441 | ui_post_1 | module/feature | 3.523 | PASS | 0.0 |  |
-| mic_INMP441 | ui_post_2 | module/feature | 2.165 | PASS | 0.0 |  |
-| mic_INMP441 | batt_rib_1 | module/feature | 5.893 | PASS | 0.0 |  |
-| mic_INMP441 | batt_rib_2 | module/feature | 8.619 | PASS | 0.0 |  |
-| mic_INMP441 | switch_wall | module/feature | 3.165 | PASS | 0.0 |  |
+| mic_INMP441 | ui_post_1 | module/feature | 2.625 | PASS | 0.0 |  |
+| mic_INMP441 | ui_post_2 | module/feature | 1.712 | PASS | 0.0 |  |
+| mic_INMP441 | batt_rib_1 | module/feature | 6.818 | PASS | 0.0 |  |
+| mic_INMP441 | batt_rib_2 | module/feature | 9.276 | PASS | 0.0 |  |
+| mic_INMP441 | switch_wall | module/feature | 3.558 | PASS | 0.0 |  |
 | mic_INMP441 | mic_ledge | module/feature | 0.0 | PASS (CONTACT) | 0.0 |  |
-| mic_INMP441 | xiao_ledge_1 | module/feature | 2.747 | PASS | 0.0 |  |
-| mic_INMP441 | xiao_ledge_2 | module/feature | 5.154 | PASS | 0.0 |  |
-| mic_INMP441 | speaker_ring | module/feature | 8.663 | PASS | 0.0 |  |
-| mic_INMP441 | speaker_seat | module/feature | 15.092 | PASS | 0.0 |  |
+| mic_INMP441 | xiao_ledge_1 | module/feature | 1.871 | PASS | 0.0 |  |
+| mic_INMP441 | xiao_ledge_2 | module/feature | 4.508 | PASS | 0.0 |  |
+| mic_INMP441 | speaker_ring | module/feature | 7.849 | PASS | 0.0 |  |
+| mic_INMP441 | speaker_seat | module/feature | 14.948 | PASS | 0.0 |  |
 | mic_INMP441 | shell | module/feature | 0.0 | PASS (CONTACT) | 0.0 |  |
 | mic_INMP441 | lid | module/feature | 0.9 | PASS | 0.0 |  |
 | mic_INMP441 | button_cap | module/feature | 6.1 | PASS | 0.0 |  |
@@ -540,10 +540,11 @@ Measured from the antenna region (full board width over the last 5.0 mm of the X
 ## Summary
 
 * pairs checked: **468**
-* worst clearance: **0.0 mm** (33 designed resting contacts)
+* worst clearance: **0.0 mm** (32 designed resting contacts)
 * smallest positive clearance: **0.030 mm**
 * FAIL pairs: **0**
-* TIGHT pairs (< 0.2 mm): **19**
+* TIGHT pairs (< 0.2 mm): **20**
+  * TIGHT mic_INMP441 vs jst_ph_mated: 0.100 mm
   * TIGHT battery_502535 vs batt_rib_1: 0.030 mm
   * TIGHT battery_502535 vs batt_rib_2: 0.030 mm
   * TIGHT xiao_esp32s3 vs xiao_ledge_1: 0.050 mm
@@ -571,9 +572,9 @@ Measured from the antenna region (full board width over the last 5.0 mm of the X
 ## Documented deviations / open items
 
 1. **Antenna vs cell — requirement met.** The XIAO board is carried by two printed wall ledges 5.00 mm above the cell instead of resting on it, which gives **5.05 mm** between the antenna region and the cell. The ledges are plastic and sit under the antenna end; they do not load the antenna. The board was re-stacked, not the cell shortened.
-2. **Other parts inside the 5 mm antenna keep-out.** The keep-out is met for the cell, but the following sit closer than 5 mm to the antenna region and cannot be moved out by layout: tact_button 1.00 mm, insert_4 2.90 mm, speaker_20mm 3.15 mm, screw_4 3.75 mm, mic_INMP441 4.06 mm, amp_MAX98357A 4.87 mm. The +X strip is only 7.8 mm wide (the board is 17.8 mm and the cavity 48.3 mm), so a 6 mm tactile switch plus a 5 mm keep-out does not fit beside the antenna. Options for the owner: (a) accept it and test the RF range, (b) move the tactile switch and the button to the -X end and re-plan the speaker, (c) fit a smaller 502535 cell and pull the whole +X strip away from the antenna.
+2. **Other parts inside the 5 mm antenna keep-out.** The keep-out is met for the cell, but the following sit closer than 5 mm to the antenna region and cannot be moved out by layout: tact_button 1.00 mm, mic_INMP441 2.86 mm, insert_4 2.90 mm, speaker_20mm 3.15 mm, screw_4 3.75 mm, amp_MAX98357A 4.87 mm. The +X strip is only 7.8 mm wide (the board is 17.8 mm and the cavity 48.3 mm), so a 6 mm tactile switch plus a 5 mm keep-out does not fit beside the antenna. Options for the owner: (a) accept it and test the RF range, (b) move the tactile switch and the button to the -X end and re-plan the speaker, (c) fit a smaller 502535 cell and pull the whole +X strip away from the antenna.
 3. **The cell is the 35 mm variant of the 502535 pack**, not the 37.5 mm one. The cavity corners are rounded r4.0 (needed for a 1.2 mm corner wall), so the cell cannot start closer than 1.5 mm to the -X wall, and the SS-12D00 slide switch has to sit at the +Y wall where the corner fillet leaves only 45.7 mm of cavity length. 1.5 + 37.5 + 0.3 + 8.5 = 47.8 mm does not fit; 1.7 + 35.0 + 0.3 + 8.5 = 45.5 mm does. The 35 mm length is inside the pack envelope range in the module table. The 37.5 mm pack can be used if the slide switch is moved to the +X end, which conflicts with the lanyard ear.
-4. **INMP441 at its MAX envelope (16 x 14 x 2.2)** is fitted. It sits on the cell in the mid layer with the sound port facing up, directly under the ⌀1.5 lid port, with a clear column through the UI plate notch. Its +X end rests on a printed shelf on the +X wall so that it is not a cantilever past the cell.
+4. **INMP441 at its MAX envelope (16 x 14 x 2.2)** is fitted port-up: the module is modelled as mounted, with the MEMS can hanging below the PCB and the acoustic port hole opening upward directly under the ⌀1.5 lid port, through the ⌀3.0 hole in the UI plate. Its +X end rests on a printed shelf on the +X wall. Because the can is now the lowest part, the PCB sits 1.2 mm above the cell and needs foam support over the cell (see the assembly instruction).
 5. **USB-C slot is open at the parting line** — the plug overmold is up to 6 mm tall and the XIAO now sits high in the cavity, so the shell wall is cut through its top edge and the lid rim closes the opening. A matching lid notch is not needed.
 6. **Slide-switch actuator** is 2.8 mm (the module table allows 2-7 mm) so that the knob protrudes ~0.9 mm from the +Y wall. The switch is located by the cell's +X face on one side and a single printed wall on the other; the second pocket wall was removed because it would have cut into the cell.
 7. **Speaker axial seat is printed.** The lid ring still only locates the basket radially (0.15 mm), so a printed bracket hangs from the lid plate on the -Y side of the speaker and ends in a 0.8 mm shelf under the magnet face: `speaker_20mm vs speaker_seat` is a resting contact. The shelf stops 0.4 mm above the amplifier board and the bracket stays 8.5 mm from the XIAO board, so it does not enter the antenna keep-out. The ring and the seat are one printed body.

@@ -426,11 +426,13 @@ def main():
       "length is inside the pack envelope range in the module table. The 37.5 mm "
       "pack can be used if the slide switch is moved to the +X end, which "
       "conflicts with the lanyard ear.")
-    A("4. **INMP441 at its MAX envelope (16 x 14 x 2.2)** is fitted. It sits on "
-      "the cell in the mid layer with the sound port facing up, directly under "
-      "the ⌀1.5 lid port, with a clear column through the UI plate notch. Its "
-      "+X end rests on a printed shelf on the +X wall so that it is not a "
-      "cantilever past the cell.")
+    A("4. **INMP441 at its MAX envelope (16 x 14 x 2.2)** is fitted port-up: "
+      "the module is modelled as mounted, with the MEMS can hanging below the "
+      "PCB and the acoustic port hole opening upward directly under the ⌀1.5 "
+      "lid port, through the ⌀3.0 hole in the UI plate. Its +X end rests on a "
+      "printed shelf on the +X wall. Because the can is now the lowest part, "
+      "the PCB sits 1.2 mm above the cell and needs foam support over the cell "
+      "(see the assembly instruction).")
     A("5. **USB-C slot is open at the parting line** — the plug overmold is up "
       "to 6 mm tall and the XIAO now sits high in the cavity, so the shell wall "
       "is cut through its top edge and the lid rim closes the opening. A "
