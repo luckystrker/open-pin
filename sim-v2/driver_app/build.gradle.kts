@@ -19,3 +19,11 @@ dependencies {
 tasks.withType<JavaExec>().configureEach {
     standardInput = System.`in`
 }
+
+// The harness reads the runtime classpath from here instead of guessing jar
+// locations, so the answer is the same on every machine.
+tasks.register("printClasspath") {
+    doLast {
+        println(sourceSets.main.get().runtimeClasspath.asPath)
+    }
+}

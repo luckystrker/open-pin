@@ -27,13 +27,55 @@ import urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, ".."))
 CORE = os.path.join(ROOT, "firmware-v2", "core")
-IDF = os.environ.get("IDF_PATH", r"C:\Espressif\esp-idf")
-CJSON = os.path.join(IDF, "components", "json", "cJSON")
+APP = os.path.join(ROOT, "app-v2")
 OUT = os.path.join(HERE, "out")
-JDK = os.environ.get("SIM_JDK", r"C:\tools\jdk-17.0.21.1+2")
-GRADLE = os.environ.get("SIM_GRADLE", r"C:\tools\gradle-8.7\bin\gradle.bat")
+PROTOCOL_JAR = os.path.join(APP, "protocol", "build", "libs", "protocol.jar")
 
 CHECKS: list[dict] = []
+
+
+def cjson_dir() -> str:
+    """cJSON for the firmware driver: CJSON_DIR, the vendored copy, then IDF."""
+    explicit = os.environ.get("CJSON_DIR")
+    if explicit:
+        return explicit
+    vendored = os.path.join(ROOT, "firmware-v2", "host_tests", "third_party", "cJSON")
+    if os.path.isfile(os.path.join(vendored, "cJSON.c")):
+        return vendored
+    idf = os.environ.get("IDF_PATH")
+    if idf:
+        return os.path.join(idf, "components", "json", "cJSON")
+    return vendored
+
+
+def gradle_cmd() -> list[str]:
+    """The Gradle to use: SIM_GRADLE, the committed wrapper, then PATH."""
+    pinned = os.environ.get("SIM_GRADLE")
+    if pinned:
+        return [pinned]
+    wrapper = os.path.join(APP, "gradlew.bat" if os.name == "nt" else "gradlew")
+    if os.path.isfile(wrapper):
+        return [wrapper]
+    found = shutil.which("gradle")
+    if found:
+        return [found]
+    raise SystemExit("no Gradle found: set SIM_GRADLE")
+
+
+def java_exe() -> str:
+    """The java for the Kotlin driver: SIM_JAVA, JAVA_HOME, then PATH."""
+    pinned = os.environ.get("SIM_JAVA")
+    if pinned:
+        return pinned
+    home = os.environ.get("JAVA_HOME")
+    if home:
+        cand = os.path.join(home, "bin", "java.exe" if os.name == "nt" else "java")
+        if os.path.isfile(cand):
+            return cand
+    found = shutil.which("java")
+    if found:
+        return found
+    raise SystemExit("no java found: set SIM_JAVA or JAVA_HOME")
 
 
 def check(cid: str, title: str, verdict: str, evidence: str) -> None:
@@ -71,6 +113,11 @@ def hexs(b: bytes) -> str:
 
 
 def compiler() -> list[str]:
+    """The C compiler for the firmware driver: OPENPIN_CC pins it exactly."""
+    pinned = os.environ.get("OPENPIN_CC")
+    if pinned:
+        import shlex
+        return shlex.split(pinned)
     for c in ("cc", "gcc", "clang"):
         p = shutil.which(c)
         if p:
@@ -79,12 +126,13 @@ def compiler() -> list[str]:
         import ziglang  # noqa: F401
         return [sys.executable, "-m", "ziglang", "cc"]
     except ImportError:
-        sys.exit("no host C compiler (install one or pip install ziglang)")
+        sys.exit("no host C compiler (install one, pip install ziglang, "
+                 "or set OPENPIN_CC)")
 
 
 def build_fw() -> str:
     os.makedirs(OUT, exist_ok=True)
-    exe = os.path.join(OUT, "driver_fw.exe")
+    exe = os.path.join(OUT, "driver_fw" + (".exe" if os.name == "nt" else ""))
     srcs = [os.path.join(HERE, "driver_fw.c")]
     for name in (
         "op2_frame.c", "op2_status.c", "op2_json.c", "op2_link.c", "op2_sync.c",
@@ -92,41 +140,49 @@ def build_fw() -> str:
         "op2_bond.c", "op2_sm.c", "op2_core.c",
     ):
         srcs.append(os.path.join(CORE, name))
-    srcs.append(os.path.join(CJSON, "cJSON.c"))
+    srcs.append(os.path.join(cjson_dir(), "cJSON.c"))
     cmd = compiler() + [
         "-O1", "-std=c11", "-Wall", "-Wextra", "-Wno-unused-parameter",
-        "-I", CORE, "-I", CJSON, "-o", exe,
+        "-I", CORE, "-I", cjson_dir(), "-o", exe,
     ] + srcs
     subprocess.run(cmd, check=True)
     return exe
 
 
-def build_app() -> list[str]:
-    """Build the Kotlin driver and return the classpath."""
-    proj = os.path.join(HERE, "driver_app")
-    env = dict(os.environ)
-    env["JAVA_HOME"] = JDK
+def ensure_protocol_jar() -> None:
+    """The driver links against app-v2/protocol; build it when it is missing."""
+    if os.path.isfile(PROTOCOL_JAR):
+        return
+    print("building the protocol jar ...", flush=True)
     subprocess.run(
-        [GRADLE, "jar", "--console=plain", "-q"],
-        cwd=proj, env=env, check=True,
+        gradle_cmd() + ["-c", "ci/settings.gradle.kts", ":protocol:jar",
+                        "--console=plain", "-q"],
+        cwd=APP, check=True,
     )
-    jar = glob.glob(os.path.join(proj, "build", "libs", "*.jar"))[0]
-    protocol = os.path.join(ROOT, "app-v2", "protocol", "build", "libs", "protocol.jar")
-    coroutines = glob.glob(os.path.join(
-        os.path.expanduser("~"), ".gradle", "caches", "modules-2", "files-2.1",
-        "org.jetbrains.kotlinx", "kotlinx-coroutines-core-jvm", "**", "*.jar"),
-        recursive=True)
-    coroutines = [c for c in coroutines if "sources" not in c and "1.8.1" in c]
-    if not coroutines:
-        raise SystemExit("kotlinx-coroutines jar not found in the Gradle cache")
-    stdlib = glob.glob(os.path.join(
-        os.path.expanduser("~"), ".gradle", "caches", "modules-2", "files-2.1",
-        "org.jetbrains.kotlin", "kotlin-stdlib", "**", "kotlin-stdlib-1.9*.jar"),
-        recursive=True)
-    stdlib = [c for c in stdlib if "sources" not in c]
-    if not stdlib:
-        raise SystemExit("kotlin-stdlib jar not found in the Gradle cache")
-    return [jar, protocol, coroutines[0], stdlib[0]]
+    if not os.path.isfile(PROTOCOL_JAR):
+        raise SystemExit(f"the protocol jar was not produced at {PROTOCOL_JAR}")
+
+
+def build_app() -> str:
+    """Build the Kotlin driver and return its runtime classpath.
+
+    The classpath comes from Gradle itself, so no jar is looked up in a cache
+    and the answer is the same on every machine.
+    """
+    proj = os.path.join(HERE, "driver_app")
+    subprocess.run(
+        gradle_cmd() + ["-q", "printClasspath", "--console=plain"],
+        cwd=proj, check=True, capture_output=True, text=True,
+    )
+    result = subprocess.run(
+        gradle_cmd() + ["-q", "printClasspath", "--console=plain"],
+        cwd=proj, check=True, capture_output=True, text=True,
+    )
+    for line in reversed(result.stdout.splitlines()):
+        line = line.strip()
+        if line and os.pathsep in line:
+            return line
+    raise SystemExit("Gradle did not report a runtime classpath")
 
 
 # -------------------------------------------------------------------- driver
@@ -830,6 +886,7 @@ def main() -> int:
     print("building the firmware driver ...")
     fw_exe = build_fw()
     print("building the app driver ...")
+    ensure_protocol_jar()
     cp = build_app()
 
     port = 8765
@@ -838,8 +895,7 @@ def main() -> int:
     time.sleep(1.0)
 
     fw = Driver([fw_exe], "fw")
-    app = Driver([os.path.join(JDK, "bin", "java.exe"), "-cp",
-                  os.pathsep.join(cp), "openpin.sim.AppDriverKt"], "app")
+    app = Driver([java_exe(), "-cp", cp, "openpin.sim.AppDriverKt"], "app")
 
     try:
         crosscheck(fw, app)

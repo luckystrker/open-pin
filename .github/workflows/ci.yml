@@ -32,10 +32,31 @@ jobs:
         working-directory: app-v2
         run: ./gradlew -c ci/settings.gradle.kts :protocol:test --rerun-tasks
 
+  # Full Android build: the debug package is assembled and uploaded.
+  app-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@v3
+      - name: Install the SDK components the build needs
+        run: sdkmanager "platforms;android-34" "build-tools;34.0.0"
+      - name: Assemble the debug package
+        working-directory: app-v2
+        run: ./gradlew assembleDebug --console=plain
+      - uses: actions/upload-artifact@v4
+        with:
+          name: open-pin-app-debug
+          path: app-v2/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+
   # The host tests compile firmware-v2/core with a host C compiler and run it.
-  # The runner script looks for cJSON under $IDF_PATH/components/json/cJSON, so
-  # the two files are provisioned into a minimal layout instead of cloning the
-  # whole toolchain.
+  # cJSON is vendored in firmware-v2/host_tests/third_party/cJSON, and the
+  # compiler is pinned so the job uses exactly the toolchain the local
+  # verification used.
   firmware-host:
     runs-on: ubuntu-latest
     steps:
@@ -43,14 +64,28 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Provision cJSON
-        run: |
-          mkdir -p /tmp/idf/components/json/cJSON
-          curl -fsSL -o /tmp/idf/components/json/cJSON/cJSON.c \
-            https://raw.githubusercontent.com/DaveGamble/cJSON/v1.7.18/cJSON.c
-          curl -fsSL -o /tmp/idf/components/json/cJSON/cJSON.h \
-            https://raw.githubusercontent.com/DaveGamble/cJSON/v1.7.18/cJSON.h
+      - run: pip install ziglang
       - name: Firmware host tests
         env:
-          IDF_PATH: /tmp/idf
+          OPENPIN_CC: python -m ziglang cc
         run: python firmware-v2/host_tests/run_host_tests.py
+
+  # The loopback harness drives the firmware core and the app protocol layer
+  # from one scenario set. It builds the protocol jar, the Kotlin driver and
+  # the C driver itself.
+  harness:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install ziglang
+      - name: Loopback harness
+        env:
+          OPENPIN_CC: python -m ziglang cc
+        run: python sim-v2/run_harness.py
