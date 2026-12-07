@@ -7,7 +7,7 @@ Envelope **55 x 32 x 18 mm** (rev B, XIAO ESP32-S3 primary). All dimensions in m
 * Every module is modelled as **real geometry** (board outline, pads, connectors, cans, magnet, plunger, leads) at its **MAX** envelope from the module dimension table, not as a bounding box.
 * Clearance = the **true 3D minimum distance between the two solids** (OCCT `BRepExtrema_DistShapeShape`). Round and L-shaped parts are therefore measured correctly; an AABB gap is not used.
 * **PASS** = distance > 0. **PASS (TIGHT)** = 0 < distance < 0.2 mm. **PASS (CONTACT)** = distance 0 and the solids share no volume, i.e. a designed resting contact (module on the floor, on the cell, on its support plate, or on the wall ledges). **FAIL** = the solids share volume; the overlap is reported in mm^3.
-* `module/enclosure` rows measure the distance to the whole shell solid and the whole lid solid, so the walls, the floor, the battery ribs, the switch pocket, the XIAO wall ledges, the mic shelf, the bosses, the speaker ring, the UI plate and its posts are all covered.
+* `module/enclosure` rows measure the distance to the whole shell solid and the whole lid solid, so the walls, the floor, the battery ribs, the switch pocket, the XIAO wall ledges, the mic shelf, the bosses, the speaker ring, the speaker seat, the UI plate and its posts are all covered. The speaker ring and the speaker seat are one printed body - make_lid() unions the seat's arm with the ring's outer wall - so that one pair is not measured as a clash.
 * `feature/enclosure` and `feature/feature` rows check that everything hanging from the lid drops into the shell cavity without touching it, and that the lid features do not touch each other.
 * `screw` rows check each M2 screw against the lid, the shell and its insert.
 * The four heat-set inserts are pressed into their own bosses with a designed 0.15 mm radial interference, so `insert_i` vs `boss_i` and `insert_i` vs `lid` are not treated as clashes.
@@ -187,8 +187,9 @@ Measured from the antenna region (full board width over the last 5.0 mm of the X
 | battery_502535 | xiao_ledge_1 | module/feature | 1.346 | PASS | 0.0 |  |
 | battery_502535 | xiao_ledge_2 | module/feature | 1.346 | PASS | 0.0 |  |
 | battery_502535 | speaker_ring | module/feature | 7.2 | PASS | 0.0 |  |
+| battery_502535 | speaker_seat | module/feature | 3.4 | PASS | 0.0 |  |
 | battery_502535 | shell | module/feature | 0.0 | PASS (CONTACT) | 0.0 |  |
-| battery_502535 | lid | module/feature | 5.2 | PASS | 0.0 |  |
+| battery_502535 | lid | module/feature | 3.4 | PASS | 0.0 |  |
 | battery_502535 | button_cap | module/feature | 10.794 | PASS | 0.0 |  |
 | battery_502535 | light_pipe | module/feature | 12.465 | PASS | 0.0 |  |
 | mic_INMP441 | boss_1 | module/feature | 23.986 | PASS | 0.0 |  |
@@ -205,6 +206,7 @@ Measured from the antenna region (full board width over the last 5.0 mm of the X
 | mic_INMP441 | xiao_ledge_1 | module/feature | 2.747 | PASS | 0.0 |  |
 | mic_INMP441 | xiao_ledge_2 | module/feature | 5.154 | PASS | 0.0 |  |
 | mic_INMP441 | speaker_ring | module/feature | 8.663 | PASS | 0.0 |  |
+| mic_INMP441 | speaker_seat | module/feature | 15.092 | PASS | 0.0 |  |
 | mic_INMP441 | shell | module/feature | 0.0 | PASS (CONTACT) | 0.0 |  |
 | mic_INMP441 | lid | module/feature | 0.9 | PASS | 0.0 |  |
 | mic_INMP441 | button_cap | module/feature | 6.1 | PASS | 0.0 |  |
@@ -223,6 +225,7 @@ Measured from the antenna region (full board width over the last 5.0 mm of the X
 | jst_ph_mated | xiao_ledge_1 | module/feature | 0.35 | PASS | 0.0 |  |
 | jst_ph_mated | xiao_ledge_2 | module/feature | 18.219 | PASS | 0.0 |  |
 | jst_ph_mated | speaker_ring | module/feature | 18.301 | PASS | 0.0 |  |
+| jst_ph_mated | speaker_seat | module/feature | 25.166 | PASS | 0.0 |  |
 | jst_ph_mated | shell | module/feature | 0.0 | PASS (CONTACT) | 0.0 |  |
 | jst_ph_mated | lid | module/feature | 1.342 | PASS | 0.0 |  |
 | jst_ph_mated | button_cap | module/feature | 10.539 | PASS | 0.0 |  |
@@ -241,6 +244,7 @@ Measured from the antenna region (full board width over the last 5.0 mm of the X
 | slide_switch | xiao_ledge_1 | module/feature | 19.234 | PASS | 0.0 |  |
 | slide_switch | xiao_ledge_2 | module/feature | 0.651 | PASS | 0.0 |  |
 | slide_switch | speaker_ring | module/feature | 17.434 | PASS | 0.0 |  |
+| slide_switch | speaker_seat | module/feature | 26.322 | PASS | 0.0 |  |
 | slide_switch | shell | module/feature | 0.0 | PASS (CONTACT) | 0.0 |  |
 | slide_switch | lid | module/feature | 3.4 | PASS | 0.0 |  |
 | slide_switch | button_cap | module/feature | 8.984 | PASS | 0.0 |  |
@@ -259,6 +263,7 @@ Measured from the antenna region (full board width over the last 5.0 mm of the X
 | xiao_esp32s3 | xiao_ledge_1 | module/feature | 0.05 | PASS (TIGHT) | 0.0 |  |
 | xiao_esp32s3 | xiao_ledge_2 | module/feature | 0.05 | PASS (TIGHT) | 0.0 |  |
 | xiao_esp32s3 | speaker_ring | module/feature | 1.1 | PASS | 0.0 |  |
+| xiao_esp32s3 | speaker_seat | module/feature | 8.505 | PASS | 0.0 |  |
 | xiao_esp32s3 | shell | module/feature | 0.05 | PASS (TIGHT) | 0.0 |  |
 | xiao_esp32s3 | lid | module/feature | 0.45 | PASS | 0.0 |  |
 | xiao_esp32s3 | button_cap | module/feature | 2.28 | PASS | 0.0 |  |
@@ -277,8 +282,9 @@ Measured from the antenna region (full board width over the last 5.0 mm of the X
 | amp_MAX98357A | xiao_ledge_1 | module/feature | 3.278 | PASS | 0.0 |  |
 | amp_MAX98357A | xiao_ledge_2 | module/feature | 3.294 | PASS | 0.0 |  |
 | amp_MAX98357A | speaker_ring | module/feature | 4.794 | PASS | 0.0 |  |
+| amp_MAX98357A | speaker_seat | module/feature | 0.4 | PASS | 0.0 |  |
 | amp_MAX98357A | shell | module/feature | 0.973 | PASS | 0.0 |  |
-| amp_MAX98357A | lid | module/feature | 4.1 | PASS | 0.0 |  |
+| amp_MAX98357A | lid | module/feature | 0.4 | PASS | 0.0 |  |
 | amp_MAX98357A | button_cap | module/feature | 22.057 | PASS | 0.0 |  |
 | amp_MAX98357A | light_pipe | module/feature | 23.982 | PASS | 0.0 |  |
 | speaker_20mm | boss_1 | module/feature | 0.85 | PASS | 0.0 |  |
@@ -295,6 +301,7 @@ Measured from the antenna region (full board width over the last 5.0 mm of the X
 | speaker_20mm | xiao_ledge_1 | module/feature | 5.297 | PASS | 0.0 |  |
 | speaker_20mm | xiao_ledge_2 | module/feature | 5.297 | PASS | 0.0 |  |
 | speaker_20mm | speaker_ring | module/feature | 0.15 | PASS (TIGHT) | 0.0 |  |
+| speaker_20mm | speaker_seat | module/feature | 0.0 | PASS (CONTACT) | 0.0 |  |
 | speaker_20mm | shell | module/feature | 1.5 | PASS | 0.0 |  |
 | speaker_20mm | lid | module/feature | 0.0 | PASS (CONTACT) | 0.0 |  |
 | speaker_20mm | button_cap | module/feature | 17.685 | PASS | 0.0 |  |
@@ -313,6 +320,7 @@ Measured from the antenna region (full board width over the last 5.0 mm of the X
 | tact_button | xiao_ledge_1 | module/feature | 10.085 | PASS | 0.0 |  |
 | tact_button | xiao_ledge_2 | module/feature | 3.191 | PASS | 0.0 |  |
 | tact_button | speaker_ring | module/feature | 18.458 | PASS | 0.0 |  |
+| tact_button | speaker_seat | module/feature | 27.547 | PASS | 0.0 |  |
 | tact_button | shell | module/feature | 0.8 | PASS | 0.0 |  |
 | tact_button | lid | module/feature | 0.0 | PASS (CONTACT) | 0.0 |  |
 | tact_button | button_cap | module/feature | 0.1 | PASS (TIGHT) | 0.0 |  |
@@ -331,6 +339,7 @@ Measured from the antenna region (full board width over the last 5.0 mm of the X
 | led_3mm | xiao_ledge_1 | module/feature | 4.756 | PASS | 0.0 |  |
 | led_3mm | xiao_ledge_2 | module/feature | 12.766 | PASS | 0.0 |  |
 | led_3mm | speaker_ring | module/feature | 19.603 | PASS | 0.0 |  |
+| led_3mm | speaker_seat | module/feature | 28.101 | PASS | 0.0 |  |
 | led_3mm | shell | module/feature | 1.55 | PASS | 0.0 |  |
 | led_3mm | lid | module/feature | 0.0 | PASS (CONTACT) | 0.0 |  |
 | led_3mm | button_cap | module/feature | 3.175 | PASS | 0.0 |  |
@@ -348,6 +357,7 @@ Measured from the antenna region (full board width over the last 5.0 mm of the X
 | insert_1 | xiao_ledge_1 | module/feature | 17.857 | PASS | 0.0 |  |
 | insert_1 | xiao_ledge_2 | module/feature | 26.164 | PASS | 0.0 |  |
 | insert_1 | speaker_ring | module/feature | 1.0 | PASS | 0.0 |  |
+| insert_1 | speaker_seat | module/feature | 4.954 | PASS | 0.0 |  |
 | insert_1 | shell | module/feature | 0.856 | PASS | 0.0 |  |
 | insert_1 | button_cap | module/feature | 37.461 | PASS | 0.0 |  |
 | insert_1 | light_pipe | module/feature | 38.009 | PASS | 0.0 |  |
@@ -364,6 +374,7 @@ Measured from the antenna region (full board width over the last 5.0 mm of the X
 | insert_2 | xiao_ledge_1 | module/feature | 26.164 | PASS | 0.0 |  |
 | insert_2 | xiao_ledge_2 | module/feature | 17.857 | PASS | 0.0 |  |
 | insert_2 | speaker_ring | module/feature | 1.0 | PASS | 0.0 |  |
+| insert_2 | speaker_seat | module/feature | 13.437 | PASS | 0.0 |  |
 | insert_2 | shell | module/feature | 0.856 | PASS | 0.0 |  |
 | insert_2 | button_cap | module/feature | 35.796 | PASS | 0.0 |  |
 | insert_2 | light_pipe | module/feature | 40.522 | PASS | 0.0 |  |
@@ -380,6 +391,7 @@ Measured from the antenna region (full board width over the last 5.0 mm of the X
 | insert_3 | xiao_ledge_1 | module/feature | 4.428 | PASS | 0.0 |  |
 | insert_3 | xiao_ledge_2 | module/feature | 18.693 | PASS | 0.0 |  |
 | insert_3 | speaker_ring | module/feature | 22.007 | PASS | 0.0 |  |
+| insert_3 | speaker_seat | module/feature | 29.201 | PASS | 0.0 |  |
 | insert_3 | shell | module/feature | 0.855 | PASS | 0.0 |  |
 | insert_3 | button_cap | module/feature | 7.843 | PASS | 0.0 |  |
 | insert_3 | light_pipe | module/feature | 1.79 | PASS | 0.0 |  |
@@ -396,6 +408,7 @@ Measured from the antenna region (full board width over the last 5.0 mm of the X
 | insert_4 | xiao_ledge_1 | module/feature | 19.088 | PASS | 0.0 |  |
 | insert_4 | xiao_ledge_2 | module/feature | 2.943 | PASS | 0.0 |  |
 | insert_4 | speaker_ring | module/feature | 22.007 | PASS | 0.0 |  |
+| insert_4 | speaker_seat | module/feature | 32.094 | PASS | 0.0 |  |
 | insert_4 | shell | module/feature | 0.855 | PASS | 0.0 |  |
 | insert_4 | button_cap | module/feature | 1.573 | PASS | 0.0 |  |
 | insert_4 | light_pipe | module/feature | 11.962 | PASS | 0.0 |  |
@@ -413,8 +426,9 @@ Measured from the antenna region (full board width over the last 5.0 mm of the X
 | metal_clip | xiao_ledge_1 | module/feature | 11.121 | PASS | 0.0 |  |
 | metal_clip | xiao_ledge_2 | module/feature | 11.121 | PASS | 0.0 |  |
 | metal_clip | speaker_ring | module/feature | 13.25 | PASS | 0.0 |  |
+| metal_clip | speaker_seat | module/feature | 9.45 | PASS | 0.0 |  |
 | metal_clip | shell | module/feature | 0.05 | PASS (TIGHT) | 0.0 |  |
-| metal_clip | lid | module/feature | 10.068 | PASS | 0.0 |  |
+| metal_clip | lid | module/feature | 9.45 | PASS | 0.0 |  |
 | metal_clip | button_cap | module/feature | 15.069 | PASS | 0.0 |  |
 | metal_clip | light_pipe | module/feature | 16.494 | PASS | 0.0 |  |
 | lanyard_cord | boss_1 | module/feature | 46.236 | PASS | 0.0 |  |
@@ -431,12 +445,13 @@ Measured from the antenna region (full board width over the last 5.0 mm of the X
 | lanyard_cord | xiao_ledge_1 | module/feature | 14.713 | PASS | 0.0 |  |
 | lanyard_cord | xiao_ledge_2 | module/feature | 13.532 | PASS | 0.0 |  |
 | lanyard_cord | speaker_ring | module/feature | 27.6 | PASS | 0.0 |  |
+| lanyard_cord | speaker_seat | module/feature | 36.572 | PASS | 0.0 |  |
 | lanyard_cord | shell | module/feature | 0.1 | PASS (TIGHT) | 0.0 |  |
 | lanyard_cord | lid | module/feature | 1.148 | PASS | 0.0 |  |
 | lanyard_cord | button_cap | module/feature | 2.409 | PASS | 0.0 |  |
 | lanyard_cord | light_pipe | module/feature | 5.794 | PASS | 0.0 |  |
 | battery_502535 | shell | module/enclosure | 0.0 | PASS (CONTACT) | 0.0 | distance to the shell solid |
-| battery_502535 | lid | module/enclosure | 5.2 | PASS | 0.0 | distance to the lid solid |
+| battery_502535 | lid | module/enclosure | 3.4 | PASS | 0.0 | distance to the lid solid |
 | mic_INMP441 | shell | module/enclosure | 0.0 | PASS (CONTACT) | 0.0 | distance to the shell solid |
 | mic_INMP441 | lid | module/enclosure | 0.9 | PASS | 0.0 | distance to the lid solid |
 | jst_ph_mated | shell | module/enclosure | 0.0 | PASS (CONTACT) | 0.0 | distance to the shell solid |
@@ -446,7 +461,7 @@ Measured from the antenna region (full board width over the last 5.0 mm of the X
 | xiao_esp32s3 | shell | module/enclosure | 0.05 | PASS (TIGHT) | 0.0 | distance to the shell solid |
 | xiao_esp32s3 | lid | module/enclosure | 0.45 | PASS | 0.0 | distance to the lid solid |
 | amp_MAX98357A | shell | module/enclosure | 0.973 | PASS | 0.0 | distance to the shell solid |
-| amp_MAX98357A | lid | module/enclosure | 4.1 | PASS | 0.0 | distance to the lid solid |
+| amp_MAX98357A | lid | module/enclosure | 0.4 | PASS | 0.0 | distance to the lid solid |
 | speaker_20mm | shell | module/enclosure | 1.5 | PASS | 0.0 | distance to the shell solid |
 | speaker_20mm | lid | module/enclosure | 0.0 | PASS (CONTACT) | 0.0 | distance to the lid solid |
 | tact_button | shell | module/enclosure | 0.8 | PASS | 0.0 | distance to the shell solid |
@@ -462,7 +477,7 @@ Measured from the antenna region (full board width over the last 5.0 mm of the X
 | insert_4 | shell | module/enclosure | 0.855 | PASS | 0.0 | distance to the shell solid |
 | insert_4 | lid | module/enclosure | 0.0 | PASS (PRESS FIT) | 0.0 | heat-set insert in its own boss, by design |
 | metal_clip | shell | module/enclosure | 0.05 | PASS (TIGHT) | 0.0 | distance to the shell solid |
-| metal_clip | lid | module/enclosure | 10.068 | PASS | 0.0 | distance to the lid solid |
+| metal_clip | lid | module/enclosure | 9.45 | PASS | 0.0 | distance to the lid solid |
 | boss_1 | shell | feature/enclosure | 0.156 | PASS (TIGHT) | 0.0 | lid feature inside the cavity |
 | boss_2 | shell | feature/enclosure | 0.156 | PASS (TIGHT) | 0.0 | lid feature inside the cavity |
 | boss_3 | shell | feature/enclosure | 0.155 | PASS (TIGHT) | 0.0 | lid feature inside the cavity |
@@ -471,6 +486,7 @@ Measured from the antenna region (full board width over the last 5.0 mm of the X
 | ui_post_1 | shell | feature/enclosure | 0.908 | PASS | 0.0 | lid feature inside the cavity |
 | ui_post_2 | shell | feature/enclosure | 1.0 | PASS | 0.0 | lid feature inside the cavity |
 | speaker_ring | shell | feature/enclosure | 0.95 | PASS | 0.0 | lid feature inside the cavity |
+| speaker_seat | shell | feature/enclosure | 0.22 | PASS | 0.0 | lid feature inside the cavity |
 | boss_1 | boss_2 | feature/feature | 16.14 | PASS | 0.0 | both hang from the lid |
 | boss_1 | boss_3 | feature/feature | 37.15 | PASS | 0.0 | both hang from the lid |
 | boss_1 | boss_4 | feature/feature | 42.177 | PASS | 0.0 | both hang from the lid |
@@ -478,27 +494,34 @@ Measured from the antenna region (full board width over the last 5.0 mm of the X
 | boss_1 | ui_post_1 | feature/feature | 39.862 | PASS | 0.0 | both hang from the lid |
 | boss_1 | ui_post_2 | feature/feature | 40.568 | PASS | 0.0 | both hang from the lid |
 | boss_1 | speaker_ring | feature/feature | 0.3 | PASS | 0.0 | both hang from the lid |
+| boss_1 | speaker_seat | feature/feature | 4.254 | PASS | 0.0 | both hang from the lid |
 | boss_2 | boss_3 | feature/feature | 42.177 | PASS | 0.0 | both hang from the lid |
 | boss_2 | boss_4 | feature/feature | 37.15 | PASS | 0.0 | both hang from the lid |
 | boss_2 | ui_plate | feature/feature | 35.174 | PASS | 0.0 | both hang from the lid |
 | boss_2 | ui_post_1 | feature/feature | 35.617 | PASS | 0.0 | both hang from the lid |
 | boss_2 | ui_post_2 | feature/feature | 41.573 | PASS | 0.0 | both hang from the lid |
 | boss_2 | speaker_ring | feature/feature | 0.3 | PASS | 0.0 | both hang from the lid |
+| boss_2 | speaker_seat | feature/feature | 12.713 | PASS | 0.0 | both hang from the lid |
 | boss_3 | boss_4 | feature/feature | 16.24 | PASS | 0.0 | both hang from the lid |
 | boss_3 | ui_plate | feature/feature | 1.393 | PASS | 0.0 | both hang from the lid |
 | boss_3 | ui_post_1 | feature/feature | 15.653 | PASS | 0.0 | both hang from the lid |
 | boss_3 | ui_post_2 | feature/feature | 5.071 | PASS | 0.0 | both hang from the lid |
 | boss_3 | speaker_ring | feature/feature | 21.307 | PASS | 0.0 | both hang from the lid |
+| boss_3 | speaker_seat | feature/feature | 28.501 | PASS | 0.0 | both hang from the lid |
 | boss_4 | ui_plate | feature/feature | 1.3 | PASS | 0.0 | both hang from the lid |
 | boss_4 | ui_post_1 | feature/feature | 0.384 | PASS | 0.0 | both hang from the lid |
 | boss_4 | ui_post_2 | feature/feature | 9.287 | PASS | 0.0 | both hang from the lid |
 | boss_4 | speaker_ring | feature/feature | 21.307 | PASS | 0.0 | both hang from the lid |
+| boss_4 | speaker_seat | feature/feature | 31.384 | PASS | 0.0 | both hang from the lid |
 | ui_plate | ui_post_1 | feature/feature | 0.0 | PASS (CONTACT) | 0.0 | both hang from the lid |
 | ui_plate | ui_post_2 | feature/feature | 0.0 | PASS (CONTACT) | 0.0 | both hang from the lid |
 | ui_plate | speaker_ring | feature/feature | 17.956 | PASS | 0.0 | both hang from the lid |
+| ui_plate | speaker_seat | feature/feature | 26.5 | PASS | 0.0 | both hang from the lid |
 | ui_post_1 | ui_post_2 | feature/feature | 9.216 | PASS | 0.0 | both hang from the lid |
 | ui_post_1 | speaker_ring | feature/feature | 19.168 | PASS | 0.0 | both hang from the lid |
+| ui_post_1 | speaker_seat | feature/feature | 29.101 | PASS | 0.0 | both hang from the lid |
 | ui_post_2 | speaker_ring | feature/feature | 22.315 | PASS | 0.0 | both hang from the lid |
+| ui_post_2 | speaker_seat | feature/feature | 31.113 | PASS | 0.0 | both hang from the lid |
 | button_cap | lid | feature/enclosure | 0.0 | PASS (CONTACT) | 0.0 | printed part seated in the lid |
 | light_pipe | lid | feature/enclosure | 0.0 | PASS (CONTACT) | 0.0 | printed part seated in the lid |
 | screw_1 | lid | screw | 0.0 | PASS (CONTACT) | 0.0 | M2 screw in the lid counterbore |
@@ -516,8 +539,8 @@ Measured from the antenna region (full board width over the last 5.0 mm of the X
 
 ## Summary
 
-* pairs checked: **445**
-* worst clearance: **0.0 mm** (32 designed resting contacts)
+* pairs checked: **468**
+* worst clearance: **0.0 mm** (33 designed resting contacts)
 * smallest positive clearance: **0.030 mm**
 * FAIL pairs: **0**
 * TIGHT pairs (< 0.2 mm): **19**
@@ -553,7 +576,7 @@ Measured from the antenna region (full board width over the last 5.0 mm of the X
 4. **INMP441 at its MAX envelope (16 x 14 x 2.2)** is fitted. It sits on the cell in the mid layer with the sound port facing up, directly under the ⌀1.5 lid port, with a clear column through the UI plate notch. Its +X end rests on a printed shelf on the +X wall so that it is not a cantilever past the cell.
 5. **USB-C slot is open at the parting line** — the plug overmold is up to 6 mm tall and the XIAO now sits high in the cavity, so the shell wall is cut through its top edge and the lid rim closes the opening. A matching lid notch is not needed.
 6. **Slide-switch actuator** is 2.8 mm (the module table allows 2-7 mm) so that the knob protrudes ~0.9 mm from the +Y wall. The switch is located by the cell's +X face on one side and a single printed wall on the other; the second pocket wall was removed because it would have cut into the cell.
-7. **Speaker axial seat is not modelled.** The lid ring surrounds the top of the speaker basket with 0.15 mm radial clearance but does not carry it: the speaker's ⌀21 rim is below the ring and the amp board is 1.2 mm below the rim. A 0.5 mm foam ring or a printed seat under the rim is needed; the ring cannot be extended downwards because its +X side would then reach the XIAO board.
+7. **Speaker axial seat is printed.** The lid ring still only locates the basket radially (0.15 mm), so a printed bracket hangs from the lid plate on the -Y side of the speaker and ends in a 0.8 mm shelf under the magnet face: `speaker_20mm vs speaker_seat` is a resting contact. The shelf stops 0.4 mm above the amplifier board and the bracket stays 8.5 mm from the XIAO board, so it does not enter the antenna keep-out. The ring and the seat are one printed body.
 8. **Second tactile switch** is a spare part (BOM quantity 2) and is not installed in the enclosure.
 9. **Printed clip vs metal clip** — the exported `openpin_clip_v2.stl` is the printable alternative; the assembly carries the metal clip. They share the floor recess and are mutually exclusive.
 

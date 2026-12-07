@@ -87,11 +87,15 @@ battery sense: switched BAT+ ─ 100 kohm ─┬─ 100 kohm ─ ground
    the microphone board sits on the cell with its sound port facing up under
    the lid port, the amplifier sits at the opposite end, and the board rides
    on two printed wall ledges above the cell.
-9. **Fit the lid**, press the four heat-set inserts into the bosses with a
-   soldering iron, and close the case with the M2 screws.
-10. **Glue the clip** into the floor recess, or print the alternative clip and
+9. **Seat the speaker on its printed bracket.** The lid carries a bracket on
+   the side of the speaker: the speaker drops into the ring and its magnet face
+   rests on the bracket's shelf, so the lid carries the speaker when you lift
+   it. No foam or separate spacer is needed.
+10. **Fit the lid**, press the four heat-set inserts into the bosses with a
+    soldering iron, and close the case with the M2 screws.
+11. **Glue the clip** into the floor recess, or print the alternative clip and
     use that instead.
-11. **Pair the app** (see [app setup](app-setup.md)): hold the button until
+12. **Pair the app** (see [app setup](app-setup.md)): hold the button until
     the LED blinks, then connect from the phone.
 
 ## 5. Printing
@@ -103,8 +107,8 @@ printed; the numbers below are slicing evidence only.
 
 | Part | Orientation | Notes |
 |---|---|---|
-| Shell | opening up | 16.4 mm tall, 28 m 46 s, 7.13 g with support |
-| Lid | dome up | 8.2 mm tall, 19 m 42 s, 5.32 g with support |
+| Shell | opening up | 16.4 mm tall, 28 m 45 s, 7.13 g with support |
+| Lid | dome up | 8.2 mm tall, 20 m 18 s, 5.42 g with support |
 | Button cap | barb down | 3 mm tall, 2 m 58 s, 0.24 g with support |
 | Clip | profile on the bed | 14 mm tall, 14 m 10 s, 1.19 g, no support |
 | Light pipe | as exported | 1.8 mm tall, 38 s with a brim, 0.05 g |
@@ -112,8 +116,10 @@ printed; the numbers below are slicing evidence only.
 Things worth knowing before you print:
 
 - **The lid needs support.** Printed dome up, the whole inner face of the lid
-  is a 6.6 mm high overhang. The support also fills the four screw-boss
-  pockets, so dig it out before you press the inserts in.
+  is a 6.6 mm high overhang, and the speaker bracket hangs from the lid plate
+  as well. The support also fills the four screw-boss pockets **and** the
+  screw clearance holes, so clear both before you press the inserts in - a
+  3.3 mm pocket and a 2.2 mm hole, both a few millimetres deep.
 - **The shell needs support for the clip recess.** The 26 x 14 x 0.7 mm recess
   on the back leaves a 0.5 mm roof that would otherwise be a bridge.
 - **The button cap needs support** for its flange, which overhangs the plunger
@@ -126,7 +132,7 @@ Things worth knowing before you print:
   them with four to five variable-width beads; setting the perimeter count to
   2, 3 or 4 does not change that.
 - **Two-tone is possible but not the cheapest route.** Printing all five parts
-  on one plate with two filaments takes 2 h 8 m and 29 g, of which about 15 g
+  on one plate with two filaments takes 2 h 9 m and 29 g, of which about 15 g
   is prime tower and purge. Two single-colour plates take about 66 minutes and
   14 g in total.
 - A lower layer height (0.12 mm) would improve the light pipe and the button

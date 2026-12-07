@@ -1,9 +1,9 @@
 {
   "case": {
     "ok": true,
-    "triangles": 47758,
+    "triangles": 47746,
     "non_manifold_edges": 0,
-    "volume_mm3": 7771.9,
+    "volume_mm3": 7869.4,
     "bbox_mm": [
       55.004,
       32.0,
@@ -39,9 +39,9 @@
   },
   "lid": {
     "ok": true,
-    "triangles": 40308,
+    "triangles": 40296,
     "non_manifold_edges": 0,
-    "volume_mm3": 2045.8,
+    "volume_mm3": 2143.3,
     "bbox_mm": [
       50.748,
       31.19,

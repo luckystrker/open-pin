@@ -61,7 +61,12 @@ design stacks them:
   -X end.
 * **Upper layer** — XIAO ESP32-S3 (17.8 x 21.0 x 4.25, USB facing the -Y wall)
   on two printed 45 deg wall ledges, **5.05 mm above the cell**; ⌀21 x 5.5
-  speaker in a lid-hung ring under the grille.
+  speaker in a lid-hung ring under the grille, **carried by a printed seat**.
+  The seat is a bracket that hangs from the lid plate on the -Y side of the
+  speaker, runs down beside the basket and ends in a 0.8 mm shelf under the
+  magnet face. It stops 0.4 mm above the amplifier board and stays 8.5 mm from
+  the XIAO board, so it does not enter the antenna keep-out. The ring and the
+  seat are one printed body.
 * **+X end** — tactile switch (6 x 6 x 5) and LED (⌀3 x 5.0) on a lid-hung UI
   plate with two ⌀2.0 posts; the button cap plunges onto the switch.
 * **Fasteners** — the four M2 bosses **hang from the lid** (the floor corners
@@ -78,7 +83,7 @@ tighter than 0.2 mm. **Antenna region to cell: 5.05 mm** (requirement >= 5 mm).
 | part | orientation | notes |
 |---|---|---|
 | `openpin_shell_v2.stl` | opening up | no supports. The USB-C slot is open at the parting line, so there is no bridge over it. The XIAO wall ledges, the mic shelf and the battery ribs all have 45 deg chamfers underneath and are self-supporting. |
-| `openpin_lid_v2.stl` | dome up | 8.2 mm tall. Supports under the 4 bosses, the speaker ring, the UI plate and its 2 posts (they hang below the plate). |
+| `openpin_lid_v2.stl` | dome up | 8.2 mm tall. Supports under the 4 bosses, the speaker ring and its seat, the UI plate and its 2 posts (they hang below the plate). The support also fills the four M2 insert pockets and the screw clearance holes - clear both before pressing the inserts in. |
 | `openpin_cap_v2.stl` | barb down (as exported) | 3.0 mm tall, no supports |
 | `openpin_clip_v2.stl` | profile on the bed | printable alternative to the metal clip |
 | `openpin_lightpipe_v2.stl` | flange down | ⌀3.3 body, ⌀4.0 x 0.4 mm flange, 1.85 mm tall |
@@ -107,9 +112,9 @@ without supports at this layer height.
    4.06 mm, MAX98357A 4.87 mm. Options: accept and test the RF range, move the
    tactile switch and the button to the -X end and re-plan the speaker, or fit
    a smaller cell and pull the +X strip away from the antenna.
-3. **Speaker axial seat is not modelled** — the lid ring locates the basket
-   radially (0.15 mm clearance) but does not carry the speaker; a 0.5 mm foam
-   ring or a printed seat under the ⌀21 rim is needed.
+3. **Speaker seat** — the speaker is carried by the printed bracket described
+   in section 3; the ring only locates it radially (0.15 mm). No foam ring and
+   no separate spacer part is needed.
 4. **Second tactile switch** is a spare (quantity 2) and is not installed.
 5. **Printed clip vs metal clip** — both use the floor recess and are mutually
    exclusive; the assembly carries the metal clip.

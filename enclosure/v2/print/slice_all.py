@@ -27,6 +27,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 import re
 import shutil
@@ -393,6 +394,26 @@ def verify_lid(r: dict, place: dict) -> dict:
             "material_inside_bore": inside,
             "bore_clear": not inside,
         })
+    # Support material inside a bore, measured over every layer: a probe at a
+    # single height can miss a support grid line that does not pass the axis.
+    for z, (name, rad) in ((4.0, expect[4.0]), (6.8, expect[6.8])):
+        zs = []
+        feats = set()
+        for m in gc.moves:
+            r = min(math.hypot(m.x0 - tx - lx, m.y0 - ty - ly),
+                    math.hypot(m.x1 - tx - lx, m.y1 - ty - ly),
+                    math.hypot((m.x0 + m.x1) / 2 - tx - lx,
+                               (m.y0 + m.y1) / 2 - ty - ly))
+            if r < rad - 0.1:
+                feats.add(m.feat)
+                zs.append(round(m.z, 2))
+        out.setdefault("bore_scan", {})[name] = {
+            "features": sorted(feats),
+            "layers": len(set(zs)),
+            "z_min": min(zs) if zs else None,
+            "z_max": max(zs) if zs else None,
+        }
+
     # mic port, LED window and one grille slot, all in the lid plate
     for key, rmax in (("mic_port", 1.6), ("led_window", 2.6)):
         px, py = PROBE[key]

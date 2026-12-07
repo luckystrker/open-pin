@@ -30,34 +30,28 @@ design intent of "3 perimeters" is actually requested.
 Orientations are exactly the ones documented in `DESIGN_NOTES.md`: shell opening
 up, lid dome up, cap barb down, clip profile on the bed, light pipe flange
 down. The print meshes in `print/stl/` are the exported STLs translated onto
-the bed — no rotation, no scaling.
+the bed - no rotation, no scaling.
 
 | part | variant | print time | filament | layers | height | support | slicer warning |
 |---|---|---|---|---|---|---|---|
-| shell | no support | 27 m 1 s | 6.61 g | 82 | 16.40 mm | 0 | *floating regions* |
-| **shell** | **support** | **28 m 46 s** | **7.13 g** | 111 | 16.40 mm | 0.431 cm³ | – |
-| lid | no support | 13 m 39 s | 2.35 g | 41 | 8.20 mm | 0 | *floating regions* |
-| **lid** | **support** | **19 m 42 s** | **5.32 g** | 57 | 8.20 mm | 2.407 cm³ | – |
-| cap | no support | 2 m 5 s | 0.12 g | 15 | 3.00 mm | 0 | – |
-| **cap** | **support** | **2 m 58 s** | **0.24 g** | 19 | 3.00 mm | 0.095 cm³ | – |
-| **clip** | **no support** | **14 m 10 s** | **1.19 g** | 70 | 14.00 mm | 0 | – |
-| light pipe | no support | 29 s | 0.02 g | 9 | 1.80 mm | 0 | – |
-| **light pipe** | **brim** | **38 s** | **0.05 g** | 9 | 1.80 mm | 0 | – |
+| shell | doc | 27m 1s | 6.61 | 82 | 16.40 mm | 0.000 cm3 | It seems object shell_print.stl has floating regions. Please |
+| shell | support | 28m 45s | 7.13 | 111 | 16.40 mm | 0.431 cm3 | - |
+| lid | doc | 14m 18s | 2.45 | 41 | 8.20 mm | 0.000 cm3 | It seems object lid_print.stl has floating regions. Please r |
+| lid | support | 20m 18s | 5.42 | 57 | 8.20 mm | 2.391 cm3 | - |
+| cap | doc | 2m 5s | 0.12 | 15 | 3.00 mm | 0.000 cm3 | - |
+| cap | support | 2m 58s | 0.24 | 19 | 3.00 mm | 0.095 cm3 | - |
+| clip | doc | 14m 10s | 1.19 | 70 | 14.00 mm | 0.000 cm3 | - |
+| lightpipe | doc | 29s | 0.02 | 9 | 1.80 mm | 0.000 cm3 | - |
+| lightpipe | brim | 38s | 0.05 | 9 | 1.80 mm | 0.000 cm3 | - |
 
-Bold rows are the variants delivered as `<part>.3mf`. The layer count is the
-slicer's total: with supports enabled the support material adds intermediate
-layers (shell 82 → 111, lid 41 → 57) while the part's own layers stay at
-0.2 mm.
+The bold variant is the one delivered as `<part>.3mf`: shell with support, lid
+with support, cap with support, clip without, light pipe with a brim. The layer
+count is the slicer's total: with supports enabled the support material adds
+intermediate layers while the part's own layers stay at 0.2 mm.
 
-Extruded volume by feature (mm³), no-support variants:
-
-| part | outer wall | inner wall | infill | top/bottom | bridge | overhang wall | floating shell |
-|---|---|---|---|---|---|---|---|
-| shell | 1760.1 | 1923.7 | 1002.2 | 483.1 | 126.5 | 6.6 | 14.5 |
-| lid | 410.5 | 263.7 | 697.9 | 249.6 | 178.7 | 85.2 | – |
-| cap | 26.8 | 22.8 | 23.9 | 11.1 | 7.3 | 5.0 | – |
-| clip | 535.4 | 444.7 | – | 7.2 | – | – | – |
-| light pipe | 5.7 | 6.8 | 1.7 | 1.2 | – | – | – |
+The two-tone plate (all five parts, two filaments, prime tower enabled) slices
+at 2h 9m 12s, 14.93 g + 14.19 g,
+82 layers and 2.887 cm3 of support.
 
 ## 3. Verification 1 — does the 1.2 mm wall resolve to 3 perimeters?
 
@@ -123,13 +117,16 @@ Other small features, same method:
 1. **The lid cannot be printed without supports in the documented
    orientation.** Printed dome-up, the whole inner face of the lid plate is a
    6.6 mm high overhang; the slicer warns "floating regions" and bridges
-   178.7 mm³ between the bosses, the speaker ring and the UI posts. With
-   supports it costs 2.407 cm³ of support material and 5.32 g instead of
-   2.35 g. Printing it dome-down is blocked by the 0.35 mm wordmark relief,
-   which would then be the only thing touching the bed.
-2. **Support material inside the M2 insert pockets** (see §4). A support
-   blocker around the four bosses, or a lid variant without the wordmark
-   printed dome-down, removes the problem.
+   between the bosses, the speaker ring, the new speaker seat and the UI
+   posts. With supports it costs 2.391 cm³ of support material and 5.42 g
+   instead of 2.45 g. Printing it dome-down is blocked by the 0.35 mm wordmark
+   relief, which would then be the only thing touching the bed.
+2. **Support material inside the M2 insert pockets and the screw clearance
+   holes** (see §4). A support blocker around the four bosses, or a lid variant
+   without the wordmark printed dome-down, removes the problem.
+3. **The speaker seat hangs from the lid and needs support like the ring.**
+   The seat is a 6.3 mm bracket with a 5.6 mm shelf; it prints with the lid on
+   supports and adds 0.10 g and 36 s to the lid.
 3. **The shell's metal-clip recess** (26 x 14 x 0.7 mm on the back face) leaves
    a 0.5 mm roof that the slicer prints as a 126.5 mm³ bridge and warns about
    as a floating region. Enabling supports fills the recess (0.431 cm³) and

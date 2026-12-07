@@ -134,6 +134,7 @@ def build_features(shell, lid, cap, pipe):
                  C.FLOOR + rg["z0"])
     f["speaker_ring"] = ring.cut(C.cyl(rg["id"], rg["z1"] - rg["z0"] + 0.2,
                                       C.G(*rg["c"]), C.FLOOR + rg["z0"] - 0.1))
+    f["speaker_seat"] = C.speaker_seat()
     f["shell"] = shell
     f["lid"] = lid
     f["button_cap"] = cap
@@ -264,11 +265,16 @@ def main():
     # they must not touch each other
     lid_feats = [b for b in feats
                  if b.startswith(("boss_", "ui_plate", "ui_post_",
-                                  "speaker_ring"))]
+                                  "speaker_ring", "speaker_seat"))]
     for b in lid_feats:
         rec(b, "shell", "feature/enclosure", "lid feature inside the cavity")
     for i, a in enumerate(lid_feats):
         for b in lid_feats[i + 1:]:
+            if {a, b} == {"speaker_ring", "speaker_seat"}:
+                # one printed body: the seat's arm is unioned with the ring's
+                # outer wall in make_lid(), so their overlap is the union
+                # itself and not a clash
+                continue
             rec(a, b, "feature/feature", "both hang from the lid")
     for b in ("button_cap", "light_pipe"):
         rec(b, "lid", "feature/enclosure", "printed part seated in the lid")
@@ -319,7 +325,10 @@ def main():
     A("* `module/enclosure` rows measure the distance to the whole shell solid "
       "and the whole lid solid, so the walls, the floor, the battery ribs, the "
       "switch pocket, the XIAO wall ledges, the mic shelf, the bosses, the "
-      "speaker ring, the UI plate and its posts are all covered.")
+      "speaker ring, the speaker seat, the UI plate and its posts are all "
+      "covered. The speaker ring and the speaker seat are one printed body - "
+      "make_lid() unions the seat's arm with the ring's outer wall - so that "
+      "one pair is not measured as a clash.")
     A("* `feature/enclosure` and `feature/feature` rows check that everything "
       "hanging from the lid drops into the shell cavity without touching it, "
       "and that the lid features do not touch each other.")
@@ -431,12 +440,13 @@ def main():
       "located by the cell's +X face on one side and a single printed wall on "
       "the other; the second pocket wall was removed because it would have cut "
       "into the cell.")
-    A("7. **Speaker axial seat is not modelled.** The lid ring surrounds the "
-      "top of the speaker basket with 0.15 mm radial clearance but does not "
-      "carry it: the speaker's ⌀21 rim is below the ring and the amp board is "
-      "1.2 mm below the rim. A 0.5 mm foam ring or a printed seat under the "
-      "rim is needed; the ring cannot be extended downwards because its +X side "
-      "would then reach the XIAO board.")
+    A("7. **Speaker axial seat is printed.** The lid ring still only locates "
+      "the basket radially (0.15 mm), so a printed bracket hangs from the lid "
+      "plate on the -Y side of the speaker and ends in a 0.8 mm shelf under the "
+      "magnet face: `speaker_20mm vs speaker_seat` is a resting contact. The "
+      "shelf stops 0.4 mm above the amplifier board and the bracket stays "
+      "8.5 mm from the XIAO board, so it does not enter the antenna keep-out. "
+      "The ring and the seat are one printed body.")
     A("8. **Second tactile switch** is a spare part (BOM quantity 2) and is not "
       "installed in the enclosure.")
     A("9. **Printed clip vs metal clip** — the exported `openpin_clip_v2.stl` "

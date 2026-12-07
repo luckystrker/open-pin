@@ -76,8 +76,8 @@
           {
             "filament_id": "GFG00",
             "id": 1,
-            "main_used_g": 6.606558799743652,
-            "total_used_g": 6.606558799743652
+            "main_used_g": 6.6065592765808105,
+            "total_used_g": 6.6065592765808105
           }
         ]
       },
@@ -85,7 +85,7 @@
         "part": "shell",
         "variant": "support",
         "print_time_s": 1726.0,
-        "print_time_human": "28m 46s",
+        "print_time_human": "28m 45s",
         "layers": 111,
         "print_height_mm": 16.4,
         "filament_g": 7.13,
@@ -137,24 +137,24 @@
       "doc": {
         "part": "lid",
         "variant": "doc",
-        "print_time_s": 819.9,
-        "print_time_human": "13m 39s",
+        "print_time_s": 858.2,
+        "print_time_human": "14m 18s",
         "layers": 41,
         "print_height_mm": 8.2,
-        "filament_g": 2.35,
-        "filament_mm": 780.98,
-        "filament_mm3": 1889.9,
+        "filament_g": 2.45,
+        "filament_mm": 814.81,
+        "filament_mm3": 1977.5,
         "support_mm3": 0,
         "support_cm3": 0.0,
         "feature_mm3": {
           "Bottom surface": 9.7,
-          "Bridge": 178.7,
-          "Inner wall": 263.7,
-          "Internal solid infill": 697.9,
-          "Outer wall": 410.5,
-          "Overhang wall": 85.2,
+          "Bridge": 180.6,
+          "Inner wall": 304.9,
+          "Internal solid infill": 706.0,
+          "Outer wall": 435.5,
+          "Overhang wall": 91.0,
           "Skirt": 4.4,
-          "Top surface": 239.9
+          "Top surface": 245.4
         },
         "bbox_mm": [
           64.83,
@@ -174,35 +174,35 @@
           {
             "filament_id": "GFG00",
             "id": 1,
-            "main_used_g": 2.3480992317199707,
-            "total_used_g": 2.3480992317199707
+            "main_used_g": 2.4498236179351807,
+            "total_used_g": 2.4498236179351807
           }
         ]
       },
       "support": {
         "part": "lid",
         "variant": "support",
-        "print_time_s": 1182.8,
-        "print_time_human": "19m 42s",
+        "print_time_s": 1218.1,
+        "print_time_human": "20m 18s",
         "layers": 57,
         "print_height_mm": 8.2,
-        "filament_g": 5.32,
-        "filament_mm": 1769.08,
-        "filament_mm3": 4305.3,
-        "support_mm3": 2407.2,
-        "support_cm3": 2.407,
+        "filament_g": 5.42,
+        "filament_mm": 1803.1,
+        "filament_mm3": 4378.6,
+        "support_mm3": 2390.9,
+        "support_cm3": 2.391,
         "feature_mm3": {
           "Bottom surface": 9.7,
-          "Bridge": 177.0,
-          "Inner wall": 263.0,
-          "Internal solid infill": 698.1,
-          "Outer wall": 410.2,
-          "Overhang wall": 85.4,
+          "Bridge": 180.8,
+          "Inner wall": 304.4,
+          "Internal solid infill": 706.3,
+          "Outer wall": 435.1,
+          "Overhang wall": 91.3,
           "Skirt": 13.6,
-          "Support": 1597.5,
-          "Support interface": 583.7,
-          "Support transition": 226.0,
-          "Top surface": 241.1
+          "Support": 1533.1,
+          "Support interface": 623.7,
+          "Support transition": 234.1,
+          "Top surface": 246.6
         },
         "bbox_mm": [
           64.83,
@@ -222,8 +222,8 @@
           {
             "filament_id": "GFG00",
             "id": 1,
-            "main_used_g": 2.359731674194336,
-            "total_used_g": 5.3189167976379395
+            "main_used_g": 2.461782455444336,
+            "total_used_g": 5.421205520629883
           }
         ]
       },
@@ -604,6 +604,10 @@
                 1.886
               ],
               [
+                2.03,
+                2.03
+              ],
+              [
                 2.235,
                 2.293
               ]
@@ -619,12 +623,8 @@
           "bands": {
             "Bridge": [
               [
-                2.158,
-                2.161
-              ],
-              [
                 2.291,
-                2.333
+                2.328
               ],
               [
                 2.357,
@@ -697,20 +697,20 @@
             ],
             "Inner wall": [
               [
-                1.291,
-                1.291
+                1.278,
+                1.278
               ],
               [
-                1.461,
-                1.461
+                1.456,
+                1.456
               ],
               [
                 1.619,
                 1.672
               ],
               [
-                1.81,
-                1.81
+                1.804,
+                1.804
               ],
               [
                 1.971,
@@ -740,12 +740,12 @@
           "bands": {
             "Inner wall": [
               [
-                2.278,
-                2.278
+                2.269,
+                2.269
               ],
               [
-                2.453,
-                2.453
+                2.446,
+                2.446
               ],
               [
                 2.616,
@@ -833,15 +833,33 @@
           "bore_clear": true
         }
       ],
+      "bore_scan": {
+        "M2 insert pocket d3.3": {
+          "features": [
+            "Inner wall",
+            "Outer wall",
+            "Overhang wall"
+          ],
+          "layers": 5,
+          "z_min": 6.6,
+          "z_max": 7.4
+        },
+        "screw clearance hole d2.2": {
+          "features": [],
+          "layers": 0,
+          "z_min": null,
+          "z_max": null
+        }
+      },
       "mic_port": {
         "Inner wall": [
           [
-            0.955,
-            0.955
+            0.958,
+            0.958
           ],
           [
-            1.126,
-            1.126
+            1.128,
+            1.128
           ],
           [
             1.268,
@@ -927,47 +945,10 @@
                 2.234,
                 2.288
               ]
-            ],
-            "Support": [
-              [
-                0.858,
-                0.858
-              ],
-              [
-                1.104,
-                1.135
-              ],
-              [
-                3.001,
-                3.042
-              ],
-              [
-                3.379,
-                3.379
-              ],
-              [
-                3.456,
-                3.456
-              ],
-              [
-                3.574,
-                3.999
-              ]
             ]
           },
-          "material_inside_bore": {
-            "Support": [
-              [
-                0.858,
-                0.858
-              ],
-              [
-                1.104,
-                1.135
-              ]
-            ]
-          },
-          "bore_clear": false
+          "material_inside_bore": {},
+          "bore_clear": true
         },
         {
           "z_mm": 6.8,
@@ -976,12 +957,8 @@
           "bands": {
             "Bridge": [
               [
-                2.161,
-                2.163
-              ],
-              [
                 2.288,
-                2.333
+                2.327
               ],
               [
                 2.357,
@@ -1058,20 +1035,20 @@
             ],
             "Inner wall": [
               [
-                1.292,
-                1.292
+                1.286,
+                1.286
               ],
               [
-                1.466,
-                1.466
+                1.462,
+                1.462
               ],
               [
                 1.614,
                 1.671
               ],
               [
-                1.819,
-                1.819
+                1.816,
+                1.816
               ],
               [
                 1.968,
@@ -1101,12 +1078,12 @@
           "bands": {
             "Inner wall": [
               [
-                2.288,
-                2.288
+                2.285,
+                2.285
               ],
               [
-                2.468,
-                2.468
+                2.466,
+                2.466
               ],
               [
                 2.615,
@@ -1178,6 +1155,31 @@
           "bore_clear": true
         }
       ],
+      "bore_scan": {
+        "M2 insert pocket d3.3": {
+          "features": [
+            "Inner wall",
+            "Outer wall",
+            "Overhang wall",
+            "Support",
+            "Support interface",
+            "Support transition"
+          ],
+          "layers": 28,
+          "z_min": 0.47,
+          "z_max": 7.4
+        },
+        "screw clearance hole d2.2": {
+          "features": [
+            "Support",
+            "Support interface",
+            "Support transition"
+          ],
+          "layers": 21,
+          "z_min": 1.0,
+          "z_max": 6.2
+        }
+      },
       "mic_port": {
         "Inner wall": [
           [
@@ -1253,43 +1255,43 @@
     }
   },
   "plate": {
-    "print_time_s": 7704.1,
-    "print_time_human": "2h 8m 24s",
+    "print_time_s": 7752.8,
+    "print_time_human": "2h 9m 12s",
     "layers": 82,
     "filament_g": [
       14.93,
-      14.11
+      14.19
     ],
     "filaments": [
       {
         "filament_id": "GFG00",
         "id": 1,
-        "main_used_g": 9.359225273132324,
-        "total_used_g": 14.930559158325195
+        "main_used_g": 9.351412773132324,
+        "total_used_g": 14.932819366455078
       },
       {
         "filament_id": "GFG00",
         "id": 2,
-        "main_used_g": 4.455261707305908,
-        "total_used_g": 14.111291885375977
+        "main_used_g": 4.52772855758667,
+        "total_used_g": 14.191837310791016
       }
     ],
-    "support_cm3": 2.901,
+    "support_cm3": 2.887,
     "feature_mm3": {
       "Bottom surface": 172.7,
-      "Bridge": 311.0,
+      "Bridge": 314.3,
       "Floating vertical shell": 14.5,
-      "Inner wall": 2662.2,
-      "Internal solid infill": 1681.0,
-      "Outer wall": 2740.6,
-      "Overhang wall": 97.0,
+      "Inner wall": 2703.1,
+      "Internal solid infill": 1689.2,
+      "Outer wall": 2763.2,
+      "Overhang wall": 102.6,
       "Prime tower": 2610.4,
       "Skirt": 29.3,
       "Sparse infill": 45.1,
-      "Support": 2026.3,
-      "Support interface": 662.7,
-      "Support transition": 211.9,
-      "Top surface": 579.5
+      "Support": 2020.3,
+      "Support interface": 659.2,
+      "Support transition": 207.4,
+      "Top surface": 585.0
     },
     "objects": [
       {

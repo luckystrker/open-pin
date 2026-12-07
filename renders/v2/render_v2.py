@@ -122,7 +122,8 @@ def main():
     R.render_view(parts_exterior(mark=True), 90, -90, os.path.join(OUT, "v2_top.png"),
                   "open-pin enclosure v2 — top (lid outer face)",
                   f"55 x 32 x 18 mm · {src}",
-                  "Wall 1.2 mm (3 perimeters @ 0.4 mm nozzle), floor 1.2 mm, lid plate 1.1 mm "
+                  "Wall 1.37-1.95 mm from the floor to the parting line (the slicer fills it with "
+                  "4-5 variable-width beads at a 0.4 mm nozzle), floor 1.2 mm, lid plate 1.1 mm "
                   "at the rim rising to a 17.65 mm crown plateau; wordmark relief 0.35 mm "
                   "(drawn in an accent colour, display lift 0.08 mm). 4 x M2 counterbores, "
                   "mic port ⌀1.5, LED window ⌀3.4, button recess ⌀9.6.",
@@ -164,14 +165,15 @@ def main():
                   "Battery 502535 (35 mm variant) on the floor, INMP441 at its MAX envelope on "
                   "the cell with a printed +X shelf, JST-PH in the +X strip, XIAO on two 45 deg "
                   "wall ledges 5.05 mm above the cell, MAX98357A on the cell at the -X end, ⌀21 "
-                  "speaker on the lid-hung ring, tactile switch + LED on the lid-hung UI plate, "
+                  "speaker on the lid-hung ring and its printed seat, tactile switch + LED on the "
+                  "lid-hung UI plate, "
                   "4 x M2 bosses hanging from the lid. The section keeps the floor so every "
                   "module still sits on a surface.",
                   [((20.4, 16.0, 3.95), "battery 35 x 25.5 x 5.5", (-80, 140), "right"),
                    ((32.8, 15.3, 15.95), "XIAO 21 x 17.8 x 4.25 (on wall ledges)",
                     (205, -320), "left"),
                    ((3.5, 8.0, 9.0), "MAX98357A 19 x 20 x 3.0", (-67, 322), "left"),
-                   ((13.2, 24.5, 16.4), "speaker ⌀21 x 5.5", (-345, -83), "right"),
+                   ((13.2, 24.5, 16.4), "speaker ⌀21 x 5.5 on its printed seat", (-345, -83), "right"),
                    ((38.3, 14.3, 7.8), "INMP441 16 x 14 x 2.2 (MAX)", (-40, 110), "right"),
                    ((43.5, 4.9, 9.2), "JST-PH 4.5 x 8.0", (30, 190), "left"),
                    ((45.7, 19.4, 15.6), "tact 6 x 6 x 5", (110, 40), "left"),
@@ -189,9 +191,10 @@ def main():
                   "openpin_lid_v2.stl · 4 x M2 bosses ⌀5.0 x 4.5, speaker ring, UI plate",
                   "Hanging features are printed with the lid dome-up on supports: M2 heat-set "
                   "insert bosses (⌀3.3 hole, 4.0 deep), speaker locating ring ID 21.3 / "
-                  "OD 22.1, UI plate with a ⌀3.0 mic port hole and two ⌀2.0 posts.",
+                  "OD 22.1 with the printed seat that carries the speaker, UI plate with a "
+                  "⌀3.0 mic port hole and two ⌀2.0 posts.",
                   [((4.25, 26.57, 15.4), "M2 boss ⌀5.0 x 4.5", (60, 60), "left"),
-                   ((13.2, 16.0, 14.4), "speaker ring ID 21.3 / OD 22.1", (-60, -70),
+                   ((13.2, 16.0, 14.4), "speaker ring ID 21.3 / OD 22.1 + seat", (-60, -70),
                     "right"),
                    ((45.4, 14.2, 19.3), "UI plate + 2 posts ⌀2.0", (-90, 130), "right"),
                    ((42.8, 17.7, 19.3), "mic port hole ⌀3.0", (-40, -80), "right")],

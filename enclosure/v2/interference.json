@@ -1073,6 +1073,15 @@
     },
     {
       "a": "battery_502535",
+      "b": "speaker_seat",
+      "kind": "module/feature",
+      "clearance_mm": 3.4,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "battery_502535",
       "b": "shell",
       "kind": "module/feature",
       "clearance_mm": 0.0,
@@ -1084,7 +1093,7 @@
       "a": "battery_502535",
       "b": "lid",
       "kind": "module/feature",
-      "clearance_mm": 5.2,
+      "clearance_mm": 3.4,
       "result": "PASS",
       "overlap_mm3": 0.0,
       "note": ""
@@ -1229,6 +1238,15 @@
       "b": "speaker_ring",
       "kind": "module/feature",
       "clearance_mm": 8.663,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "mic_INMP441",
+      "b": "speaker_seat",
+      "kind": "module/feature",
+      "clearance_mm": 15.092,
       "result": "PASS",
       "overlap_mm3": 0.0,
       "note": ""
@@ -1397,6 +1415,15 @@
     },
     {
       "a": "jst_ph_mated",
+      "b": "speaker_seat",
+      "kind": "module/feature",
+      "clearance_mm": 25.166,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "jst_ph_mated",
       "b": "shell",
       "kind": "module/feature",
       "clearance_mm": 0.0,
@@ -1553,6 +1580,15 @@
       "b": "speaker_ring",
       "kind": "module/feature",
       "clearance_mm": 17.434,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "slide_switch",
+      "b": "speaker_seat",
+      "kind": "module/feature",
+      "clearance_mm": 26.322,
       "result": "PASS",
       "overlap_mm3": 0.0,
       "note": ""
@@ -1721,6 +1757,15 @@
     },
     {
       "a": "xiao_esp32s3",
+      "b": "speaker_seat",
+      "kind": "module/feature",
+      "clearance_mm": 8.505,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "xiao_esp32s3",
       "b": "shell",
       "kind": "module/feature",
       "clearance_mm": 0.05,
@@ -1883,6 +1928,15 @@
     },
     {
       "a": "amp_MAX98357A",
+      "b": "speaker_seat",
+      "kind": "module/feature",
+      "clearance_mm": 0.4,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "amp_MAX98357A",
       "b": "shell",
       "kind": "module/feature",
       "clearance_mm": 0.973,
@@ -1894,7 +1948,7 @@
       "a": "amp_MAX98357A",
       "b": "lid",
       "kind": "module/feature",
-      "clearance_mm": 4.1,
+      "clearance_mm": 0.4,
       "result": "PASS",
       "overlap_mm3": 0.0,
       "note": ""
@@ -2040,6 +2094,15 @@
       "kind": "module/feature",
       "clearance_mm": 0.15,
       "result": "PASS (TIGHT)",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "speaker_20mm",
+      "b": "speaker_seat",
+      "kind": "module/feature",
+      "clearance_mm": 0.0,
+      "result": "PASS (CONTACT)",
       "overlap_mm3": 0.0,
       "note": ""
     },
@@ -2201,6 +2264,15 @@
       "b": "speaker_ring",
       "kind": "module/feature",
       "clearance_mm": 18.458,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "tact_button",
+      "b": "speaker_seat",
+      "kind": "module/feature",
+      "clearance_mm": 27.547,
       "result": "PASS",
       "overlap_mm3": 0.0,
       "note": ""
@@ -2369,6 +2441,15 @@
     },
     {
       "a": "led_3mm",
+      "b": "speaker_seat",
+      "kind": "module/feature",
+      "clearance_mm": 28.101,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "led_3mm",
       "b": "shell",
       "kind": "module/feature",
       "clearance_mm": 1.55,
@@ -2522,6 +2603,15 @@
     },
     {
       "a": "insert_1",
+      "b": "speaker_seat",
+      "kind": "module/feature",
+      "clearance_mm": 4.954,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "insert_1",
       "b": "shell",
       "kind": "module/feature",
       "clearance_mm": 0.856,
@@ -2660,6 +2750,15 @@
       "b": "speaker_ring",
       "kind": "module/feature",
       "clearance_mm": 1.0,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "insert_2",
+      "b": "speaker_seat",
+      "kind": "module/feature",
+      "clearance_mm": 13.437,
       "result": "PASS",
       "overlap_mm3": 0.0,
       "note": ""
@@ -2810,6 +2909,15 @@
     },
     {
       "a": "insert_3",
+      "b": "speaker_seat",
+      "kind": "module/feature",
+      "clearance_mm": 29.201,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "insert_3",
       "b": "shell",
       "kind": "module/feature",
       "clearance_mm": 0.855,
@@ -2948,6 +3056,15 @@
       "b": "speaker_ring",
       "kind": "module/feature",
       "clearance_mm": 22.007,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "insert_4",
+      "b": "speaker_seat",
+      "kind": "module/feature",
+      "clearance_mm": 32.094,
       "result": "PASS",
       "overlap_mm3": 0.0,
       "note": ""
@@ -3107,6 +3224,15 @@
     },
     {
       "a": "metal_clip",
+      "b": "speaker_seat",
+      "kind": "module/feature",
+      "clearance_mm": 9.45,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "metal_clip",
       "b": "shell",
       "kind": "module/feature",
       "clearance_mm": 0.05,
@@ -3118,7 +3244,7 @@
       "a": "metal_clip",
       "b": "lid",
       "kind": "module/feature",
-      "clearance_mm": 10.068,
+      "clearance_mm": 9.45,
       "result": "PASS",
       "overlap_mm3": 0.0,
       "note": ""
@@ -3269,6 +3395,15 @@
     },
     {
       "a": "lanyard_cord",
+      "b": "speaker_seat",
+      "kind": "module/feature",
+      "clearance_mm": 36.572,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": ""
+    },
+    {
+      "a": "lanyard_cord",
       "b": "shell",
       "kind": "module/feature",
       "clearance_mm": 0.1,
@@ -3316,7 +3451,7 @@
       "a": "battery_502535",
       "b": "lid",
       "kind": "module/enclosure",
-      "clearance_mm": 5.2,
+      "clearance_mm": 3.4,
       "result": "PASS",
       "overlap_mm3": 0.0,
       "note": "distance to the lid solid"
@@ -3406,7 +3541,7 @@
       "a": "amp_MAX98357A",
       "b": "lid",
       "kind": "module/enclosure",
-      "clearance_mm": 4.1,
+      "clearance_mm": 0.4,
       "result": "PASS",
       "overlap_mm3": 0.0,
       "note": "distance to the lid solid"
@@ -3550,7 +3685,7 @@
       "a": "metal_clip",
       "b": "lid",
       "kind": "module/enclosure",
-      "clearance_mm": 10.068,
+      "clearance_mm": 9.45,
       "result": "PASS",
       "overlap_mm3": 0.0,
       "note": "distance to the lid solid"
@@ -3628,6 +3763,15 @@
       "note": "lid feature inside the cavity"
     },
     {
+      "a": "speaker_seat",
+      "b": "shell",
+      "kind": "feature/enclosure",
+      "clearance_mm": 0.22,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": "lid feature inside the cavity"
+    },
+    {
       "a": "boss_1",
       "b": "boss_2",
       "kind": "feature/feature",
@@ -3691,6 +3835,15 @@
       "note": "both hang from the lid"
     },
     {
+      "a": "boss_1",
+      "b": "speaker_seat",
+      "kind": "feature/feature",
+      "clearance_mm": 4.254,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": "both hang from the lid"
+    },
+    {
       "a": "boss_2",
       "b": "boss_3",
       "kind": "feature/feature",
@@ -3745,6 +3898,15 @@
       "note": "both hang from the lid"
     },
     {
+      "a": "boss_2",
+      "b": "speaker_seat",
+      "kind": "feature/feature",
+      "clearance_mm": 12.713,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": "both hang from the lid"
+    },
+    {
       "a": "boss_3",
       "b": "boss_4",
       "kind": "feature/feature",
@@ -3790,6 +3952,15 @@
       "note": "both hang from the lid"
     },
     {
+      "a": "boss_3",
+      "b": "speaker_seat",
+      "kind": "feature/feature",
+      "clearance_mm": 28.501,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": "both hang from the lid"
+    },
+    {
       "a": "boss_4",
       "b": "ui_plate",
       "kind": "feature/feature",
@@ -3826,6 +3997,15 @@
       "note": "both hang from the lid"
     },
     {
+      "a": "boss_4",
+      "b": "speaker_seat",
+      "kind": "feature/feature",
+      "clearance_mm": 31.384,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": "both hang from the lid"
+    },
+    {
       "a": "ui_plate",
       "b": "ui_post_1",
       "kind": "feature/feature",
@@ -3853,6 +4033,15 @@
       "note": "both hang from the lid"
     },
     {
+      "a": "ui_plate",
+      "b": "speaker_seat",
+      "kind": "feature/feature",
+      "clearance_mm": 26.5,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": "both hang from the lid"
+    },
+    {
       "a": "ui_post_1",
       "b": "ui_post_2",
       "kind": "feature/feature",
@@ -3871,10 +4060,28 @@
       "note": "both hang from the lid"
     },
     {
+      "a": "ui_post_1",
+      "b": "speaker_seat",
+      "kind": "feature/feature",
+      "clearance_mm": 29.101,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": "both hang from the lid"
+    },
+    {
       "a": "ui_post_2",
       "b": "speaker_ring",
       "kind": "feature/feature",
       "clearance_mm": 22.315,
+      "result": "PASS",
+      "overlap_mm3": 0.0,
+      "note": "both hang from the lid"
+    },
+    {
+      "a": "ui_post_2",
+      "b": "speaker_seat",
+      "kind": "feature/feature",
+      "clearance_mm": 31.113,
       "result": "PASS",
       "overlap_mm3": 0.0,
       "note": "both hang from the lid"

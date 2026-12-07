@@ -79,6 +79,11 @@ LAYOUT = dict(
     led=(42.25, 6.25, 4.5, 4.5, 9.4, 14.4),       # ⌀4.5 flange box
     boss=[(3.05, 3.05), (3.05, 24.19), (45.2, 3.0), (45.2, 24.24)],
     ring=dict(c=(12.0, 13.62), id=21.3, od=22.1, z0=12.7, z1=15.2),
+    # printed seat that carries the speaker (see speaker_seat()).  Cavity
+    # coordinates: the arm hangs from the lid plate at the -Y side of the
+    # speaker and the shelf runs under the magnet face.
+    speaker_seat=dict(x0=9.8, x1=14.2, arm_y0=0.22, arm_y1=2.82,
+                      shelf_y1=10.6, z0=8.9, z1=9.7),
     ui_plate=dict(x0=40.7, x1=47.7, y0=6.0, y1=24.8, z0=8.6, z1=9.4,
                   posts=[(42.1, 21.9), (46.3, 11.5)], post_d=2.0),
     mic_port=(41.6, 11.9),
@@ -195,6 +200,27 @@ def mic_ledge():
     return (cq.Workplane("XZ", origin=(0, ym, 0))
             .polyline([(xw + 0.3, zk), (x0, zc), (x0, zt), (xw + 0.3, zt)])
             .close().extrude((ml["y1"] - ml["y0"]) / 2, both=True))
+
+
+def speaker_seat():
+    """Printed bracket that carries the speaker from below.
+
+    The speaker hangs from the lid and the ring only locates it radially, so
+    nothing supports it when the lid is lifted.  This bracket hangs from the
+    lid plate on the -Y side of the speaker, runs down beside the basket and
+    ends in a 0.8 mm shelf under the magnet face.  The shelf stops 0.4 mm
+    above the amplifier board and the bracket stays clear of the XIAO board,
+    so it does not enter the antenna keep-out any further than the speaker
+    itself already does.
+    """
+    st = LAYOUT["speaker_seat"]
+    x0, x1 = CAV_X0 + st["x0"], CAV_X0 + st["x1"]
+    y0, y1 = CAV_Y0 + st["arm_y0"], CAV_Y0 + st["arm_y1"]
+    ys = CAV_Y0 + st["shelf_y1"]
+    z0, z1 = FLOOR + st["z0"], FLOOR + st["z1"]
+    arm = box_at(x0, y0, z0, x1, y1, PART_Z)
+    shelf = box_at(x0, y0, z0, x1, ys, z1)
+    return arm.union(shelf)
 
 
 def make_ui_plate():
@@ -345,6 +371,7 @@ def make_lid():
     ring = ring.cut(cyl(rg["id"], rg["z1"] - rg["z0"] + 0.2, (gx, gy),
                         FLOOR + rg["z0"] - 0.1))
     feats.append(ring)
+    feats.append(speaker_seat())
 
     # mic port, LED window, button recess + hole
     mp = LAYOUT["mic_port"]
