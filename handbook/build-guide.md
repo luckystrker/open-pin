@@ -27,6 +27,11 @@ The full list with estimated prices is in
 - a 25 mm spring-steel clip, a lanyard cord and a cord lock;
 - PETG filament, about 50 g.
 
+The step-by-step assembly is in [assembly.md](assembly.md) and the bring-up
+in [bench-test.md](bench-test.md). The wiring is drawn in
+[wiring-diagram.png](wiring-diagram.png), which is generated from the
+firmware's own pin map.
+
 ## 2. Pin map
 
 | Signal | GPIO | Board pin | Notes |
@@ -69,8 +74,11 @@ battery sense: switched BAT+ ─ 100 kohm ─┬─ 100 kohm ─ ground
 
 ## 4. Assembly order
 
+The full instruction with a check after every step is in
+[assembly.md](assembly.md). In outline:
+
 1. **Print the case** (section 5) and clean the support material out of the
-   clip recess and the screw bosses.
+   clip recess, the speaker bracket and the screw bosses.
 2. **Prepare the board.** Solder the battery pigtail to the battery pads
    after the slide switch. Confirm the polarity before you connect the cell.
 3. **Wire the microphone** to GPIO 4, 5 and 6, and tie its channel-select pin

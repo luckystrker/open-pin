@@ -5,7 +5,10 @@ to build, flash, pair and use the device.
 
 | Page | Contents |
 |---|---|
-| [Build guide](build-guide.md) | Parts, wiring, pin map, assembly order, printing notes |
+| [Build guide](build-guide.md) | Parts, wiring, pin map, printing notes |
+| [Wiring diagram](wiring-diagram.png) | Generated from `firmware-v2/main/pinmap.h`; regenerate with `python handbook/wiring_diagram.py` |
+| [Assembly instruction](assembly.md) | Tools, 17 steps with a check after each one |
+| [Bring-up and bench-test checklist](bench-test.md) | Flashing, pairing, audio, offline buffer, battery, acceptance targets |
 | [Bill of materials](bill-of-materials.md) | The parts list with estimated prices in USD |
 | [BLE protocol reference](ble-protocol.md) | The wire format the firmware and the app actually speak |
 | [App setup](app-setup.md) | Building the app, pairing, and what the screens do |

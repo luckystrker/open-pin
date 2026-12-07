@@ -35,7 +35,7 @@ the providers, you own the archive.
 
 | Path | Contents |
 |---|---|
-| `handbook/` | Public documentation: build guide, bill of materials, protocol reference, app setup, threat model |
+| `handbook/` | Public documentation: build guide, wiring diagram, assembly instruction, bench checklist, bill of materials, protocol reference, app setup, threat model |
 | `firmware-v2/` | ESP32-S3 BLE firmware: transport-abstracted core, host tests, three build variants |
 | `app-v2/` | Android app: protocol layer, BLE transport, foreground service, UI, Room archive, agent gateway |
 | `enclosure/` | Parametric case model and exported STL / STEP; `enclosure/v2/` is the current 55 x 32 x 18 mm case |
@@ -66,7 +66,10 @@ that means for the privacy claims.
    assembly order.
 2. Print the case from `enclosure/v2/print/` (0.4 mm nozzle, 0.2 mm layers,
    PETG) and follow the printing notes there.
-3. Flash the firmware and pair the app - see [app setup](handbook/app-setup.md).
+3. Follow the [assembly instruction](handbook/assembly.md) - 17 steps, each
+   with a check.
+4. Flash the firmware and pair the app - see [app setup](handbook/app-setup.md).
+5. Bring it up with the [bench checklist](handbook/bench-test.md).
 
 ## Contributing
 
