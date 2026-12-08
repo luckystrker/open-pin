@@ -22,11 +22,20 @@ class CloudConfigStore(private val context: Context) : SecretResolver {
     val chatModel: String get() = prefs.getString(KEY_CHAT_MODEL, "gpt-4o-mini") ?: "gpt-4o-mini"
     val ttsModel: String get() = prefs.getString(KEY_TTS_MODEL, "tts-1") ?: "tts-1"
     val ttsVoice: String get() = prefs.getString(KEY_TTS_VOICE, "alloy") ?: "alloy"
+    val sttModel: String get() = prefs.getString(KEY_STT_MODEL, "whisper-1") ?: "whisper-1"
     val sttCapability: String get() = prefs.getString(KEY_STT_CAPABILITY, "batch") ?: "batch"
 
     val isConfigured: Boolean get() = baseUrl.isNotEmpty() && hasKey()
 
+    /** The reference the gateway stores for agent endpoints. */
+    val apiKeyRef: String get() = KEY_API_KEY
+
     fun hasKey(): Boolean = prefs.contains(KEY_API_KEY)
+
+    /** Removes only the provider key; endpoint secrets stay untouched. */
+    fun clearApiKey() {
+        prefs.edit().remove(KEY_API_KEY).apply()
+    }
 
     /** The masked form the UI shows; the real key is never returned. */
     fun maskedKey(): String {
@@ -35,18 +44,46 @@ class CloudConfigStore(private val context: Context) : SecretResolver {
         return "****" + tail
     }
 
-    fun save(baseUrl: String, apiKey: String, chatModel: String, ttsModel: String, voice: String) {
+    fun save(
+        baseUrl: String,
+        apiKey: String,
+        chatModel: String,
+        ttsModel: String,
+        voice: String,
+        sttModel: String = "whisper-1",
+    ) {
         prefs.edit()
             .putString(KEY_BASE_URL, baseUrl.trim())
             .putString(KEY_CHAT_MODEL, chatModel)
             .putString(KEY_TTS_MODEL, ttsModel)
             .putString(KEY_TTS_VOICE, voice)
+            .putString(KEY_STT_MODEL, sttModel)
             .apply()
         if (apiKey.isNotEmpty()) storeSecret(KEY_API_KEY, apiKey)
     }
 
     fun setSttCapability(capability: String) {
         prefs.edit().putString(KEY_STT_CAPABILITY, capability).apply()
+    }
+
+    /** Stores an endpoint secret (webhook token, agent key) under a stable ref. */
+    fun saveNamedSecret(ref: String, value: String) {
+        if (ref.isBlank() || value.isBlank()) return
+        storeSecret(ref, value)
+    }
+
+    fun hasNamedSecret(ref: String?): Boolean =
+        ref != null && prefs.contains(ref)
+
+    fun deleteNamedSecret(ref: String?) {
+        if (ref.isNullOrBlank()) return
+        prefs.edit().remove(ref).apply()
+    }
+
+    fun maskedNamedSecret(ref: String?): String {
+        if (ref == null) return ""
+        val raw = loadSecret(ref) ?: return ""
+        return "****" + raw.takeLast(4)
     }
 
     fun clear() {
@@ -119,6 +156,7 @@ class CloudConfigStore(private val context: Context) : SecretResolver {
         const val KEY_CHAT_MODEL = "chat_model"
         const val KEY_TTS_MODEL = "tts_model"
         const val KEY_TTS_VOICE = "tts_voice"
+        const val KEY_STT_MODEL = "stt_model"
         const val KEY_STT_CAPABILITY = "stt_capability"
         const val KEY_API_KEY = "api_key"
         const val KEYSTORE = "AndroidKeyStore"
@@ -126,5 +164,8 @@ class CloudConfigStore(private val context: Context) : SecretResolver {
         const val TRANSFORMATION = "AES/GCM/NoPadding"
         const val NONCE_BYTES = 12
         const val TAG_BITS = 128
+
+        /** Stable secret reference used by [CloudConfig.apiKeyRef]. */
+        const val API_KEY_REF = KEY_API_KEY
     }
 }

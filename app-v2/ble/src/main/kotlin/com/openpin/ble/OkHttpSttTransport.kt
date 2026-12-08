@@ -56,14 +56,17 @@ class OkHttpSttTransport(
         val body = MultipartBody.Builder()
             .setType(MultipartBody.FORM)
             .addFormDataPart("file", "capture.wav", wav.toRequestBody(WAV))
-            .addFormDataPart("model", "whisper-1")
+            .addFormDataPart("model", config.sttModel)
             .addFormDataPart("language", lang)
             .build()
         val response = http.execute(
             HttpRequest(
                 method = "POST",
                 url = config.baseUrl.trimEnd('/') + "/audio/transcriptions",
-                headers = mapOf("Authorization" to "Bearer $key"),
+                headers = mapOf(
+                    "Authorization" to "Bearer $key",
+                    "Content-Type" to body.contentType().toString(),
+                ),
                 body = bodyBytes(body),
                 timeoutMs = 30_000,
             )

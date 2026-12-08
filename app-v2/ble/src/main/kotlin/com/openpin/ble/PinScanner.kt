@@ -33,6 +33,10 @@ class PinScanner(private val context: Context) {
     val isBluetoothEnabled: Boolean get() = adapter?.isEnabled == true
 
     fun start(onResult: (DiscoveredPin) -> Unit, onError: (Int) -> Unit) {
+        DemoMode.pins()?.let { pins ->
+            pins.forEach(onResult)
+            return
+        }
         val scanner = adapter?.bluetoothLeScanner ?: run {
             onError(-1)
             return

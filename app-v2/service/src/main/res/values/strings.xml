@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="pin_link_channel">Pin link</string>
+    <string name="pin_link_channel">Связь с пином</string>
     <string name="pin_link_title">open-pin</string>
-    <string name="pin_link_connecting">Connecting to the pin…</string>
-    <string name="pin_link_ready">Connected · MTU %1$d</string>
-    <string name="pin_link_degraded">Link degraded · the pin buffers offline</string>
-    <string name="pin_link_disconnected">Disconnected</string>
-    <string name="pin_link_failed">Link failed</string>
+    <string name="pin_link_connecting">Подключаемся…</string>
+    <string name="pin_link_ready">На связи · MTU %1$d</string>
+    <string name="pin_link_degraded">Слабый канал: запись идёт в офлайн-буфер</string>
+    <string name="pin_link_disconnected">Пин отключён</string>
+    <string name="pin_link_failed">Ошибка связи с пином</string>
 </resources>

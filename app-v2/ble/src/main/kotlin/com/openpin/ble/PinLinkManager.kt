@@ -1,11 +1,11 @@
 package com.openpin.ble
 
 import android.content.Context
+import com.openpin.protocol.GattTransport
 import com.openpin.protocol.Op2Envelope
 import com.openpin.protocol.Op2Status
 import com.openpin.protocol.Op2Sync
 import com.openpin.protocol.Op2Token
-import com.openpin.protocol.PcmSink
 import com.openpin.protocol.PinGattClient
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -24,7 +24,7 @@ import kotlinx.coroutines.flow.asStateFlow
 object PinLinkManager {
 
     private var client: PinGattClient? = null
-    private var transport: AndroidGattTransport? = null
+    private var transport: GattTransport? = null
     private var tokenStore: TokenStore? = null
 
     /** The cloud, gateway, speech-to-text and sync services. */
@@ -50,9 +50,6 @@ object PinLinkManager {
     private val _battery = MutableStateFlow(-1)
     val battery: StateFlow<Int> = _battery.asStateFlow()
 
-    /** Replaced by the next stage's streaming speech-to-text adapter. */
-    var pcmSink: PcmSink = PcmSink.Noop
-
     val audio: com.openpin.protocol.AudioUplink?
         get() = client?.audio
 
@@ -63,10 +60,9 @@ object PinLinkManager {
         tokenStore = store
         val hubServices = HubServices(app)
         hub = hubServices
-        pcmSink = hubServices.pcmSink
-        val t = AndroidGattTransport(app)
+        val t = DemoMode.gattTransport() ?: AndroidGattTransport(app)
         transport = t
-        val c = PinGattClient(t, { store.load() })
+        val c = PinGattClient(t, { store.load() }, sink = hubServices.pcmSink)
         c.listener = object : PinGattClient.Listener {
             override fun onSnapshot(s: PinGattClient.Snapshot) {
                 _snapshot.value = s
@@ -85,7 +81,10 @@ object PinLinkManager {
             override fun onEnvelope(envelope: Op2Envelope.Envelope) {
                 _envelopes.tryEmit(envelope)
                 when (envelope.type) {
-                    Op2Envelope.Type.OFFLINE_LIST -> hubServices.sync.onListReply(envelope)
+                    Op2Envelope.Type.OFFLINE_LIST -> {
+                        hubServices.sync.onListReply(envelope)
+                        DemoMode.onOfflineList(hubServices)
+                    }
                     Op2Envelope.Type.COMMAND_CONFIRM -> hubServices.onDeviceConfirm(
                         envelope.id.orEmpty(), envelope.accepted ?: false
                     )
@@ -118,6 +117,7 @@ object PinLinkManager {
             }
         }
         client = c
+        DemoMode.prepare(hubServices)
     }
 
     fun connect(address: String) {
@@ -129,6 +129,11 @@ object PinLinkManager {
     }
 
     fun sendControl(json: String): Boolean = client?.sendControl(json) ?: false
+
+    /** Replaces the speech sink after the cloud configuration changes. */
+    fun setPcmSink(sink: com.openpin.protocol.PcmSink) {
+        client?.audio?.sink = sink
+    }
 
     fun sendTtsChunk(seq: Int, flags: Int, pcm: ByteArray): Boolean =
         client?.sendTtsChunk(seq, flags, pcm) ?: false
@@ -165,10 +170,17 @@ object PinLinkManager {
     }
 
     fun release() {
-        transport?.release()
+        client?.listener = null
+        transport?.listener = null
+        (transport as? AndroidGattTransport)?.release() ?: transport?.disconnect()
+        hub?.close()
+        hub = null
         transport = null
         client = null
         tokenStore = null
+        _status.value = null
+        _deviceInfo.value = null
+        _battery.value = -1
         _snapshot.value = PinGattClient.Snapshot(PinGattClient.Phase.IDLE)
     }
 }

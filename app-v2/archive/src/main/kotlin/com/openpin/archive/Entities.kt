@@ -23,6 +23,8 @@ data class SessionEntity(
     val storedOffline: Boolean,
     val synced: Boolean,
     val transcript: String?,
+    /** App-private WAV path for a session fetched from the pin's offline ring. */
+    val audioPath: String? = null,
 )
 
 @Entity(

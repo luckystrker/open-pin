@@ -39,7 +39,10 @@ class RoomGatewayStore(private val db: OpenPinDatabase) : GatewayStore {
 }
 
 /** The offline-sync progress on top of Room. */
-class RoomSyncStore(private val db: OpenPinDatabase) : SyncStore {
+class RoomSyncStore(
+    private val db: OpenPinDatabase,
+    private val payloadDir: java.io.File,
+) : SyncStore {
 
     override fun load(sessionId: String): SyncSession? =
         db.syncStateDao().byId(sessionId)?.toModel()
@@ -51,27 +54,34 @@ class RoomSyncStore(private val db: OpenPinDatabase) : SyncStore {
     }
 
     override fun appendPayload(sessionId: String, offset: Long, bytes: ByteArray) {
-        val payload = payload(sessionId)
-        val out = java.io.ByteArrayOutputStream(payload.size + bytes.size)
-        out.write(payload)
+        val file = payloadFile(sessionId)
+        file.parentFile?.mkdirs()
+        val out = open.getOrPut(sessionId) { java.io.RandomAccessFile(file, "rw") }
+        if (offset < out.length()) out.setLength(offset)
+        out.seek(offset)
         out.write(bytes)
-        payloads[sessionId] = out.toByteArray()
     }
 
-    override fun payload(sessionId: String): ByteArray = payloads[sessionId] ?: ByteArray(0)
+    override fun payload(sessionId: String): ByteArray {
+        open.remove(sessionId)?.close()
+        val file = payloadFile(sessionId)
+        return if (file.exists()) file.readBytes() else ByteArray(0)
+    }
 
     override fun clearPayload(sessionId: String) {
-        payloads.remove(sessionId)
+        open.remove(sessionId)?.let { runCatching { it.close() } }
+        payloadFile(sessionId).delete()
     }
 
     override fun delete(sessionId: String) {
-        payloads.remove(sessionId)
+        clearPayload(sessionId)
         db.syncStateDao().delete(sessionId)
     }
 
-    // The decoded payload is held in memory until the session is acknowledged;
-    // persisting it is the audio-archive stage's job.
-    private val payloads = HashMap<String, ByteArray>()
+    /** The partially downloaded ADPCM stream survives a process restart. */
+    fun payloadFile(sessionId: String): java.io.File = java.io.File(payloadDir, "$sessionId.adpcm")
+
+    private val open = HashMap<String, java.io.RandomAccessFile>()
 }
 
 private fun Command.toEntity() = CommandEntity(
@@ -91,7 +101,8 @@ private fun Command.toEntity() = CommandEntity(
     createdAtMs = createdAtMs,
 )
 
-private fun CommandEntity.toModel() = Command(
+/** Public so the hub can restore the command history after a restart. */
+fun CommandEntity.toModel() = Command(
     id = id,
     sessionId = sessionId,
     endpointId = endpointId,

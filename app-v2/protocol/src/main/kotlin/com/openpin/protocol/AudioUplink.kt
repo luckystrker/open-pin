@@ -18,6 +18,14 @@ interface PcmSink {
     /** The pin signalled the start of a capture session. */
     fun onSessionStart(sessionId: String?)
 
+    /**
+     * The richer form: the pin also says whether the button press was a
+     * dictation or a command and what triggered it. Implementations that only
+     * care about the id keep overriding [onSessionStart].
+     */
+    fun onSessionStart(sessionId: String?, mode: String?, trigger: String?) =
+        onSessionStart(sessionId)
+
     /** The pin signalled the end of a capture session. */
     fun onSessionEnd(sessionId: String?, reason: String?, storedOffline: Boolean)
 
@@ -38,7 +46,13 @@ interface PcmSink {
  * The firmware also sets a GAP flag on the first frame after a loss; both
  * signals are surfaced so the next stage can decide what to do.
  */
-class AudioUplink(private val sink: PcmSink = PcmSink.Noop) {
+class AudioUplink(sink: PcmSink = PcmSink.Noop) {
+
+    /** Replaced when the cloud speech configuration changes. */
+    var sink: PcmSink = sink
+        set(value) {
+            field = value
+        }
 
     private val tracker = Op2SeqTracker()
 
@@ -61,9 +75,83 @@ class AudioUplink(private val sink: PcmSink = PcmSink.Noop) {
     private var windowStartMs = -1L
     private var windowCount = 0
 
-    private var sessionOpen = false
+    var recording: Boolean = false
+        private set
+    var sessionId: String? = null
+        private set
+    var sessionMode: String? = null
+        private set
+    var sessionTrigger: String? = null
+        private set
+    private var controlStarted = false
+    private var acceptingFrames = true
+
+    fun startSession(
+        sessionId: String?,
+        mode: String? = null,
+        trigger: String? = null,
+    ) {
+        val id = sessionId?.takeIf { it.isNotEmpty() }
+        if (recording) {
+            if (this.sessionId == null || id == null || this.sessionId == id) {
+                this.sessionId = this.sessionId ?: id
+                if (mode != null) this.sessionMode = mode
+                if (trigger != null) this.sessionTrigger = trigger
+                controlStarted = true
+                return
+            }
+            endSession(this.sessionId, "superseded")
+        } else if (id != null && this.sessionId == id) {
+            return
+        }
+        openSession(id, fromControl = true, mode = mode, trigger = trigger)
+    }
+
+    fun endSession(sessionId: String?, reason: String? = null, storedOffline: Boolean = false) {
+        val id = sessionId?.takeIf { it.isNotEmpty() }
+        if (!recording || (this.sessionId != null && this.sessionId != id)) return
+        this.sessionId = this.sessionId ?: id
+        recording = false
+        acceptingFrames = false
+        sink.onSessionEnd(this.sessionId, reason, storedOffline)
+    }
+
+    fun disconnect() {
+        endSession(sessionId, "disconnected")
+        sessionId = null
+        sessionMode = null
+        sessionTrigger = null
+        controlStarted = false
+        acceptingFrames = false
+    }
 
     fun reset() {
+        endSession(sessionId, "reset")
+        resetCapture()
+        sessionId = null
+        sessionMode = null
+        sessionTrigger = null
+        controlStarted = false
+        acceptingFrames = true
+    }
+
+    private fun openSession(
+        id: String?,
+        fromControl: Boolean,
+        mode: String? = null,
+        trigger: String? = null,
+    ) {
+        resetCapture()
+        sessionId = id
+        sessionMode = mode
+        sessionTrigger = trigger
+        recording = true
+        controlStarted = fromControl
+        acceptingFrames = true
+        sink.onSessionStart(id, mode, trigger)
+    }
+
+    private fun resetCapture() {
         tracker.reset()
         chunks = 0
         bytes = 0
@@ -74,7 +162,6 @@ class AudioUplink(private val sink: PcmSink = PcmSink.Noop) {
         notifyRateHz = 0.0
         windowStartMs = -1L
         windowCount = 0
-        sessionOpen = false
     }
 
     /**
@@ -84,6 +171,8 @@ class AudioUplink(private val sink: PcmSink = PcmSink.Noop) {
      */
     fun onNotify(payload: ByteArray, nowMs: Long): Boolean {
         val frame = Op2Frame.parse(payload) ?: return false
+        if (frame.isFirst && !recording && !controlStarted) openSession(null, fromControl = false)
+        if (!acceptingFrames) return false
         val gapsBefore = tracker.gapEvents
         val lostBefore = tracker.lostFrames
         val inOrder = tracker.accept(frame.seq)
@@ -103,16 +192,12 @@ class AudioUplink(private val sink: PcmSink = PcmSink.Noop) {
         if (newGap) {
             sink.onGap(tracker.lostFrames - lostBefore)
         }
-        if (frame.isFirst && !sessionOpen) {
-            sessionOpen = true
-            sink.onSessionStart(null)
-        }
         sink.onPcm(frame.pcm)
-        if (frame.isLast && sessionOpen) {
-            sessionOpen = false
-            sink.onSessionEnd(null, null, false)
-        }
         updateRate(nowMs)
+        // Control-owned sessions wait for AUDIO_END to preserve the reason and offline flag.
+        if (frame.isLast && recording && !controlStarted) {
+            endSession(sessionId, storedOffline = frame.offline)
+        }
         return true
     }
 

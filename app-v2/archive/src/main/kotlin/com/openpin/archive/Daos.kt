@@ -46,8 +46,14 @@ interface NoteDao {
     @Query("SELECT * FROM notes ORDER BY createdAtMs DESC LIMIT :limit")
     fun recent(limit: Int = 100): List<NoteEntity>
 
+    @Query("SELECT * FROM notes WHERE sessionId = :sessionId ORDER BY createdAtMs")
+    fun forSession(sessionId: String): List<NoteEntity>
+
     @Query("DELETE FROM notes WHERE id = :id")
     fun delete(id: String)
+
+    @Query("DELETE FROM notes WHERE sessionId = :sessionId")
+    fun deleteForSession(sessionId: String)
 }
 
 @Dao
@@ -69,6 +75,12 @@ interface CommandDao {
 
     @Query("SELECT * FROM commands ORDER BY createdAtMs DESC LIMIT :limit")
     fun recent(limit: Int = 50): List<CommandEntity>
+
+    @Query("SELECT * FROM commands WHERE sessionId = :sessionId ORDER BY createdAtMs")
+    fun forSession(sessionId: String): List<CommandEntity>
+
+    @Query("DELETE FROM commands WHERE sessionId = :sessionId")
+    fun deleteForSession(sessionId: String)
 }
 
 @Dao
@@ -78,6 +90,12 @@ interface AuditDao {
 
     @Query("SELECT * FROM audit_entries WHERE commandId = :commandId ORDER BY createdAtMs")
     fun forCommand(commandId: String): List<AuditEntryEntity>
+
+    @Query(
+        "DELETE FROM audit_entries WHERE commandId IN " +
+            "(SELECT id FROM commands WHERE sessionId = :sessionId)"
+    )
+    fun deleteForSession(sessionId: String)
 }
 
 @Dao

@@ -1,21 +1,20 @@
 package com.openpin.protocol.archive
 
-/**
- * The archive index.
- *
- * Room owns the entity tables; the full-text index is a virtual table created
- * with raw SQL, because FTS5 is not an entity. The statements live here so
- * the same SQL that ships in the app can be executed against a plain SQLite
- * on the JVM and asserted in a unit test.
- */
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import java.text.Normalizer
+import kotlin.math.ln
+import kotlin.math.max
+
+/** FTS4 runs on platform Android SQLite as well as the JVM test database. */
 object ArchiveSql {
 
     const val FTS_TABLE = "archive_fts"
 
     const val CREATE_FTS = """
-        CREATE VIRTUAL TABLE IF NOT EXISTS archive_fts USING fts5(
+        CREATE VIRTUAL TABLE IF NOT EXISTS archive_fts USING fts4(
             kind, ref_id, session_id, text,
-            tokenize = 'unicode61'
+            tokenize = unicode61
         )
     """
 
@@ -25,12 +24,12 @@ object ArchiveSql {
 
     const val DELETE_BY_SESSION = "DELETE FROM archive_fts WHERE session_id = ?"
 
+    // Score every match before applying the limit in Kotlin.
     const val SEARCH = """
-        SELECT kind, ref_id, session_id, text, bm25(archive_fts) AS rank
+        SELECT kind, ref_id, session_id, text,
+               matchinfo(archive_fts, 'pcxn') AS mi
         FROM archive_fts
         WHERE archive_fts MATCH ?
-        ORDER BY rank
-        LIMIT ?
     """
 
     const val COUNT = "SELECT count(*) FROM archive_fts"
@@ -47,14 +46,64 @@ data class ArchiveHit(
     val refId: String,
     val sessionId: String?,
     val text: String,
-    /** Lower is better; bm25 returns negative values. */
+    /** Higher is better; see [ArchiveRank]. */
     val rank: Double,
 )
+
+/** IDF-weighted, saturated term frequency from native-order FTS4 `pcxn` statistics. */
+object ArchiveRank {
+
+    /** bm25's term-frequency saturation constant. */
+    private const val K1 = 1.2
+
+    /** The blob layout of `matchinfo(tbl, 'pcxn')`. */
+    private const val GROUP_P = 0
+    private const val GROUP_C = 1
+    private const val GROUP_X = 2
+    private const val X_STRIDE = 3
+
+    fun score(matchinfo: ByteArray): Double {
+        val v = decode(matchinfo)
+        if (v.size < GROUP_X) return 0.0
+        val phrases = v[GROUP_P].toInt()
+        val cols = v[GROUP_C].toInt()
+        if (phrases <= 0 || cols <= 0) return 0.0
+        val rowsIndex = GROUP_X + phrases * cols * X_STRIDE
+        if (v.size <= rowsIndex) return 0.0
+        val rows = v[rowsIndex].toDouble()
+
+        var score = 0.0
+        for (phrase in 0 until phrases) {
+            var tf = 0L
+            var df = 0L
+            for (col in 0 until cols) {
+                val base = GROUP_X + (phrase * cols + col) * X_STRIDE
+                tf += v[base]
+                df = max(df, v[base + 2])
+            }
+            if (tf == 0L) continue
+            val idf = ln(1.0 + (rows - df + 0.5) / (df + 0.5))
+            score += idf * (tf * (K1 + 1.0)) / (tf + K1)
+        }
+        return score
+    }
+
+    /** 32-bit unsigned integers in the machine's native byte order. */
+    private fun decode(matchinfo: ByteArray): LongArray {
+        val count = matchinfo.size / Int.SIZE_BYTES
+        val out = LongArray(count)
+        val buffer = ByteBuffer.wrap(matchinfo).order(ByteOrder.nativeOrder())
+        for (i in 0 until count) {
+            out[i] = buffer.int.toLong() and 0xFFFFFFFFL
+        }
+        return out
+    }
+}
 
 /**
  * Question answering over the archive index.
  *
- * The retrieval path is: sanitise the question into an FTS5 MATCH expression,
+ * The retrieval path is: sanitise the question into an FTS4 MATCH expression,
  * run the search, then rank and cite. Only the question text and the hit list
  * ever leave this object; the answer itself is written by the cloud path,
  * which is given the cited rows as context.
@@ -64,17 +113,17 @@ object ArchiveQuery {
     private val TOKEN = Regex("[\\p{L}\\p{N}]+")
 
     /**
-     * Build an FTS5 MATCH expression from free text.
+     * Build an FTS4 MATCH expression from free text.
      *
      * Every term is quoted, so punctuation, operators and FTS syntax in the
      * question cannot change the meaning of the query or make it fail. Terms
-     * are combined with OR and ranked by bm25, because a spoken question
-     * rarely repeats the wording of the transcript.
+     * are combined with OR and ranked by [ArchiveRank], because a spoken
+     * question rarely repeats the wording of the transcript.
      *
      * @return null when the question has no usable term.
      */
     fun matchExpression(question: String, maxTerms: Int = 12): String? {
-        val terms = TOKEN.findAll(question.lowercase())
+        val terms = TOKEN.findAll(Normalizer.normalize(question, Normalizer.Form.NFC).lowercase())
             .map { it.value }
             .filter { it.length >= 2 }
             .distinct()
@@ -83,6 +132,10 @@ object ArchiveQuery {
         if (terms.isEmpty()) return null
         return terms.joinToString(" OR ") { "\"$it\"" }
     }
+
+    /** Best first, then the caller's limit. */
+    fun rank(hits: List<ArchiveHit>, limit: Int): List<ArchiveHit> =
+        hits.sortedByDescending { it.rank }.take(limit)
 
     /** Distinct session ids cited by the hits, best first. */
     fun citations(hits: List<ArchiveHit>): List<String> =

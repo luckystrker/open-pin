@@ -28,8 +28,14 @@ class CloudException(val code: String, message: String) : Exception(message)
 class CloudClient(
     private val http: HttpClient,
     private val secrets: SecretResolver,
-    private val config: CloudConfig,
+    private val configProvider: () -> CloudConfig,
 ) {
+
+    /** Kept for callers that have a fixed configuration. */
+    constructor(http: HttpClient, secrets: SecretResolver, config: CloudConfig) :
+        this(http, secrets, { config })
+
+    private val config: CloudConfig get() = configProvider()
 
     /** One chat completion; returns the assistant message content. */
     suspend fun chatCompletion(

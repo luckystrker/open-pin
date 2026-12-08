@@ -17,6 +17,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.distinctUntilChanged
 
 /**
  * Keeps the pin link alive while the app is in the background.
@@ -35,8 +37,8 @@ class PinLinkService : Service() {
         PinLinkManager.init(this)
         startForegroundNotification(PinLinkManager.snapshot.value)
         scope.launch {
-            PinLinkManager.snapshot.collect { snapshot ->
-                updateNotification(snapshot)
+            PinLinkManager.snapshot.map { it.phase to it.mtu }.distinctUntilChanged().collect {
+                updateNotification(PinLinkManager.snapshot.value)
             }
         }
     }
@@ -46,7 +48,11 @@ class PinLinkService : Service() {
             ACTION_CONNECT -> intent.getStringExtra(EXTRA_ADDRESS)?.let {
                 PinLinkManager.connect(it)
             }
-            ACTION_DISCONNECT -> PinLinkManager.disconnect()
+            ACTION_DISCONNECT -> {
+                PinLinkManager.disconnect()
+                stopSelf()
+                return START_NOT_STICKY
+            }
         }
         return START_STICKY
     }
@@ -86,6 +92,10 @@ class PinLinkService : Service() {
     }
 
     private fun updateNotification(snapshot: PinGattClient.Snapshot) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            androidx.core.content.ContextCompat.checkSelfPermission(
+                this, android.Manifest.permission.POST_NOTIFICATIONS
+            ) != android.content.pm.PackageManager.PERMISSION_GRANTED) return
         val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         manager.notify(NOTIFICATION_ID, build(snapshot))
     }

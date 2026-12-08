@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="surface">#0C0A09</color>
+    <color name="surface_variant">#1C1917</color>
+    <color name="on_surface">#FAFAF9</color>
+    <color name="on_surface_variant">#D6D3D1</color>
+    <color name="outline">#44403C</color>
+    <color name="outline_variant">#292524</color>
+    <color name="brand_primary">#5EEAD4</color>
+    <color name="brand_on_primary">#042F2E</color>
+    <color name="brand_primary_container">#115E59</color>
+    <color name="brand_on_primary_container">#CCFBF1</color>
+    <color name="brand_secondary">#FBBF24</color>
+    <color name="brand_on_secondary">#451A03</color>
+    <color name="brand_secondary_container">#78350F</color>
+    <color name="brand_on_secondary_container">#FEF3C7</color>
+    <color name="error">#F87171</color>
+    <color name="on_error">#450A0A</color>
+    <color name="error_container">#7F1D1D</color>
+    <color name="on_error_container">#FEE2E2</color>
+
+    <color name="status_ok">#4ADE80</color>
+    <color name="status_ok_container">#14532D</color>
+    <color name="status_warn">#FBBF24</color>
+    <color name="status_warn_container">#78350F</color>
+    <color name="status_idle">#A8A29E</color>
+    <color name="status_idle_container">#292524</color>
+    <color name="status_error">#F87171</color>
+    <color name="status_error_container">#7F1D1D</color>
+    <color name="recording">#F87171</color>
+</resources>

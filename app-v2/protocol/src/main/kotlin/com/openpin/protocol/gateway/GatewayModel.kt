@@ -27,6 +27,7 @@ data class AuthConfig(
  */
 data class Endpoint(
     val id: String,
+    val name: String = "",
     val type: EndpointType,
     val enabled: Boolean = true,
     val confirmation: ConfirmationPolicy? = null,

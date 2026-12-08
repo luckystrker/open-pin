@@ -246,6 +246,7 @@ fun main() {
         }
 
         override fun onSessionStart(sessionId: String?) = Unit
+        override fun onSessionStart(sessionId: String?, mode: String?, trigger: String?) = Unit
         override fun onSessionEnd(sessionId: String?, reason: String?, storedOffline: Boolean) = Unit
     })
 

@@ -11,7 +11,7 @@ import com.openpin.protocol.JsonValue
  */
 object GatewayHelpers {
 
-    private val PLACEHOLDER = Regex("\\{\\{\\s*([a-z_]+)\\s*}}")
+    private val PLACEHOLDER = Regex("\\{\\{\\s*([a-z_]+)\\s*\\}\\}")
 
     val PLACEHOLDERS = listOf("utterance", "intent", "args_json", "session_id", "transcript")
 

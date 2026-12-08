@@ -150,10 +150,11 @@ def build_fw() -> str:
 
 
 def ensure_protocol_jar() -> None:
-    """The driver links against app-v2/protocol; build it when it is missing."""
-    if os.path.isfile(PROTOCOL_JAR):
-        return
-    print("building the protocol jar ...", flush=True)
+    """Build the protocol jar before the driver is compiled.
+
+    Gradle decides whether it is up to date; the old early-return on an existing
+    jar left the harness silently testing a stale protocol build.
+    """
     subprocess.run(
         gradle_cmd() + ["-c", "ci/settings.gradle.kts", ":protocol:jar",
                         "--console=plain", "-q"],
@@ -171,7 +172,7 @@ def build_app() -> str:
     """
     proj = os.path.join(HERE, "driver_app")
     subprocess.run(
-        gradle_cmd() + ["-q", "printClasspath", "--console=plain"],
+        gradle_cmd() + ["-q", "classes", "--console=plain"],
         cwd=proj, check=True, capture_output=True, text=True,
     )
     result = subprocess.run(

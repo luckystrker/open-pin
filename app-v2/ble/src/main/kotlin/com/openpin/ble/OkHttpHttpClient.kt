@@ -35,7 +35,10 @@ class OkHttpHttpClient(
                 .callTimeout(request.timeoutMs.toLong(), TimeUnit.MILLISECONDS)
                 .readTimeout(request.timeoutMs.toLong(), TimeUnit.MILLISECONDS)
                 .build()
-            val body = request.body.toRequestBody(JSON)
+            val contentType = request.headers.entries
+                .firstOrNull { it.key.equals("Content-Type", ignoreCase = true) }
+                ?.value?.toMediaType() ?: JSON
+            val body = request.body.toRequestBody(contentType)
             val builder = Request.Builder().url(request.url)
             request.headers.forEach { (k, v) -> builder.header(k, v) }
             builder.method(request.method, if (request.method == "GET") null else body)

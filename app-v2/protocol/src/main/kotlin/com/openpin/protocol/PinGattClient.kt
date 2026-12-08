@@ -22,6 +22,7 @@ import java.util.UUID
 class PinGattClient(
     private val transport: GattTransport,
     private val tokenProvider: () -> ByteArray?,
+    sink: PcmSink = PcmSink.Noop,
     private val clock: () -> Long = { System.currentTimeMillis() },
 ) : GattListener {
 
@@ -41,6 +42,10 @@ class PinGattClient(
         val notifyRateHz: Double = 0.0,
         val droppedFrames: Long = 0,
         val gapEvents: Long = 0,
+        val chunks: Long = 0,
+        val pcmBytes: Long = 0,
+        val recording: Boolean = false,
+        val captureSessionId: String? = null,
         val detail: String = "",
     )
 
@@ -59,7 +64,8 @@ class PinGattClient(
 
     var listener: Listener? = null
 
-    val audio = AudioUplink()
+    /** The uplink that reassembles AA01 into PCM and feeds [sink]. */
+    val audio = AudioUplink(sink)
 
     private var address: String? = null
     private var phase = Phase.IDLE
@@ -99,7 +105,7 @@ class PinGattClient(
         bondRequested = false
         cccdDone = 0
         cccdPending.clear()
-        audio.reset()
+        audio.disconnect()
         setPhase(Phase.CONNECTING, "connecting")
         if (!transport.connect(address, false)) {
             fail("CONNECT_FAILED", "the platform refused the connection")
@@ -107,6 +113,7 @@ class PinGattClient(
     }
 
     fun disconnect() {
+        audio.disconnect()
         transport.disconnect()
         authed = false
         setPhase(Phase.DISCONNECTED, "disconnected by the user")
@@ -148,6 +155,8 @@ class PinGattClient(
         phase = phase, address = address, mtu = mtu, phyTx = phyTx, phyRx = phyRx,
         bonded = bonded, authed = authed, notifyRateHz = audio.notifyRateHz,
         droppedFrames = audio.droppedFrames, gapEvents = audio.gapEvents,
+        chunks = audio.chunks, pcmBytes = audio.bytes,
+        recording = audio.recording, captureSessionId = audio.sessionId,
         detail = detail,
     )
 
@@ -160,6 +169,7 @@ class PinGattClient(
     }
 
     override fun onDisconnected(status: Int) {
+        audio.disconnect()
         val wasBonding = phase == Phase.BONDING
         bonded = false
         authed = false
@@ -308,6 +318,7 @@ class PinGattClient(
     }
 
     override fun onCharacteristicChanged(characteristic: UUID, value: ByteArray) {
+        if (phase == Phase.DISCONNECTED) return
         when (characteristic) {
             Op2Uuids.AUDIO -> audio.onNotify(value, clock())
             Op2Uuids.CONTROL -> onControl(value)
@@ -325,6 +336,10 @@ class PinGattClient(
             return
         }
         when (env.type) {
+            Op2Envelope.Type.AUDIO_START -> audio.startSession(env.sessionId, env.mode, env.trigger)
+            Op2Envelope.Type.AUDIO_END -> audio.endSession(
+                env.sessionId, env.reason, env.storedOffline == true
+            )
             Op2Envelope.Type.HELLO -> {
                 // The pin's own hello: answer with hello_ack so it can apply
                 // our session limit.

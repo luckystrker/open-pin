@@ -4,6 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.After
 import org.junit.Before
 import org.junit.Test
 import java.sql.Connection
@@ -13,7 +14,7 @@ import java.sql.DriverManager
  * The archive index, exercised against a real in-memory SQLite.
  *
  * The same statements the app ships in [ArchiveSql] are executed here, so the
- * FTS5 schema, the insert and the ranked search are proven to work; only the
+ * FTS4 schema, the insert and the ranked search are proven to work; only the
  * Room entity tables need an Android runtime.
  */
 class ArchiveIndexTest {
@@ -23,7 +24,12 @@ class ArchiveIndexTest {
     @Before
     fun setUp() {
         db = DriverManager.getConnection("jdbc:sqlite::memory:")
-        db.createStatement().executeUpdate(ArchiveSql.CREATE_FTS)
+        db.createStatement().use { it.executeUpdate(ArchiveSql.CREATE_FTS) }
+    }
+
+    @After
+    fun tearDown() {
+        if (::db.isInitialized) db.close()
     }
 
     private fun insert(kind: String, refId: String, sessionId: String?, text: String) {
@@ -41,7 +47,6 @@ class ArchiveIndexTest {
         val out = ArrayList<ArchiveHit>()
         db.prepareStatement(ArchiveSql.SEARCH).use { ps ->
             ps.setString(1, expr)
-            ps.setInt(2, limit)
             ps.executeQuery().use { rs ->
                 while (rs.next()) {
                     out += ArchiveHit(
@@ -49,12 +54,12 @@ class ArchiveIndexTest {
                         refId = rs.getString("ref_id"),
                         sessionId = rs.getString("session_id"),
                         text = rs.getString("text"),
-                        rank = rs.getDouble("rank"),
+                        rank = ArchiveRank.score(rs.getBytes("mi")),
                     )
                 }
             }
         }
-        return out
+        return ArchiveQuery.rank(out, limit)
     }
 
     @Test
@@ -108,6 +113,14 @@ class ArchiveIndexTest {
     }
 
     @Test
+    fun decomposedUnicodeQuestionMatchesTheIndexedWord() {
+        insert(ArchiveSql.KIND_NOTE, "note-1", null, "résumé café")
+        assertEquals("\"résumé\"", ArchiveQuery.matchExpression("re\u0301sume\u0301"))
+        assertEquals("note-1", search("re\u0301sume\u0301").single().refId)
+        assertEquals("note-1", search("RESUME").single().refId)
+    }
+
+    @Test
     fun citationsAreTheDistinctSessions() {
         val hits = listOf(
             ArchiveHit(ArchiveSql.KIND_TRANSCRIPT, "1", "a", "x", -1.0),
@@ -158,5 +171,50 @@ class ArchiveIndexTest {
         }
         val hits = search("budget", limit = 5)
         assertEquals(5, hits.size)
+    }
+
+    @Test
+    fun theIndexIsFts4BecauseAndroidHasNoFts5() {
+        val create = ArchiveSql.CREATE_FTS.lowercase()
+        assertTrue(create.contains("using fts4"))
+        assertFalse(create.contains("fts5"))
+        assertTrue(create.contains("tokenize = unicode61"))
+        // and the ranking has to come from matchinfo, not bm25
+        assertFalse(ArchiveSql.SEARCH.lowercase().contains("bm25"))
+        assertTrue(ArchiveSql.SEARCH.contains("matchinfo"))
+    }
+
+    @Test
+    fun aMatchingRowScoresAboveZeroAndAnUnrelatedOneIsNotReturned() {
+        insert(ArchiveSql.KIND_TRANSCRIPT, "seg-1", "s1", "the budget review is on thursday")
+        val hits = search("budget")
+        assertEquals(1, hits.size)
+        assertTrue("a matching row must score above zero", hits[0].rank > 0.0)
+    }
+
+    @Test
+    fun theRarerTermOutranksTheCommonOne() {
+        insert(ArchiveSql.KIND_TRANSCRIPT, "seg-1", "s1", "we talked about the budget")
+        insert(ArchiveSql.KIND_TRANSCRIPT, "seg-2", "s2", "we talked about the weather")
+        insert(ArchiveSql.KIND_TRANSCRIPT, "seg-3", "s3", "we talked about the kettle")
+
+        // "we" is in every row, "budget" in one: the budget row must win
+        val hits = search("we talked about the budget")
+        assertEquals("seg-1", hits[0].refId)
+        assertTrue(hits[0].rank > hits[1].rank)
+    }
+
+    @Test
+    fun aRowThatRepeatsTheTermOutranksOneThatMentionsItOnce() {
+        insert(ArchiveSql.KIND_TRANSCRIPT, "seg-1", "s1", "budget")
+        insert(ArchiveSql.KIND_TRANSCRIPT, "seg-2", "s2", "budget budget budget")
+        val hits = search("budget")
+        assertEquals("seg-2", hits[0].refId)
+    }
+
+    @Test
+    fun anEmptyOrTruncatedMatchinfoBlobScoresZero() {
+        assertEquals(0.0, ArchiveRank.score(ByteArray(0)), 0.0)
+        assertEquals(0.0, ArchiveRank.score(ByteArray(4)), 0.0)
     }
 }

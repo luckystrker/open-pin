@@ -1,16 +1,11 @@
 package com.openpin.archive
 
 import com.openpin.protocol.archive.ArchiveHit
+import com.openpin.protocol.archive.ArchiveQuery
+import com.openpin.protocol.archive.ArchiveRank
 import com.openpin.protocol.archive.ArchiveSql
 
-/**
- * The full-text index.
- *
- * FTS5 is a virtual table, so Room cannot own it: the statements come from
- * [ArchiveSql] and are executed on the database handle directly. That is also
- * what makes them testable on a plain JVM SQLite - the unit test runs exactly
- * these strings.
- */
+/** Raw FTS4 statements are shared with the JVM SQLite tests. */
 class ArchiveIndex(private val db: OpenPinDatabase) {
 
     fun insert(kind: String, refId: String, sessionId: String?, text: String) {
@@ -34,7 +29,7 @@ class ArchiveIndex(private val db: OpenPinDatabase) {
     fun search(match: String, limit: Int = 20): List<ArchiveHit> {
         val out = ArrayList<ArchiveHit>()
         db.openHelper.readableDatabase.query(
-            ArchiveSql.SEARCH, arrayOf<Any?>(match, limit)
+            ArchiveSql.SEARCH, arrayOf<Any?>(match)
         ).use { c ->
             while (c.moveToNext()) {
                 out += ArchiveHit(
@@ -42,11 +37,11 @@ class ArchiveIndex(private val db: OpenPinDatabase) {
                     refId = c.getString(c.getColumnIndexOrThrow("ref_id")),
                     sessionId = c.getString(c.getColumnIndexOrThrow("session_id")),
                     text = c.getString(c.getColumnIndexOrThrow("text")),
-                    rank = c.getDouble(c.getColumnIndexOrThrow("rank")),
+                    rank = ArchiveRank.score(c.getBlob(c.getColumnIndexOrThrow("mi"))),
                 )
             }
         }
-        return out
+        return ArchiveQuery.rank(out, limit)
     }
 
     fun count(): Int =
