@@ -41,7 +41,7 @@ ESP-IDF v5.3.2 @ `C:\Espressif\esp-idf`.
 | `ble/ble_mock.c` | radio-less console stand-in (never claims to transmit) |
 | `nvs_store.c` | create-or-open NVS namespace, token + name, ring superblock blob, factory reset |
 | `flash_ring.c` | `esp_partition` flash seam + NVS superblock seam for `core/op2_ring.c` |
-| `speech_none.c` | spoken-prompt hook (assets are a later stage) |
+| `speech_none.c` | local spoken-notice hook (confirm prompts/answers come from the phone over AA03) |
 | `main.c` | bring-up + the single device loop |
 | `Kconfig.projbuild` | audio / BLE choice + session, confirm and watchdog budgets |
 | `partitions.csv` | nvs, phy_init, factory, coredump, audio_buf, spare |

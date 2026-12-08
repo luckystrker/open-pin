@@ -1,8 +1,10 @@
-/* Spoken-prompt hook.
+/* Local spoken-notice hook.
  *
- * The prompt assets belong to a later stage. This implementation only logs the
- * requested prompt, so the state machine can already emit OP2_ACT_SPOKEN_*
- * actions without a rework when the assets land. It never claims to speak.
+ * Confirmation prompts and answer playback arrive from the phone as TTS
+ * (AA03), so the voice-command path is complete without local assets. The
+ * short local notices (low battery, error, no link, buffer full, busy) still
+ * only log: embedding recorded prompt assets is a bench-stage polish item, not
+ * a protocol dependency. This hook never claims to speak.
  */
 #include "op2_core.h"
 

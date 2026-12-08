@@ -90,8 +90,9 @@ typedef struct op2_led_if {
     void (*set_pattern)(void *ctx, op2_led_pattern_t p);
 } op2_led_if_t;
 
-/* Spoken notices. The prompt assets are a later stage; the hook exists so the
- * state machine never has to change when they land. */
+/* Spoken notices. Confirmation prompts and answers are sent from the phone
+ * over AA03; these short local notices sit behind a hook so the state machine
+ * does not change when recorded assets are added at the bench stage. */
 typedef enum {
     OP2_PROMPT_LOW_BATTERY = 0,
     OP2_PROMPT_ERROR,

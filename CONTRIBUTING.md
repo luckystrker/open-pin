@@ -4,7 +4,9 @@ Thanks for considering a contribution! This project aims to be a genuinely usabl
 
 ## Ground rules
 
-- **English everywhere** in code, comments, docs and UI strings.
+- **English in code, comments and public documentation.** The app UI is
+  Russian-first by contract (`docs/spec-v2.md`); keep user-facing copy Russian
+  and put new strings in the resource files, not in Kotlin.
 - **No secrets in the repo.** API keys, tokens and credentials belong in local config / keystore, never in commits, issues or logs.
 - **No vendor or region lock-in.** Providers, endpoints and prices are user-configurable; documentation uses USD.
 - Respect the privacy model: recording only on explicit button press, capture indicator always on while recording, archive stays on the user's device.

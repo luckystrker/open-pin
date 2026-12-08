@@ -44,6 +44,9 @@ jobs:
       - uses: android-actions/setup-android@v3
       - name: Install the SDK components the build needs
         run: sdkmanager "platforms;android-34" "build-tools;34.0.0"
+      - name: Unit tests and Android lint
+        working-directory: app-v2
+        run: ./gradlew test :app:lintDebug --console=plain
       - name: Assemble the debug package
         working-directory: app-v2
         run: ./gradlew assembleDebug --console=plain
