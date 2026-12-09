@@ -42,8 +42,12 @@ jobs:
           distribution: temurin
           java-version: "17"
       - uses: android-actions/setup-android@v3
+        with:
+          packages: "platform-tools"
       - name: Install the SDK components the build needs
-        run: sdkmanager "platforms;android-34" "build-tools;34.0.0"
+        run: |
+          yes | sdkmanager --licenses > /dev/null
+          sdkmanager "platforms;android-34" "build-tools;34.0.0"
       - name: Unit tests and Android lint
         working-directory: app-v2
         run: ./gradlew test :app:lintDebug --console=plain
