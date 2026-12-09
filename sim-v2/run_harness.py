@@ -149,16 +149,33 @@ def build_fw() -> str:
     return exe
 
 
+def run_gradle(args: list[str], cwd: str, capture: bool = False):
+    """Run a Gradle command with a small retry for transient repository 429s."""
+    last = None
+    for attempt in range(1, 5):
+        last = subprocess.run(
+            args, cwd=cwd, check=False, capture_output=capture, text=capture,
+        )
+        if last.returncode == 0:
+            return last
+        if capture and last.stderr:
+            print(last.stderr[-1500:], flush=True)
+        print(f"gradle attempt {attempt}/4 failed; retrying in {attempt * 5}s",
+              flush=True)
+        time.sleep(attempt * 5)
+    raise SystemExit(f"Gradle failed after 4 attempts: {' '.join(args)}")
+
+
 def ensure_protocol_jar() -> None:
     """Build the protocol jar before the driver is compiled.
 
     Gradle decides whether it is up to date; the old early-return on an existing
     jar left the harness silently testing a stale protocol build.
     """
-    subprocess.run(
+    run_gradle(
         gradle_cmd() + ["-c", "ci/settings.gradle.kts", ":protocol:jar",
                         "--console=plain", "-q"],
-        cwd=APP, check=True,
+        cwd=APP,
     )
     if not os.path.isfile(PROTOCOL_JAR):
         raise SystemExit(f"the protocol jar was not produced at {PROTOCOL_JAR}")
@@ -171,13 +188,11 @@ def build_app() -> str:
     and the answer is the same on every machine.
     """
     proj = os.path.join(HERE, "driver_app")
-    subprocess.run(
-        gradle_cmd() + ["-q", "classes", "--console=plain"],
-        cwd=proj, check=True, capture_output=True, text=True,
-    )
-    result = subprocess.run(
+    run_gradle(gradle_cmd() + ["-q", "classes", "--console=plain"],
+               cwd=proj, capture=True)
+    result = run_gradle(
         gradle_cmd() + ["-q", "printClasspath", "--console=plain"],
-        cwd=proj, check=True, capture_output=True, text=True,
+        cwd=proj, capture=True,
     )
     for line in reversed(result.stdout.splitlines()):
         line = line.strip()
