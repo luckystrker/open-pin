@@ -1,95 +1,274 @@
-# open-pin
+<div align="center">
+  <img src="handbook/brand/hero.png" alt="open-pin — a wearable AI secretary" width="100%" />
+</div>
 
-**An open-source wearable AI secretary.** A clip-on pendant that records
-conversations at the press of a button, transcribes them live, summarizes and
-remembers what matters, answers questions out loud, and dispatches voice
-commands to *your own* agents and automations.
+<div align="center">
+  <br/>
 
-No account, no vendor lock-in, no cloud of ours: you bring the keys, you pick
-the providers, you own the archive.
+  <img src="https://img.shields.io/badge/STATUS-SOFTWARE%20COMPLETE-0F766E?style=for-the-badge" alt="Software complete" />
+  <img src="https://img.shields.io/badge/HARDWARE-BENCH%20PENDING-B45309?style=for-the-badge" alt="Hardware bench pending" />
+  <img src="https://img.shields.io/badge/TESTS-230%20JVM%20%C2%B7%2012%20ANDROID-15803D?style=for-the-badge" alt="230 JVM tests and 12 Android platform tests" />
+  <img src="https://img.shields.io/badge/LICENSE-MIT-1D4ED8?style=for-the-badge" alt="MIT license" />
 
-## Highlights
+  <br/><br/>
 
-- **Bluetooth LE link to your phone.** The pin is a BLE peripheral; the
-  Android companion app is the hub. No home server required.
-- **Your AI, your keys.** Speech-to-text, summaries, Q&A and speech output run
-  against an OpenAI-compatible endpoint you configure in the app. Keys never
-  leave the phone.
-- **Offline-first.** No phone nearby? The pin records to flash and syncs when
-  you reconnect. The app saves the decoded audio to its archive before the pin
-  deletes its copy. Nothing is silently lost.
-- **Agent gateway.** Route voice commands to HTTP webhooks or to a
-  chat-completions agent. Endpoints are editable in the app, with per-endpoint
-  confirmation, dry-run mode, rate limits, a full audit log, and no automatic
-  retries.
-- **Private archive.** Recording starts only on a button press and a hardware
-  LED stays lit for the entire capture. The archive, its search index and its
-  audio files live on your phone.
-- **Russian-first UI.** Five screens — pin, capture, archive, commands,
-  settings — in a Material 3 theme with dark mode.
+  <a href="https://github.com/luckystrker/open-pin/actions/workflows/ci.yml"><img src="https://github.com/luckystrker/open-pin/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <img src="https://img.shields.io/github/last-commit/luckystrker/open-pin?style=flat-square" alt="Last commit" />
+  <img src="https://img.shields.io/badge/Android-10%2B-3DDC84?style=flat-square&logo=android&logoColor=white" alt="Android 10+" />
+  <img src="https://img.shields.io/badge/Kotlin-1.9-7F52FF?style=flat-square&logo=kotlin&logoColor=white" alt="Kotlin 1.9" />
+  <img src="https://img.shields.io/badge/Material-3-0F766E?style=flat-square&logo=materialdesign&logoColor=white" alt="Material 3" />
+  <img src="https://img.shields.io/badge/ESP32--S3-BLE%205-000000?style=flat-square&logo=espressif&logoColor=white" alt="ESP32-S3 BLE" />
+  <img src="https://img.shields.io/badge/Room-FTS4-1D4ED8?style=flat-square" alt="Room and FTS4" />
 
-## Architecture
+  <br/><br/>
 
-```
-[ open-pin pendant ]  --BLE-->  [ Android app ]  --HTTPS-->  [ your provider ]
-  mic / button / LED             archive + UI                 STT / LLM / TTS
-  flash offline buffer           agent gateway  ----------->  [ your webhooks ]
-```
+  <a href="handbook/README.md"><img src="https://img.shields.io/badge/DOCS-HANDBOOK-0F766E?style=for-the-badge" alt="Handbook" /></a>
+  <a href="handbook/app-setup.md"><img src="https://img.shields.io/badge/APP-SETUP-115E59?style=for-the-badge" alt="App setup" /></a>
+  <a href="handbook/bench-test.md"><img src="https://img.shields.io/badge/HARDWARE-BENCH%20CHECKLIST-B45309?style=for-the-badge" alt="Bench checklist" /></a>
+  <a href="CONTRIBUTING.md"><img src="https://img.shields.io/badge/PRs-WELCOME-15803D?style=for-the-badge" alt="PRs welcome" /></a>
+</div>
 
-## Repository layout
+<br/>
 
-| Path | Contents |
+**open-pin** is an open-source clip-on AI secretary. Press the button, speak, and
+the pendant records; your phone transcribes it live, keeps the archive, answers
+questions with citations, and routes voice commands to **your own** agents and
+automations. No account, no vendor lock-in, no cloud of ours: you bring the
+keys, you pick the providers, you own the archive.
+
+> The software stage is complete and tested on an emulator. The Bluetooth
+> radio, microphone, battery, enclosure and real cloud providers still need a
+> physical bench pass — that is the one honest `pending` item.
+
+---
+
+## ✨ Why open-pin
+
+| Principle | What it means |
 |---|---|
-| `handbook/` | Public documentation: build guide, wiring diagram, assembly instruction, bench checklist, bill of materials, protocol reference, app setup, threat model, app screenshots |
-| `firmware-v2/` | ESP32-S3 BLE firmware: transport-abstracted core, host tests, three build variants |
-| `app-v2/` | Android app: protocol layer, BLE transport, foreground service, five-screen UI, Room archive, agent gateway, cloud settings, offline sync |
-| `enclosure/` | Parametric case model and exported STL / STEP; `enclosure/v2/` is the current 55 x 32 x 18 mm case |
-| `enclosure/v2/print/` | Sliced print projects (3MF per part plus a two-tone plate) and the slicing report |
-| `renders/` | Renders of the actual exported geometry |
-| `scripts/` | Verification tooling (manifold, volume and dimension checks) |
-| `sim-v2/` | Loopback harness: a fake phone driving the firmware core and the app protocol layer against the same scenarios |
+| 🎙️ **Button-only capture** | Recording starts on a physical press and a hardware LED stays solid for the whole capture. The firmware refuses to capture if the LED cannot be verified. |
+| 🧠 **Your AI, your keys** | Speech-to-text, chat, summaries and TTS use an OpenAI-compatible endpoint you configure in the app. Keys are Keystore-backed and never leave the phone. |
+| 📴 **Offline-first** | No phone nearby? The pin records to flash. On reconnect the app resumes from the last offset, verifies per-frame and whole-session CRCs, saves a WAV **before** deleting the pin's copy. |
+| 🗂️ **Archive that answers** | Room + FTS4 store every session, note and summary. Ask in natural language and get an answer with the session IDs it came from. |
+| ⚡ **Agent gateway** | Voice commands go through a strict allowlist, an LLM router that cannot invent URLs, per-endpoint confirmation, dry-run, rate limits, a full audit log and no automatic retries. |
+| 📱 **A real app, not a debug panel** | Five Russian-first Material 3 screens, dark mode, live transcript, endpoint editor, countdown confirmation, playback and manual transcription. |
 
-## Status
+---
 
-| Component | State |
+## 📸 Screens
+
+<table>
+  <tr>
+    <td align="center" width="33%">
+      <img src="handbook/screenshots/01-device.png" width="240" alt="Device and scan" /><br/>
+      <sub><b>Пин</b> — connect, battery, firmware, link quality</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="handbook/screenshots/03-capture.png" width="240" alt="Live capture" /><br/>
+      <sub><b>Запись</b> — recording state, timer, live partials</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="handbook/screenshots/05-archive.png" width="240" alt="Archive" /><br/>
+      <sub><b>Архив</b> — sessions, search, Q&amp;A with citations</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="33%">
+      <img src="handbook/screenshots/07-commands.png" width="240" alt="Commands and endpoints" /><br/>
+      <sub><b>Команды</b> — endpoints, dry-run, command history</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="handbook/screenshots/08-settings.png" width="240" alt="Settings" /><br/>
+      <sub><b>Настройки</b> — provider, models, Keystore key, token</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="handbook/screenshots/10-confirmation.png" width="240" alt="Command confirmation" /><br/>
+      <sub><b>Подтверждение</b> — blocking app-policy dialog with countdown</sub>
+    </td>
+  </tr>
+</table>
+
+<p align="center">
+  <a href="handbook/screenshots/04-transcript.png"><img src="https://img.shields.io/badge/VIEW-FINAL%20TRANSCRIPT-0F766E?style=flat-square" alt="Final transcript" /></a>
+  <a href="handbook/screenshots/06-offline.png"><img src="https://img.shields.io/badge/VIEW-OFFLINE%20RECORDING-115E59?style=flat-square" alt="Offline recording" /></a>
+  <a href="handbook/screenshots/09-answer.png"><img src="https://img.shields.io/badge/VIEW-ARCHIVE%20Q%26A-1D4ED8?style=flat-square" alt="Archive Q&A" /></a>
+</p>
+
+---
+
+## 🧩 How it works
+
+```mermaid
+flowchart LR
+    subgraph PIN["open-pin pendant · ESP32-S3"]
+        direction TB
+        MIC["INMP441 mic"]
+        BTN["button + privacy LED"]
+        FLASH["flash ring<br/>offline ADPCM buffer"]
+        AMP["MAX98357A speaker"]
+    end
+
+    subgraph PHONE["Android app · the hub"]
+        direction TB
+        BLE["BLE central<br/>GATT + bonding + token"]
+        STT["speech-to-text<br/>streaming or batch"]
+        DB["Room archive<br/>FTS4 + WAV files"]
+        GW["agent gateway<br/>allowlist · dry-run · audit"]
+        TTS["TTS downlink"]
+    end
+
+    CLOUD["your OpenAI-compatible<br/>STT · LLM · TTS"]
+    AGENTS["your webhooks<br/>and agents"]
+
+    MIC --> BLE
+    FLASH --> BLE
+    BLE --> STT
+    BTN -.->|"button + LED"| BLE
+    STT --> DB
+    DB --> GW
+    GW --> AGENTS
+    GW --> TTS
+    TTS --> AMP
+    STT --> CLOUD
+    GW --> CLOUD
+
+    classDef pin fill:#CCFBF1,stroke:#0F766E,stroke-width:2px,color:#042F2E
+    classDef phone fill:#E0F2FE,stroke:#0369A1,stroke-width:2px,color:#082F49
+    classDef cloud fill:#FEF3C7,stroke:#B45309,stroke-width:2px,color:#451A03
+    class MIC,BTN,FLASH,AMP pin
+    class BLE,STT,DB,GW,TTS phone
+    class CLOUD,AGENTS cloud
+```
+
+The pin is a **BLE peripheral only** — no Wi-Fi, no IP, no cloud credentials.
+The phone is the central and the whole hub: all network calls, the archive, the
+intent router and the gateway live there.
+
+---
+
+## 🚀 Quick start
+
+| Step | Do this |
 |---|---|
-| Case v2 (55 x 32 x 18 mm) | Released - STL/STEP in `enclosure/v2/`, print projects in `enclosure/v2/print/` |
-| BLE firmware and offline buffer | Built and tested locally - 831 host checks |
-| Android app | Complete software stage - 230 JVM tests, 12 platform tests, debug and release APKs |
-| Offline buffer | Working - about 10.7 minutes of compressed audio, listed, resumed, checksummed and deleted after acknowledgement |
-| Verification harness | Included - 40 loopback checks across both implementations |
-| Hardware bench | Not done - no real radio, phone, provider or printer was used |
+| **1. Read** | [Build guide](handbook/build-guide.md) — parts, pin map, wiring, printing notes. |
+| **2. Print** | `enclosure/v2/print/` — 0.4 mm nozzle, 0.2 mm layers, PETG. |
+| **3. Assemble** | [Assembly instruction](handbook/assembly.md) — 17 steps, each with a check. |
+| **4. Flash & pair** | [App setup](handbook/app-setup.md) — flash the firmware, scan, pair, provision the token. |
+| **5. Bring-up** | [Bench checklist](handbook/bench-test.md) — radio, audio, battery, offline buffer, acceptance. |
 
-Nothing here has been tested on real hardware yet: the Bluetooth link, the
-throughput, the range and the on-device experience are bench work that has not
-happened. See [the threat model](handbook/privacy-and-threat-model.md) and the
-[bench checklist](handbook/bench-test.md) for what that means.
+### Build the app
 
-## The app at a glance
+```bash
+cd app-v2
+./gradlew assembleDebug          # debug APK
+./gradlew test                   # 230 JVM tests
+./gradlew :app:lintDebug         # 0 errors
+```
 
-| Pin | Live capture | Archive |
-|---|---|---|
-| ![Device and link](handbook/screenshots/01-device.png) | ![Live transcript](handbook/screenshots/03-capture.png) | ![Archive with sessions](handbook/screenshots/05-archive.png) |
+The debug APK lands in `app-v2/app/build/outputs/apk/debug/app-debug.apk`.
+The emulator screenshot harness is `python scripts/capture_app.py`.
 
-| Commands and endpoints | Settings | Command confirmation |
-|---|---|---|
-| ![Endpoint editor](handbook/screenshots/07-commands.png) | ![Cloud provider settings](handbook/screenshots/08-settings.png) | ![Countdown confirmation](handbook/screenshots/10-confirmation.png) |
+### Verify the firmware and the loopback
 
-## Quick start
+```bash
+python firmware-v2/host_tests/run_host_tests.py   # 831 host checks
+python sim-v2/run_harness.py                      # 40 loopback checks
+```
 
-1. Read the [build guide](handbook/build-guide.md): parts, pin map, wiring and
-   assembly order.
-2. Print the case from `enclosure/v2/print/` (0.4 mm nozzle, 0.2 mm layers,
-   PETG) and follow the printing notes there.
-3. Follow the [assembly instruction](handbook/assembly.md) - 17 steps, each
-   with a check.
-4. Flash the firmware and pair the app - see [app setup](handbook/app-setup.md).
-5. Bring it up with the [bench checklist](handbook/bench-test.md).
+---
 
-## Contributing
+## 📦 Repository map
 
-Issues and pull requests are welcome - see [CONTRIBUTING.md](CONTRIBUTING.md).
+| Path | What is inside |
+|---|---|
+| 🏠 **`handbook/`** | Public docs: build guide, wiring, assembly, bench checklist, BOM, BLE protocol, app setup, threat model, screenshots |
+| 📱 **`app-v2/`** | Kotlin Android app: protocol, BLE, foreground service, five-screen Material 3 UI, Room archive, gateway, cloud settings, offline sync |
+| 🧠 **`firmware-v2/`** | ESP32-S3 NimBLE firmware: transport-abstracted core, host tests, three build variants, offline ADPCM ring |
+| 🧊 **`enclosure/v2/`** | Parametric 55 × 32 × 18 mm case, exported STL/STEP and sliced 3MF print projects |
+| 🖼️ **`renders/v2/`** | Renders of the actual exported geometry |
+| 🔁 **`sim-v2/`** | Loopback harness: a fake phone driving the firmware core and the app protocol layer through the same scenarios |
+| 🛠️ **`scripts/`** | Mesh checks, screenshot capture, README hero generation |
 
-## License
+---
 
-[MIT](LICENSE)
+## 🗺️ Status
+
+| Area | State |
+|---|---|
+| 🧊 **Case v2** — 55 × 32 × 18 mm | ✅ Released — STL/STEP and print projects |
+| 🧠 **Firmware** — BLE, offline ring, privacy LED | ✅ Built and host-tested — 831 checks |
+| 📱 **Android app** — UI, archive, gateway, cloud, sync | ✅ Software complete — 230 JVM + 12 platform tests |
+| 🔁 **Loopback harness** | ✅ 40 / 40 checks |
+| 🎨 **UI** | ✅ Five screens, dark mode, Russian-first, screenshots |
+| 🔌 **Real radio / mic / battery / print** | ⏳ Physical bench pending |
+| ☁️ **Real provider** | ⏳ Local OpenAI-compatible stub only |
+
+> The firmware host tests and the loopback harness prove the protocol and state
+> machine. They do **not** prove RF range, throughput, microphone acoustics,
+> battery behaviour or print fit. Those are [bench items](handbook/bench-test.md),
+> and the repository is honest about them.
+
+---
+
+## 🧊 Hardware
+
+<p align="center">
+  <img src="renders/v2/contact_sheet.png" alt="open-pin v2 enclosure parts and internals" width="90%" />
+</p>
+
+The v2 case is a parametric 55 × 32 × 18 mm pebble: XIAO ESP32-S3, INMP441
+microphone, MAX98357A amplifier and a 502535 LiPo on a printed seat, with a
+sunburst speaker grille, a lanyard ear and a metal clip recess. STL/STEP,
+three print projects and a two-tone plate live in
+[`enclosure/v2/`](enclosure/v2/). The [wiring diagram](handbook/wiring-diagram.png)
+is generated from the same pin map as the firmware.
+
+---
+
+## 🔐 Privacy by design
+
+- Recording starts **only** on a button press.
+- A hardware LED is **solid for the entire capture**; a failed readback aborts
+  the capture. The phone cannot turn the microphone on.
+- The archive and its WAV files stay in app-private storage on the phone.
+- API keys and app tokens are encrypted with Android Keystore; the UI only ever
+  shows a mask. Endpoint secrets are write-only.
+- The gateway defaults every new endpoint to **voice confirmation**, makes zero
+  network calls in dry-run, masks auth in the audit log, and never retries
+  automatically.
+- The pin never sees a cloud key, a webhook token or an archive.
+
+Read the full [privacy and threat model](handbook/privacy-and-threat-model.md).
+
+---
+
+## 📚 Documentation
+
+<p>
+  <a href="handbook/build-guide.md"><img src="https://img.shields.io/badge/READ-BUILD%20GUIDE-0F766E?style=flat-square" alt="Build guide" /></a>
+  <a href="handbook/assembly.md"><img src="https://img.shields.io/badge/READ-ASSEMBLY-115E59?style=flat-square" alt="Assembly" /></a>
+  <a href="handbook/ble-protocol.md"><img src="https://img.shields.io/badge/READ-BLE%20PROTOCOL-1D4ED8?style=flat-square" alt="BLE protocol" /></a>
+  <a href="handbook/app-setup.md"><img src="https://img.shields.io/badge/READ-APP%20SETUP-7F52FF?style=flat-square" alt="App setup" /></a>
+  <a href="handbook/privacy-and-threat-model.md"><img src="https://img.shields.io/badge/READ-THREAT%20MODEL-B45309?style=flat-square" alt="Threat model" /></a>
+</p>
+
+---
+
+## 🤝 Contributing
+
+Issues and pull requests are welcome. Keep changes focused and tested:
+
+- firmware logic has host-side unit tests;
+- the app has JVM and instrumented tests;
+- the case model has manifold and dimension checks;
+- every export must regenerate from the parametric scripts.
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for style and workflow.
+
+---
+
+<div align="center">
+  <sub>Built in the open. No account. No vendor lock-in. No cloud of ours.</sub>
+  <br/><br/>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/LICENSE-MIT-1D4ED8?style=flat-square" alt="MIT" /></a>
+</div>
