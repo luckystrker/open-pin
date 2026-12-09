@@ -60,29 +60,29 @@ keys, you pick the providers, you own the archive.
 <table>
   <tr>
     <td align="center" width="33%">
-      <img src="handbook/screenshots/01-device.png" width="240" alt="Device and scan" /><br/>
+      <a href="handbook/screenshots/01-device.png"><img src="handbook/screenshots/01-device.png" width="240" alt="Device and scan" /></a><br/>
       <sub><b>Пин</b> — connect, battery, firmware, link quality</sub>
     </td>
     <td align="center" width="33%">
-      <img src="handbook/screenshots/03-capture.png" width="240" alt="Live capture" /><br/>
+      <a href="handbook/screenshots/03-capture.png"><img src="handbook/screenshots/03-capture.png" width="240" alt="Live capture" /></a><br/>
       <sub><b>Запись</b> — recording state, timer, live partials</sub>
     </td>
     <td align="center" width="33%">
-      <img src="handbook/screenshots/05-archive.png" width="240" alt="Archive" /><br/>
+      <a href="handbook/screenshots/05-archive.png"><img src="handbook/screenshots/05-archive.png" width="240" alt="Archive" /></a><br/>
       <sub><b>Архив</b> — sessions, search, Q&amp;A with citations</sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="33%">
-      <img src="handbook/screenshots/07-commands.png" width="240" alt="Commands and endpoints" /><br/>
+      <a href="handbook/screenshots/07-commands.png"><img src="handbook/screenshots/07-commands.png" width="240" alt="Commands and endpoints" /></a><br/>
       <sub><b>Команды</b> — endpoints, dry-run, command history</sub>
     </td>
     <td align="center" width="33%">
-      <img src="handbook/screenshots/08-settings.png" width="240" alt="Settings" /><br/>
+      <a href="handbook/screenshots/08-settings.png"><img src="handbook/screenshots/08-settings.png" width="240" alt="Settings" /></a><br/>
       <sub><b>Настройки</b> — provider, models, Keystore key, token</sub>
     </td>
     <td align="center" width="33%">
-      <img src="handbook/screenshots/10-confirmation.png" width="240" alt="Command confirmation" /><br/>
+      <a href="handbook/screenshots/10-confirmation.png"><img src="handbook/screenshots/10-confirmation.png" width="240" alt="Command confirmation" /></a><br/>
       <sub><b>Подтверждение</b> — blocking app-policy dialog with countdown</sub>
     </td>
   </tr>
