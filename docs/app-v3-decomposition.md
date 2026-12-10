@@ -12,7 +12,16 @@ Product: [`PRODUCT.md`](../PRODUCT.md) · UI direction: **B · On air (refined)*
 | M3 — MCP core, HTTP server, Android foreground service, token, audit | ✅ backend done | JVM tests; device `initialize`, `tools/list`, `tools/call`, health, 401 auth verified over adb |
 | M2 — Memory UI, Assistant UI, reminders, archive chat | ✅ done | Compose Memory/Assistant/Pin/Settings/Pairing/Sync; chat + reminder tests; 3-round gate below |
 | M4 — Welcome, Agents & commands, Pin/Settings links, feature parity | ✅ done | Welcome, Agents/endpoint/command screens; 3-round gate below |
-| M5 — Compose cutover, accessibility, motion, screenshots, docs | ⏳ next | — |
+| M5 — Compose cutover, accessibility, motion, screenshots, docs | ✅ done | Compose MainActivity, 16 fresh captures, DESIGN/MCP/setup/verification; 3-round gate below |
+| M6 — release APK, legacy cleanup, final acceptance, docs | ⏳ next | — |
+
+### M5 review log (3-round gate)
+
+| Round | Verdict | Result |
+|---|---|---|
+| 1 | CHANGES REQUESTED | P1 BLE permissions, connected-device FGS permission, navigation insets, inactive-tab contrast fixed; deep-link theme, checkbox naming, full lint and MCP docs fixed |
+| 2 | CHANGES REQUESTED | Code fixes verified; screenshot matrix was still pre-fix and the instrumented count said 38; recaptured after source fixes and corrected to 39 |
+| 3·verify | **APPROVED FOR STAGE** | Insets visible in Assistant/Settings captures; inactive tabs opaque; README/verification counts consistent; root lint 0 errors; 292 JVM, 39 instrumented; release 15.1 MB, cold 2.27/1.58 s |
 
 ### M4 review log (3-round gate)
 

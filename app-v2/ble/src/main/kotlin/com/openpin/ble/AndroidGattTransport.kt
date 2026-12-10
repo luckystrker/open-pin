@@ -9,6 +9,7 @@ import android.bluetooth.BluetoothGattCharacteristic
 import android.bluetooth.BluetoothGattDescriptor
 import android.bluetooth.BluetoothManager
 import android.bluetooth.BluetoothProfile
+import android.bluetooth.BluetoothStatusCodes
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -206,7 +207,7 @@ class AndroidGattTransport(private val context: Context) : GattTransport {
             ?.getCharacteristic(characteristic) ?: return false
         val dsc = ch.getDescriptor(descriptor) ?: return false
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            return g.writeDescriptor(dsc, value) == BluetoothGatt.GATT_SUCCESS
+            return g.writeDescriptor(dsc, value) == BluetoothStatusCodes.SUCCESS
         }
         @Suppress("DEPRECATION")
         dsc.value = value
@@ -228,7 +229,7 @@ class AndroidGattTransport(private val context: Context) : GattTransport {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             return g.writeCharacteristic(
                 ch, value, writeType
-            ) == BluetoothGatt.GATT_SUCCESS
+            ) == BluetoothStatusCodes.SUCCESS
         }
         @Suppress("DEPRECATION")
         ch.writeType = writeType

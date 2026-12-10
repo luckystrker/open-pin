@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -77,7 +78,7 @@ fun SettingsScreen(
         Modifier
             .fillMaxSize()
             .background(colors.paper)
-            .statusBarsPadding(),
+            .statusBarsPadding().navigationBarsPadding(),
     ) {
         BTopBar(
             title = stringResource(R.string.settings_title),
@@ -109,6 +110,14 @@ fun SettingsScreen(
                         Spacer(Modifier.height(4.dp))
                         Text(
                             stringResource(R.string.settings_url_error),
+                            style = BType.caption,
+                            color = colors.red,
+                        )
+                    }
+                    if (baseUrl.trim().startsWith("http://")) {
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            stringResource(R.string.settings_http_warning),
                             style = BType.caption,
                             color = colors.red,
                         )

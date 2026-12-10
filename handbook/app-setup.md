@@ -1,172 +1,192 @@
 # App setup
 
-The Android app is the hub: it is the Bluetooth central, it owns the archive,
-it makes every cloud call and it runs the agent gateway. The pin has no
-network of its own. The UI is Russian-first.
+The Android app is the hub: it is the Bluetooth central, it owns the archive, it
+makes every provider call, it runs reminders and it hosts the local MCP server.
+The pin has no network of its own. The app opens in **English**; a complete
+Russian locale is switchable in Settings or on the first-run screen.
 
 ## 1. Build the app
 
-Requirements: JDK 17, the Gradle wrapper that ships with the repository, and
-an Android SDK with platform 34 and build-tools 34.0.0.
+Requirements: JDK 17, the Gradle wrapper in `app-v2/`, and an Android SDK with
+platform 34 and build-tools 34.0.0.
 
-```
+```bash
 cd app-v2
-./gradlew assembleDebug
-./gradlew test
+./gradlew test assembleDebug
 ```
 
 The debug package lands in
-`app-v2/app/build/outputs/apk/debug/app-debug.apk`. The JVM suite needs no
-device: 230 tests cover the protocol, crypto-adjacent token rules, gateway
-safety rules, endpoint persistence, the intent router, archive Q&A, ADPCM and
-the screen formatters. The platform suite runs on an emulator or phone:
+`app-v2/app/build/outputs/apk/debug/app-debug.apk`. A signed release build reads
+the keystore from environment variables (omit them and Gradle produces an
+unsigned release APK):
 
+```bash
+export OPENPIN_KEYSTORE=/path/to/release.jks
+export OPENPIN_KEYSTORE_PASSWORD=...
+export OPENPIN_KEY_ALIAS=openpin
+export OPENPIN_KEY_PASSWORD=...
+./gradlew assembleRelease
 ```
-./gradlew :archive:connectedDebugAndroidTest :ble:connectedDebugAndroidTest
+
+The JVM suite covers the
+protocol, MCP core, smart parser, archive, chat context, reminders, gateway
+safety and formatting. The Android suite covers the Room migration and cascade,
+MCP data source, reminder scheduling and the Compose screens:
+
+```bash
+./gradlew :archive:connectedDebugAndroidTest \
+          :ble:connectedDebugAndroidTest \
+          :app:connectedDebugAndroidTest \
+          :ui:connectedDebugAndroidTest
 ```
 
 If your default `java` is older than 17, point Gradle at a JDK 17:
 
-```
+```bash
 ./gradlew -Dorg.gradle.java.home=/path/to/jdk-17 assembleDebug
 ```
 
-## 2. Install and pair
+## 2. First run and pairing
 
 1. Install the package on a phone with Android 10 or newer and Bluetooth 5.
-   The 2M PHY and a 247-byte MTU are what make live audio possible; a phone
-   without them still works, but the pin records to flash instead of
-   streaming.
-2. **Hold the pin's button** until the LED blinks. That opens the pairing
-   window, which lasts 60 seconds. A bond created while the window is closed
-   is discarded and the connection is dropped, so the app will tell you to
-   hold the button and try again.
-3. In the app, press **Сканировать**, pick the pin, and press **Подключить**.
-   The pairing is "just works": the pin has no display and no keyboard, so
-   there is no number to compare and no protection against a man in the
-   middle during pairing. See
-   [the threat model](privacy-and-threat-model.md).
-4. Open **Настройки → Токен приложения → Выдать токен**. The app generates a
-   32-byte token, stores it encrypted with an Android Keystore key, writes it
-   to the pin over the encrypted link and re-authenticates. The token is never
-   shown and never leaves the phone in clear text.
+2. The Welcome screen explains the three-step product: press the pin, the
+   phone writes it down, ask any time. Choose **Connect your pin** or skip.
+3. **Hold the pin's button** until the LED blinks. That opens the pairing
+   window; a bond created outside it is discarded.
+4. Pick the pin, wait for the link, then press **Provision token**. The app
+   generates a 32-byte token, stores it with an Android Keystore key and writes
+   it to the pin. The token is never shown in clear text.
+5. The link runs in a foreground service, so capture is not interrupted when
+   the app goes to the background.
 
-The link runs in a foreground service, so a capture is not interrupted when
-the app goes to the background.
+Pairing uses "just works" bonding: the pin has no display and no keyboard, so
+there is no number to compare. See the
+[threat model](privacy-and-threat-model.md).
 
 ## 3. Configure the provider
 
-Open **Настройки**. The app talks to an OpenAI-compatible endpoint with the
-common `/chat/completions`, `/audio/transcriptions` and `/audio/speech` request
-shape.
+Open **Pin → Settings**. The app talks to an OpenAI-compatible endpoint with
+the common `/chat/completions`, `/audio/transcriptions` and `/audio/speech`
+shapes.
 
 | Field | Meaning |
 |---|---|
 | Base URL | e.g. `https://api.openai.com/v1` or your own gateway |
-| Token | API key; stored with an Android Keystore key, shown only masked |
-| Model | chat model used for routing, answers and summaries |
+| API key | Keystore-backed, shown only masked; blank keeps the current key |
+| Chat model | cards, tasks, memory, recap and archive chat |
+| Speech model | transcription, default `whisper-1` |
+| Speech recognition | **streaming** (live captions) or **after recording** (batch) |
 | TTS model / voice | speech synthesis used for pin playback |
-| Speech model | transcription model, default `whisper-1` |
-| Speech recognition | **streaming** (live partials) or **after recording** (batch) |
 
-The capability flag is explicit, never guessed. If a streaming session cannot
-be opened, the adapter falls back to one batch upload and tells the UI. A
-missing key fails closed: the gateway never sends an unauthenticated request.
+The provider is optional. Without one, capture, transcript storage, playback
+and the local archive still work; analysis, chat and recap show a teaching
+state with a **Settings** link.
 
-## 4. What the screens show
+After the first save the app asks once whether transcripts may be sent to the
+provider for structured analysis. Auto-analysis stays off until the consent is
+granted and its own toggle is on. Manual **Analyze** always works.
 
-| Tab | Contents |
+## 4. Screens
+
+The bottom bar has four tabs. Details, Assistant, Settings, Agents and sync are
+drill-ins, so the bar is hidden there.
+
+| Screen | Contents |
 |---|---|
-| **Пин** | Connection state, battery, firmware, offline-buffer occupancy, link quality, scan results, offline sessions |
-| **Запись** | Recording indicator and timer, capture mode, live partial transcript, final transcript |
-| **Архив** | FTS4 search and Q&A with cited sessions, session cards, detail with playback, summary, manual transcription and deletion |
-| **Команды** | Dry-run switch, endpoint list with add/edit/enable/delete, command history with retry and audit |
-| **Настройки** | Cloud provider, app token, security notes |
+| **Home** | On-air hero and live transcript sheet, today's rows, day recap, memory summary, ask row, offline/provider banners |
+| **Recordings** | FTS search, day groups, card titles and summaries, processing/audio badges, empty state |
+| **Recording detail** | Card, key points, decisions, open questions, tasks, memories, collapsible transcript, player, share, re-analyze, transcribe, delete |
+| **Memory** | Suggested / saved / archived, kind filters, add sheet, detail with source link, reminder sheet, save/dismiss/restore/delete |
+| **Assistant** | Persisted multi-turn chat, grounded answers with citation chips, clear, provider-missing state |
+| **Pin** | Device state, battery, firmware, MTU, pairing, provision/forget token, AI access, recent clients, Settings and Agents links |
+| **Settings** | Provider form, consent and auto-analysis, language, theme, privacy, about |
+| **Agents & commands** | Endpoint list, dry-run, command history, detail with audit and retry |
+| **Pairing / Sync** | Scan and connect; offline session list, progress, resume, corrupt state |
+| **Welcome** | Three steps, language switch, privacy line, connect or returning-user skip |
 
-A short press on the pin is a **dictation**: the transcript is archived. A long
-press is a **command**: the transcript is routed to one of the configured
-endpoints after the confirmation policy. The app never records on its own.
+A short press on the pin is a **dictation**: the transcript is archived and can
+be analysed into a card, tasks and suggested memory. A long press is a
+**command**: it is routed to one of the configured endpoints under its
+confirmation policy. The app never records on its own and never opens the
+microphone.
 
-## 5. Agent gateway
+## 5. AI access (MCP)
+
+The Pin screen has an **AI access** section. Enable it on local Wi-Fi, then use
+**Copy setup** to copy a ready `mcpServers` JSON block with the live token, or
+**Reset token** to invalidate every old client. The full guide, tool list and
+security limits are in [mcp.md](mcp.md).
+
+## 6. Reminders and archive chat
+
+A saved memory can carry a local reminder. The app uses an inexact alarm, so it
+does not request `SCHEDULE_EXACT_ALARM`; Doze can delay delivery by a few
+minutes. Reminders are restored after boot, timezone changes and process start.
+Tap the notification to open the memory.
+
+Assistant questions retrieve local FTS rows first; only the question, the
+cited rows and a short chat history reach your provider. Chat rows are excluded
+from retrieval so the model cannot answer from an earlier conversation without
+a recording. Every message is stored on the phone until you clear the chat.
+
+## 7. Language and theme
+
+English is the default on a fresh install. Switch to Russian in **Settings →
+Language** or on the Welcome screen; the activity recreates without a process
+restart and the AI prompt language follows. Existing cards keep the language
+they were created in; re-analysis uses the current one.
+
+Theme choices are **System**, **Light** and **Dark**. The B · On air world uses
+broadcast red only for the live signal, black lower-thirds and square controls.
+
+## 8. Agent gateway
 
 A command-mode capture goes through a strict router: the model sees only the
 endpoint ids, names and types, never a URL or a secret. The router returns
-strict JSON; an invented endpoint or unreadable answer is treated as a note, so
-it can never dispatch by accident.
+strict JSON; an invented endpoint or unreadable answer is treated as a note.
 
-Two endpoint types exist:
+- **Webhook** — a templated JSON POST with an optional JSONPath result.
+- **Agent** — `POST {base_url}/chat/completions` with the provider key.
 
-- **Webhook** — a templated JSON POST. The default template sends the
-  utterance, intent, arguments, session id and transcript. A JSONPath can
-  extract the result text.
-- **Agent** — `POST {base_url}/chat/completions` with an optional system
-  prompt. The cloud API key is used unless an endpoint-specific secret is set.
+Safety rules: per-endpoint confirmation (none, in-app, on the pin), a blocking
+countdown for app-policy commands, global dry-run, one dispatch at a time, no
+automatic retries, masked credentials in the audit table and cancellation on a
+link drop. Endpoint secrets are write-only and kept when the field is left
+blank.
 
-Safety rules:
+## 9. Offline sessions
 
-- the endpoint must exist and be enabled; the router can never invent a URL;
-- the confirmation policy is per endpoint — none, in-app, or on the pin — and
-  any endpoint that does not state one defaults to the on-device policy;
-- a global dry-run logs the intended request with the credentials masked and
-  makes zero network calls;
-- at most one dispatch every five seconds per endpoint, a queue depth of one
-  and one command at a time;
-- no automatic retries: a failed command is only re-run when you ask;
-- arguments are sanitised to strings, numbers and booleans with size caps, and
-  the transcript is truncated to 2000 characters;
-- every submission, decision and dispatch is written to an audit table with
-  the credentials masked;
-- a link drop during a confirmation cancels it, and it is never dispatched
-  automatically when the link comes back.
+Press **Offline sync** on Pin to page through what the pin stored. Pick one and
+download. The app resumes from the last offset, verifies the per-frame and
+whole-session checksums, saves a WAV **before** asking the pin to delete its
+copy, then transcribes it if a provider is configured. Three consecutive
+failures mark the session corrupt.
 
-The endpoint list is editable from **Команды → Добавить**. Auth secrets are
-write-only; the editor shows a mask and keeps the existing secret when the
-field is left empty.
+Deleting a recording removes the WAV, transcript, card, tasks, memories, FTS
+rows, notes, commands and audit rows together.
 
-## 6. Offline sessions
+## 10. Privacy
 
-Press **Проверить офлайн-сессии** on the pin tab to page through what the pin
-has stored. Pick one and press **Скачать**. The app resumes from the last
-offset it received, verifies the per-frame and whole-session checksums,
-acknowledges, and only then asks the pin to delete the session. If three
-consecutive attempts fail, the session is marked corrupt and the app says so.
+Recording starts only from the pin; the LED is solid for the whole capture.
+The archive is stored in app-private storage. The archive key and all tokens
+are Keystore-backed and never logged. There is no vendor cloud in the loop: the
+provider is the one you configure, and MCP is local, read-only and Wi-Fi-only.
 
-The ADPCM payload is decoded to a 16 kHz mono WAV and stored in app-private
-storage **before** the delete request goes out. If a provider is configured,
-the app transcribes it immediately; otherwise the recording is still in the
-archive with a **Распознать** action. Live captures are saved the same way,
-so a speech-provider outage does not lose the audio.
+## 11. Troubleshooting
 
-Deleting an archive entry removes the WAV, transcript, FTS rows, notes,
-commands and their audit rows together.
+| Symptom | Next step |
+|---|---|
+| No pin in the scan | Hold the button until the LED blinks; check Bluetooth permission and that the pin is not already connected to another phone |
+| Pairing fails | Move closer, retry the pairing window; forget the bond on the phone if it is stale |
+| Live transcript empty | Streaming needs a streaming-capable STT endpoint; switch to batch and transcribe from the recording |
+| Analyze does nothing | Configure the provider and grant the one-time consent; the error is shown as a snackbar |
+| AI access will not start | Enable Wi-Fi; the MCP server refuses cellular and stops when Wi-Fi is lost |
+| Old MCP client stopped | The token was rotated; copy the new setup from Pin |
+| Reminder is late | Inexact alarms are intentionally used; battery savers can delay delivery |
 
-## 7. Emulator screenshots
+## 12. Screenshots
 
-The screenshot scenarios run the app's actual protocol, speech adapter, Room
-archive and UI. Only the pin and speech provider are scripted; the activity is
-labelled **Demo**, and no cloud credentials or physical pin are required.
-Scripted transports are excluded from the release APK.
-
-On the Windows test host, with the API 34 emulator running:
-
-```
-cd app-v2
-./gradlew :app:installDebug :ble:installDebugAndroidTest
-cd ..
-python scripts/capture_app.py --serial emulator-5554
-```
-
-The screenshot harness and the accessibility trees are kept in the internal
-`docs/evidence/` folder; the published images live in `screenshots/`.
-
-| Device and scan | Connected pin | Live capture |
-|---|---|---|
-| ![Device and scan](screenshots/01-device.png) | ![Connected pin](screenshots/02-device-connected.png) | ![Live capture](screenshots/03-capture.png) |
-
-| Final transcript | Archive | Q&A with citations |
-|---|---|---|
-| ![Final transcript](screenshots/04-transcript.png) | ![Archive](screenshots/05-archive.png) | ![Archive Q&A](screenshots/09-answer.png) |
-
-| Offline detail | Commands and endpoints | Settings | Command confirmation |
-|---|---|---|---|
-| ![Offline detail](screenshots/06-offline.png) | ![Endpoint editor](screenshots/07-commands.png) | ![Settings](screenshots/08-settings.png) | ![Confirmation](screenshots/10-confirmation.png) |
+The current light/dark and EN/RU captures live in
+[`docs/screenshots-v3/`](../docs/screenshots-v3/). The emulator suite renders
+the real Compose screens with real resources; no fake metrics or participants
+are shown.

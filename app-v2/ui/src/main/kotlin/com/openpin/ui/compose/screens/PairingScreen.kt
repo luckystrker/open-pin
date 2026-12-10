@@ -1,6 +1,7 @@
 package com.openpin.ui.compose.screens
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.bluetooth.BluetoothAdapter
 import android.content.Context
 import android.content.Intent
@@ -22,6 +23,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -62,6 +64,7 @@ import com.openpin.ui.compose.design.BTopBar
 import com.openpin.ui.compose.design.BType
 import com.openpin.ui.compose.design.LocalBColors
 
+@SuppressLint("MissingPermission")
 @Composable
 fun PairingScreen(
     vm: AppViewModel,
@@ -101,7 +104,7 @@ fun PairingScreen(
         Modifier
             .fillMaxSize()
             .background(colors.paper)
-            .statusBarsPadding(),
+            .statusBarsPadding().navigationBarsPadding(),
     ) {
         BTopBar(
             title = stringResource(R.string.pair_title),

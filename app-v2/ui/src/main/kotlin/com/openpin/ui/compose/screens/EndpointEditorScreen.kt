@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -65,7 +66,7 @@ fun EndpointEditorScreen(
             Modifier
                 .fillMaxSize()
                 .background(colors.paper)
-                .statusBarsPadding(),
+                .statusBarsPadding().navigationBarsPadding(),
         ) {
             BTopBar(title = stringResource(R.string.endpoint_editor_edit), onBack = onBack)
             BEmptyState(
@@ -128,7 +129,7 @@ fun EndpointEditorScreen(
         Modifier
             .fillMaxSize()
             .background(colors.paper)
-            .statusBarsPadding(),
+            .statusBarsPadding().navigationBarsPadding(),
     ) {
         BTopBar(
             title = stringResource(

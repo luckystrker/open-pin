@@ -11,14 +11,30 @@ android {
         applicationId = "com.openpin.app"
         minSdk = 26
         targetSdk = 34
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 3
+        versionName = "0.3.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    signingConfigs {
+        val storePath = System.getenv("OPENPIN_KEYSTORE")
+        if (!storePath.isNullOrBlank()) {
+            create("release") {
+                storeFile = file(storePath)
+                storePassword = System.getenv("OPENPIN_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("OPENPIN_KEY_ALIAS")
+                keyPassword = System.getenv("OPENPIN_KEY_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
+            val storePath = System.getenv("OPENPIN_KEYSTORE")
+            if (!storePath.isNullOrBlank()) {
+                signingConfig = signingConfigs.getByName("release")
+            }
         }
     }
 

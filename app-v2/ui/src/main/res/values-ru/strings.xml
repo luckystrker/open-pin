@@ -275,6 +275,7 @@
     <string name="settings_tts_model">Модель озвучки</string>
     <string name="settings_tts_voice">Голос</string>
     <string name="settings_url_error">Укажите http(s) URL.</string>
+    <string name="settings_http_warning">HTTP не шифруется. Используйте только в доверенной локальной сети.</string>
     <string name="settings_forget_key">Удалить ключ провайдера</string>
     <string name="settings_forget_key_title">Удалить ключ?</string>
     <string name="settings_forget_key_body">Распознавание, ответы и озвучка перестанут работать до ввода нового ключа. Секреты endpoint\'ов останутся.</string>

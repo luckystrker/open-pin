@@ -49,4 +49,18 @@ class FormatTest {
         assertEquals(Format.RelativeDay.YESTERDAY, Format.relativeDay(yesterday, now))
         assertEquals(Format.RelativeDay.OTHER, Format.relativeDay(older, now))
     }
+
+    @Test
+    fun `russian date puts the day before the month`() {
+        val previous = java.util.Locale.getDefault()
+        try {
+            java.util.Locale.setDefault(java.util.Locale.forLanguageTag("ru-RU"))
+            val zone = ZoneId.systemDefault()
+            val at = LocalDate.of(2026, 12, 10).atTime(3, 40).atZone(zone)
+                .toInstant().toEpochMilli()
+            assertEquals("10 дек., 03:40", Format.dateTime(at))
+        } finally {
+            java.util.Locale.setDefault(previous)
+        }
+    }
 }

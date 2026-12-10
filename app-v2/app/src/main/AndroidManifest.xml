@@ -10,7 +10,8 @@
         android:localeConfig="@xml/locales_config"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:theme="@style/Theme.OpenPin">
+        android:theme="@style/Theme.OpenPin"
+        android:usesCleartextTraffic="true">
 
         <activity
             android:name="com.openpin.ui.MainActivity"
@@ -19,6 +20,13 @@
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="openpin" android:host="memory" />
+                <data android:scheme="openpin" android:host="recording" />
             </intent-filter>
         </activity>
 

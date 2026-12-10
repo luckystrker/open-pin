@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -73,7 +74,7 @@ fun AgentsScreen(
         Modifier
             .fillMaxSize()
             .background(colors.paper)
-            .statusBarsPadding(),
+            .statusBarsPadding().navigationBarsPadding(),
     ) {
         BTopBar(
             title = stringResource(R.string.agents_title),
@@ -105,7 +106,11 @@ fun AgentsScreen(
                                 color = colors.muted,
                             )
                         }
-                        BToggle(checked = dryRun, onCheckedChange = vm::setDryRun)
+                        BToggle(
+                            checked = dryRun,
+                            onCheckedChange = vm::setDryRun,
+                            contentDescription = stringResource(R.string.commands_dry_run),
+                        )
                     }
                 }
             }
@@ -241,7 +246,11 @@ private fun EndpointRow(
                 )
             }
             Spacer(Modifier.width(BSpacing.md))
-            BToggle(checked = endpoint.enabled, onCheckedChange = onToggle)
+            BToggle(
+                checked = endpoint.enabled,
+                onCheckedChange = onToggle,
+                contentDescription = endpoint.name,
+            )
         }
         BDivider()
     }

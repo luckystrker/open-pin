@@ -2,6 +2,8 @@ package com.openpin.ui.compose
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -186,14 +188,16 @@ fun TaskListItem(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .toggleable(
+                    value = done,
+                    onValueChange = onToggle,
+                    role = Role.Checkbox,
+                )
                 .padding(vertical = 8.dp),
-            verticalAlignment = Alignment.Top,
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(
-                modifier = Modifier
-                    .padding(top = 1.dp)
-                    .size(20.dp)
-                    .clickable { onToggle(!done) },
+                modifier = Modifier.size(44.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 androidx.compose.foundation.Canvas(Modifier.size(18.dp)) {

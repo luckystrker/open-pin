@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -80,7 +81,7 @@ fun AssistantScreen(
         Modifier
             .fillMaxSize()
             .background(colors.paper)
-            .statusBarsPadding()
+            .statusBarsPadding().navigationBarsPadding()
             .imePadding(),
     ) {
         BTopBar(
@@ -184,7 +185,7 @@ fun AssistantScreen(
             Spacer(Modifier.width(8.dp))
             Box(
                 Modifier
-                    .size(42.dp)
+                    .size(44.dp)
                     .background(
                         if (input.isNotBlank() && configured) colors.red else colors.line,
                         CircleShape,

@@ -52,12 +52,14 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
@@ -65,7 +67,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.platform.LocalContext
 import com.openpin.ui.R
+import android.animation.ValueAnimator
+import android.provider.Settings
 
 // --------------------------------------------------------------------- chrome
 
@@ -174,14 +179,13 @@ private fun RowScope.BottomTab(
             icon,
             contentDescription = null,
             tint = if (active) colors.red else colors.muted,
-            modifier = Modifier.size(21.dp).alpha(if (active) 1f else .65f),
+            modifier = Modifier.size(21.dp),
         )
         Spacer(Modifier.height(4.dp))
         Text(
             stringResourceCompat(labelRes),
             style = BType.micro.copy(fontSize = 9.sp),
             color = if (active) colors.red else colors.muted,
-            modifier = Modifier.alpha(if (active) 1f else .65f),
         )
     }
 }
@@ -228,7 +232,7 @@ fun BSecondaryButton(
     val colors = LocalBColors.current
     Box(
         modifier = modifier
-            .heightIn(min = 42.dp)
+            .heightIn(min = 44.dp)
             .border(1.dp, if (enabled) colors.ink else colors.line, RoundedCornerShape(2.dp))
             .clickable(enabled = enabled, onClick = onClick)
             .padding(horizontal = BSpacing.lg, vertical = 11.dp),
@@ -306,7 +310,12 @@ fun BTextField(
 }
 
 @Composable
-fun BToggle(checked: Boolean, onCheckedChange: (Boolean) -> Unit, label: String? = null) {
+fun BToggle(
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    label: String? = null,
+    contentDescription: String? = label,
+) {
     val colors = LocalBColors.current
     Row(verticalAlignment = Alignment.CenterVertically) {
         if (label != null) {
@@ -315,6 +324,11 @@ fun BToggle(checked: Boolean, onCheckedChange: (Boolean) -> Unit, label: String?
         Switch(
             checked = checked,
             onCheckedChange = onCheckedChange,
+            modifier = if (contentDescription != null) {
+                Modifier.semantics { this.contentDescription = contentDescription }
+            } else {
+                Modifier
+            },
             colors = SwitchDefaults.colors(
                 checkedThumbColor = colors.onRed,
                 checkedTrackColor = colors.red,
@@ -335,6 +349,7 @@ fun BChip(
     val colors = LocalBColors.current
     Box(
         modifier = Modifier
+            .heightIn(min = 44.dp)
             .border(
                 1.dp,
                 if (selected) colors.red else colors.line,
@@ -346,6 +361,7 @@ fun BChip(
             )
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
             .padding(horizontal = 9.dp, vertical = 5.dp),
+        contentAlignment = Alignment.Center,
     ) {
         Text(
             text,
@@ -420,6 +436,7 @@ fun BRow(
             modifier = Modifier
                 .fillMaxWidth()
                 .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+                .heightIn(min = 44.dp)
                 .padding(vertical = BSpacing.md),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -504,6 +521,7 @@ fun BCollapsible(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .heightIn(min = 44.dp)
                 .clickable(onClick = onToggle)
                 .padding(vertical = BSpacing.md),
             verticalAlignment = Alignment.CenterVertically,
@@ -543,7 +561,7 @@ fun BCodeRow(label: String, value: String, onCopy: (() -> Unit)? = null) {
                 modifier = Modifier.weight(1f),
             )
             if (onCopy != null) {
-                IconButton(onClick = onCopy, modifier = Modifier.size(36.dp)) {
+                IconButton(onClick = onCopy, modifier = Modifier.size(44.dp)) {
                     Icon(
                         Icons.Outlined.ContentCopy,
                         contentDescription = androidx.compose.ui.res.stringResource(R.string.action_copy),
@@ -629,13 +647,15 @@ fun BErrorBanner(
 @Composable
 fun BSkeleton(modifier: Modifier = Modifier, lines: Int = 3) {
     val colors = LocalBColors.current
+    val animate = animationsEnabled()
     val transition = rememberInfiniteTransition(label = "skeleton")
-    val alpha by transition.animateFloat(
+    val animatedAlpha by transition.animateFloat(
         initialValue = .25f,
         targetValue = .6f,
         animationSpec = infiniteRepeatable(tween(900), RepeatMode.Reverse),
         label = "skeleton-alpha",
     )
+    val alpha = if (animate) animatedAlpha else .4f
     Column(modifier.fillMaxWidth()) {
         repeat(lines) { index ->
             Box(
@@ -729,9 +749,10 @@ fun BCheckRow(checked: Boolean, text: String, onCheckedChange: (Boolean) -> Unit
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .heightIn(min = 44.dp)
             .clickable { onCheckedChange(!checked) }
             .padding(vertical = BSpacing.sm),
-        verticalAlignment = Alignment.Top,
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
             modifier = Modifier
@@ -757,7 +778,7 @@ fun BCheckRow(checked: Boolean, text: String, onCheckedChange: (Boolean) -> Unit
 
 @Composable
 fun BCloseButton(onClick: () -> Unit) {
-    IconButton(onClick = onClick, modifier = Modifier.size(40.dp)) {
+    IconButton(onClick = onClick, modifier = Modifier.size(44.dp)) {
         Icon(
             Icons.Outlined.Close,
             contentDescription = androidx.compose.ui.res.stringResource(R.string.common_close),
@@ -790,7 +811,23 @@ fun BProgressBar(progress: Float?, modifier: Modifier = Modifier) {
 // ------------------------------------------------------------------ on-air
 
 @Composable
+fun animationsEnabled(): Boolean {
+    val context = LocalContext.current
+    return remember(context) {
+        val scale = runCatching {
+            Settings.Global.getFloat(
+                context.contentResolver,
+                Settings.Global.ANIMATOR_DURATION_SCALE,
+                1f,
+            )
+        }.getOrDefault(1f)
+        scale > 0f && runCatching { ValueAnimator.areAnimatorsEnabled() }.getOrDefault(true)
+    }
+}
+
+@Composable
 fun BWaveform(active: Boolean, modifier: Modifier = Modifier, tint: Color = LocalBColors.current.onRed) {
+    val animate = animationsEnabled()
     val transition = rememberInfiniteTransition(label = "wave")
     val phase by transition.animateFloat(
         initialValue = 0f,
@@ -805,7 +842,7 @@ fun BWaveform(active: Boolean, modifier: Modifier = Modifier, tint: Color = Loca
         verticalAlignment = Alignment.Bottom,
     ) {
         heights.forEachIndexed { index, base ->
-            val factor = if (!active) {
+            val factor = if (!active || !animate) {
                 1f
             } else {
                 val wave = kotlin.math.sin((phase * 2 * Math.PI + index * .7).toFloat())

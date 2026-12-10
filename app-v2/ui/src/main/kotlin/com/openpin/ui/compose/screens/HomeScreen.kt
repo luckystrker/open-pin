@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -103,7 +104,7 @@ fun HomeScreen(
         Modifier
             .fillMaxSize()
             .background(colors.paper)
-            .statusBarsPadding()
+            .statusBarsPadding().navigationBarsPadding()
             .testTag("screen_home"),
     ) {
         HomeTopBar(
@@ -272,7 +273,7 @@ private fun HomeTopBar(
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             Text(
-                "open-pin",
+                stringResource(R.string.app_name),
                 style = BType.title.copy(fontWeight = FontWeight.Bold, fontSize = 17.sp),
                 color = colors.ink,
             )

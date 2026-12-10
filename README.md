@@ -7,7 +7,7 @@
 
   <img src="https://img.shields.io/badge/STATUS-SOFTWARE%20COMPLETE-0F766E?style=for-the-badge" alt="Software complete" />
   <img src="https://img.shields.io/badge/HARDWARE-BENCH%20PENDING-B45309?style=for-the-badge" alt="Hardware bench pending" />
-  <img src="https://img.shields.io/badge/TESTS-230%20JVM%20%C2%B7%2012%20ANDROID-15803D?style=for-the-badge" alt="230 JVM tests and 12 Android platform tests" />
+  <img src="https://img.shields.io/badge/TESTS-292%20JVM%20%C2%B7%2039%20ANDROID-15803D?style=for-the-badge" alt="292 JVM tests and 39 Android tests" />
   <img src="https://img.shields.io/badge/LICENSE-MIT-1D4ED8?style=for-the-badge" alt="MIT license" />
 
   <br/><br/>
@@ -24,6 +24,7 @@
 
   <a href="handbook/README.md"><img src="https://img.shields.io/badge/DOCS-HANDBOOK-0F766E?style=for-the-badge" alt="Handbook" /></a>
   <a href="handbook/app-setup.md"><img src="https://img.shields.io/badge/APP-SETUP-115E59?style=for-the-badge" alt="App setup" /></a>
+  <a href="handbook/mcp.md"><img src="https://img.shields.io/badge/AI%20ACCESS-MCP-4F46E5?style=for-the-badge" alt="MCP guide" /></a>
   <a href="handbook/bench-test.md"><img src="https://img.shields.io/badge/HARDWARE-BENCH%20CHECKLIST-B45309?style=for-the-badge" alt="Bench checklist" /></a>
   <a href="CONTRIBUTING.md"><img src="https://img.shields.io/badge/PRs-WELCOME-15803D?style=for-the-badge" alt="PRs welcome" /></a>
 </div>
@@ -51,7 +52,8 @@ keys, you pick the providers, you own the archive.
 | 📴 **Offline-first** | No phone nearby? The pin records to flash. On reconnect the app resumes from the last offset, verifies per-frame and whole-session CRCs, saves a WAV **before** deleting the pin's copy. |
 | 🗂️ **Archive that answers** | Room + FTS4 store every session, note and summary. Ask in natural language and get an answer with the session IDs it came from. |
 | ⚡ **Agent gateway** | Voice commands go through a strict allowlist, an LLM router that cannot invent URLs, per-endpoint confirmation, dry-run, rate limits, a full audit log and no automatic retries. |
-| 📱 **A real app, not a debug panel** | Five Russian-first Material 3 screens, dark mode, live transcript, endpoint editor, countdown confirmation, playback and manual transcription. |
+| 📱 **A real app, not a debug panel** | Four Compose tabs — Home, Recordings, Memory, Pin — with Assistant, Settings, Agents, pairing and sync drill-ins. English is the default; Russian is complete and switchable in-app. Light and dark themes. Live transcript, archive chat with citations, reminders, endpoint editor, countdown confirmation and playback. |
+| 🔌 **AI access without a cloud of ours** | A local MCP server runs in a foreground service on your Wi-Fi. Read-only tools expose recordings, tasks, memory, search and day recaps to Claude Code, Codex or any MCP client. Bearer token, rotate action, audit of recent clients, no internet exposure. |
 
 ---
 
@@ -60,38 +62,39 @@ keys, you pick the providers, you own the archive.
 <table>
   <tr>
     <td align="center" width="33%">
-      <a href="handbook/screenshots/01-device.png"><img src="handbook/screenshots/01-device.png" width="240" alt="Device and scan" /></a><br/>
-      <sub><b>Пин</b> — connect, battery, firmware, link quality</sub>
+      <a href="docs/screenshots-v3/02-home-en.png"><img src="docs/screenshots-v3/02-home-en.png" width="240" alt="Home" /></a><br/>
+      <sub><b>Home</b> — on air, today, day recap, memory summary</sub>
     </td>
     <td align="center" width="33%">
-      <a href="handbook/screenshots/03-capture.png"><img src="handbook/screenshots/03-capture.png" width="240" alt="Live capture" /></a><br/>
-      <sub><b>Запись</b> — recording state, timer, live partials</sub>
+      <a href="docs/screenshots-v3/03-recordings-en.png"><img src="docs/screenshots-v3/03-recordings-en.png" width="240" alt="Recordings" /></a><br/>
+      <sub><b>Recordings</b> — search, day groups, cards, transcript</sub>
     </td>
     <td align="center" width="33%">
-      <a href="handbook/screenshots/05-archive.png"><img src="handbook/screenshots/05-archive.png" width="240" alt="Archive" /></a><br/>
-      <sub><b>Архив</b> — sessions, search, Q&amp;A with citations</sub>
+      <a href="docs/screenshots-v3/04-memory-en.png"><img src="docs/screenshots-v3/04-memory-en.png" width="240" alt="Memory" /></a><br/>
+      <sub><b>Memory</b> — facts, promises, decisions, reminders</sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="33%">
-      <a href="handbook/screenshots/07-commands.png"><img src="handbook/screenshots/07-commands.png" width="240" alt="Commands and endpoints" /></a><br/>
-      <sub><b>Команды</b> — endpoints, dry-run, command history</sub>
+      <a href="docs/screenshots-v3/05-assistant-en.png"><img src="docs/screenshots-v3/05-assistant-en.png" width="240" alt="Assistant" /></a><br/>
+      <sub><b>Assistant</b> — grounded answers with cited recordings</sub>
     </td>
     <td align="center" width="33%">
-      <a href="handbook/screenshots/08-settings.png"><img src="handbook/screenshots/08-settings.png" width="240" alt="Settings" /></a><br/>
-      <sub><b>Настройки</b> — provider, models, Keystore key, token</sub>
+      <a href="docs/screenshots-v3/06-pin-en.png"><img src="docs/screenshots-v3/06-pin-en.png" width="240" alt="Pin" /></a><br/>
+      <sub><b>Pin</b> — device, battery, AI access, recent clients</sub>
     </td>
     <td align="center" width="33%">
-      <a href="handbook/screenshots/10-confirmation.png"><img src="handbook/screenshots/10-confirmation.png" width="240" alt="Command confirmation" /></a><br/>
-      <sub><b>Подтверждение</b> — blocking app-policy dialog with countdown</sub>
+      <a href="docs/screenshots-v3/08-agents-en.png"><img src="docs/screenshots-v3/08-agents-en.png" width="240" alt="Agents" /></a><br/>
+      <sub><b>Agents</b> — endpoints, dry-run, command history</sub>
     </td>
   </tr>
 </table>
 
 <p align="center">
-  <a href="handbook/screenshots/04-transcript.png"><img src="https://img.shields.io/badge/VIEW-FINAL%20TRANSCRIPT-0F766E?style=flat-square" alt="Final transcript" /></a>
-  <a href="handbook/screenshots/06-offline.png"><img src="https://img.shields.io/badge/VIEW-OFFLINE%20RECORDING-115E59?style=flat-square" alt="Offline recording" /></a>
-  <a href="handbook/screenshots/09-answer.png"><img src="https://img.shields.io/badge/VIEW-ARCHIVE%20Q%26A-1D4ED8?style=flat-square" alt="Archive Q&A" /></a>
+  <a href="docs/screenshots-v3/01-welcome-en.png"><img src="https://img.shields.io/badge/VIEW-WELCOME-0F766E?style=flat-square" alt="Welcome" /></a>
+  <a href="docs/screenshots-v3/07-settings-en.png"><img src="https://img.shields.io/badge/VIEW-SETTINGS-115E59?style=flat-square" alt="Settings" /></a>
+  <a href="docs/screenshots-v3/09-endpoint-editor-en.png"><img src="https://img.shields.io/badge/VIEW-ENDPOINT%20EDITOR-1D4ED8?style=flat-square" alt="Endpoint editor" /></a>
+  <a href="docs/screenshots-v3/13-home-ru-dark.png"><img src="https://img.shields.io/badge/VIEW-%D0%A2%D0%81%D0%9C%D0%9D%D0%90%D0%AF%20%D0%A0%D0%A3%D0%A1%D0%A1%D0%9A%D0%90%D0%AF-111827?style=flat-square" alt="Dark Russian home" /></a>
 </p>
 
 ---
@@ -161,7 +164,7 @@ intent router and the gateway live there.
 ```bash
 cd app-v2
 ./gradlew assembleDebug          # debug APK
-./gradlew test                   # 230 JVM tests
+./gradlew test                   # 292 JVM tests
 ./gradlew :app:lintDebug         # 0 errors
 ```
 
@@ -182,7 +185,7 @@ python sim-v2/run_harness.py                      # 40 loopback checks
 | Path | What is inside |
 |---|---|
 | 🏠 **`handbook/`** | Public docs: build guide, wiring, assembly, bench checklist, BOM, BLE protocol, app setup, threat model, screenshots |
-| 📱 **`app-v2/`** | Kotlin Android app: protocol, BLE, foreground service, five-screen Material 3 UI, Room archive, gateway, cloud settings, offline sync |
+| 📱 **`app-v2/`** | Kotlin Android app: protocol, BLE, foreground services, Compose v3 UI, Room archive, gateway, cloud settings, reminders, local MCP, offline sync |
 | 🧠 **`firmware-v2/`** | ESP32-S3 NimBLE firmware: transport-abstracted core, host tests, three build variants, offline ADPCM ring |
 | 🧊 **`enclosure/v2/`** | Parametric 55 × 32 × 18 mm case, exported STL/STEP and sliced 3MF print projects |
 | 🖼️ **`renders/v2/`** | Renders of the actual exported geometry |
@@ -197,9 +200,9 @@ python sim-v2/run_harness.py                      # 40 loopback checks
 |---|---|
 | 🧊 **Case v2** — 55 × 32 × 18 mm | ✅ Released — STL/STEP and print projects |
 | 🧠 **Firmware** — BLE, offline ring, privacy LED | ✅ Built and host-tested — 831 checks |
-| 📱 **Android app** — UI, archive, gateway, cloud, sync | ✅ Software complete — 230 JVM + 12 platform tests |
+| 📱 **Android app** — UI, archive, gateway, cloud, sync, MCP | ✅ Software complete — 292 JVM + 39 platform tests |
 | 🔁 **Loopback harness** | ✅ 40 / 40 checks |
-| 🎨 **UI** | ✅ Five screens, dark mode, Russian-first, screenshots |
+| 🎨 **UI** | ✅ Compose v3, four tabs, EN/RU, light/dark, 16 screenshots |
 | 🔌 **Real radio / mic / battery / print** | ⏳ Physical bench pending |
 | ☁️ **Real provider** | ⏳ Local OpenAI-compatible stub only |
 
