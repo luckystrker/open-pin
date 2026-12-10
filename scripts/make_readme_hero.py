@@ -1,122 +1,127 @@
-"""Compose the README hero image from real emulator screenshots.
+#!/usr/bin/env python3
+"""Compose handbook/brand/hero.png from the Blender dark product shot.
 
-Run after `scripts/capture_app.py` has produced the screenshots:
+The pin is rendered by renders/blender/render_pin.py on a dark studio sweep:
+    blender --background --factory-startup \
+        --python renders/blender/render_pin.py -- --only dark
 
-    python scripts/make_readme_hero.py
+This script only sets the type. It never draws or invents the product.
 """
 from pathlib import Path
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+
+from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
-SHOTS = ROOT / "handbook/screenshots"
-OUT = ROOT / "handbook/brand/hero.png"
-W, H = 2400, 1100
+SRC = ROOT / "renders" / "blender" / "out" / "pin_dark_hero.png"
+OUT = ROOT / "handbook" / "brand" / "hero.png"
+FONTS = ROOT / "app-v2" / "ui" / "src" / "main" / "res" / "font"
+F_BOLD = FONTS / "commissioner_bold.ttf"
+F_SEMI = FONTS / "commissioner_semibold.ttf"
+F_MED = FONTS / "commissioner_medium.ttf"
+F_MONO = FONTS / "ibm_plex_mono.ttf"
+
+PAPER = (245, 245, 241)
+MUTED = (167, 174, 176)
+DIM = (99, 107, 112)
+RED = (255, 90, 78)
+INK = (12, 15, 16)
 
 
-def font(name, size):
-    for candidate in (Path(r"C:\Windows\Fonts") / name, Path(name)):
-        if candidate.exists():
-            return ImageFont.truetype(str(candidate), size)
-    return ImageFont.load_default()
+def font(path: Path, size: int) -> ImageFont.FreeTypeFont:
+    return ImageFont.truetype(str(path), size)
 
 
-def gradient():
-    img = Image.new("RGB", (W, H))
-    top = (4, 31, 29)
-    bottom = (15, 118, 110)
-    for y in range(H):
-        t = y / (H - 1)
-        c = tuple(int(top[i] + (bottom[i] - top[i]) * t) for i in range(3))
-        draw = ImageDraw.Draw(img)
-        draw.line([(0, y), (W, y)], fill=c)
-    # soft radial glow in the upper right
-    glow = Image.new("L", (W, H), 0)
-    gd = ImageDraw.Draw(glow)
-    gd.ellipse([1450, -350, 2650, 850], fill=90)
-    glow = glow.filter(ImageFilter.GaussianBlur(220))
-    mint = Image.new("RGB", (W, H), (94, 234, 212))
-    img = Image.composite(mint, img, glow.point(lambda v: int(v * 0.45)))
-    return img
-
-
-def rounded_phone(path, height):
-    shot = Image.open(path).convert("RGBA")
-    width = int(shot.width * height / shot.height)
-    shot = shot.resize((width, height), Image.LANCZOS)
-    radius = int(width * 0.11)
-    mask = Image.new("L", (width, height), 0)
-    ImageDraw.Draw(mask).rounded_rectangle([0, 0, width - 1, height - 1], radius, fill=255)
-    body = Image.new("RGBA", (width + 12, height + 12), (0, 0, 0, 0))
-    ImageDraw.Draw(body).rounded_rectangle(
-        [0, 0, body.width - 1, body.height - 1], radius + 6, fill=(255, 255, 255, 230)
-    )
-    body.paste(shot, (6, 6), mask)
-    return body
-
-
-def add_shadow(base, card, xy, angle):
-    pad = 80
-    shadow = Image.new("RGBA", (card.width + pad * 2, card.height + pad * 2), (0, 0, 0, 0))
-    alpha = card.split()[-1]
-    shape = Image.new("RGBA", card.size, (0, 0, 0, 0))
-    shape.putalpha(alpha.point(lambda v: int(v * 0.55)))
-    shadow.paste(shape, (pad, pad), shape)
-    shadow = shadow.filter(ImageFilter.GaussianBlur(26)).rotate(angle, resample=Image.BICUBIC, expand=True)
-    base.alpha_composite(shadow, (xy[0] - shadow.width // 2 + card.width // 2,
-                                  xy[1] - shadow.height // 2 + card.height // 2))
+def tracked(draw, xy, text, f, fill, tracking):
+    """Draw uppercase type with manual letter spacing."""
+    x, y = xy
+    for ch in text:
+        draw.text((x, y), ch, font=f, fill=fill)
+        x += draw.textlength(ch, font=f) + tracking
 
 
 def main():
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    img = gradient().convert("RGBA")
+    if not SRC.exists():
+        raise SystemExit(
+            f"missing {SRC}; render it with:\n"
+            "  blender --background --factory-startup "
+            "--python renders/blender/render_pin.py -- --only dark"
+        )
+    img = Image.open(SRC).convert("RGBA")
     draw = ImageDraw.Draw(img)
+    w, h = img.size
+    scale = w / 2400.0
 
-    # decorative dot grid
-    for y in range(110, 1040, 34):
-        for x in range(80, 820, 34):
-            draw.ellipse([x, y, x + 3, y + 3], fill=(94, 234, 212, 50))
+    # a quiet vertical rule between the type and the pin
+    x_rule = int(1090 * scale)
+    draw.rectangle([x_rule, 160 * scale, x_rule + 2 * scale, 1040 * scale],
+                   fill=(34, 40, 42))
+    draw.rectangle([x_rule, 160 * scale, x_rule + 2 * scale, 220 * scale],
+                   fill=RED)
 
-    # left copy
-    draw.rounded_rectangle([120, 220, 640, 278], 29, outline=(94, 234, 212, 180), width=2)
-    draw.text((145, 234), "OPEN-SOURCE WEARABLE AI SECRETARY",
-              font=font("segoeuib.ttf", 22), fill=(204, 251, 241))
+    # eyebrow
+    dot_r = 5 * scale
+    cy = 120 * scale
+    draw.ellipse([120 * scale - dot_r, cy - dot_r,
+                  120 * scale + dot_r, cy + dot_r], fill=RED)
+    tracked(draw, (150 * scale, cy - 12 * scale),
+            "OPEN-SOURCE · LOCAL-FIRST · WEARABLE",
+            font(F_SEMI, int(23 * scale)), MUTED, 2.4 * scale)
 
-    draw.text((112, 330), "open-pin", font=font("segoeuib.ttf", 190),
-              fill=(250, 250, 249))
-    draw.text((120, 540), "Record. Transcribe. Remember.",
-              font=font("segoeui.ttf", 56), fill=(204, 251, 241))
-    draw.text((120, 612), "Ask. Automate.",
-              font=font("segoeui.ttf", 56), fill=(204, 251, 241))
-    draw.text((122, 720), "A BLE pendant that turns your phone into the hub:",
-              font=font("segoeui.ttf", 30), fill=(153, 246, 228))
-    draw.text((122, 764), "your keys, your archive, your agents.",
-              font=font("segoeui.ttf", 30), fill=(153, 246, 228))
+    # wordmark
+    title = font(F_BOLD, int(220 * scale))
+    draw.text((112 * scale, 430 * scale), "open-pin", font=title,
+              fill=PAPER, anchor="ls")
 
-    draw.rounded_rectangle([122, 860, 470, 924], 32, fill=(4, 47, 46, 190))
-    draw.text((150, 876), "Pendant  →  Phone  →  Your cloud",
-              font=font("segoeuib.ttf", 24), fill=(94, 234, 212))
+    # tagline
+    tag = font(F_SEMI, int(66 * scale))
+    draw.text((118 * scale, 565 * scale), "Your conversations,",
+              font=tag, fill=PAPER, anchor="ls")
+    draw.text((118 * scale, 640 * scale), "remembered.",
+              font=tag, fill=PAPER, anchor="ls")
 
-    # fan of real screens
-    specs = [
-        ("02-device-connected.png", 740, (1215, 610), -7),
-        ("03-capture.png", 760, (1510, 585), -2.5),
-        ("05-archive.png", 760, (1805, 580), 2.5),
-        ("10-confirmation.png", 740, (2095, 610), 7),
-    ]
-    for name, height, center, angle in specs:
-        card = rounded_phone(SHOTS / name, height).rotate(angle, resample=Image.BICUBIC, expand=True)
-        add_shadow(img, card, center, angle)
-        img.alpha_composite(card, (center[0] - card.width // 2, center[1] - card.height // 2))
+    # what it is
+    draw.text((120 * scale, 720 * scale),
+              "A clip-on AI secretary for your conversations.",
+              font=font(F_MED, int(34 * scale)), fill=PAPER, anchor="ls")
 
-    # fade the bottom edge into the surface colour
-    fade = Image.new("RGBA", (W, 120), (0, 0, 0, 0))
-    for y in range(120):
-        alpha = int(210 * (y / 119))
-        ImageDraw.Draw(fade).line([(0, y), (W, y)], fill=(12, 10, 9, alpha))
-    img.alpha_composite(fade, (0, H - 120))
+    # how it works
+    body = font(F_MED, int(26 * scale))
+    draw.text((120 * scale, 780 * scale),
+              "Press the pin. The phone writes it down, keeps the archive,",
+              font=body, fill=MUTED, anchor="ls")
+    draw.text((120 * scale, 815 * scale),
+              "and answers with sources.",
+              font=body, fill=MUTED, anchor="ls")
 
+    # flow line
+    flow_f = font(F_MONO, int(22 * scale))
+    flow_y = 935 * scale
+    draw.rectangle([120 * scale, flow_y - 16 * scale,
+                    122 * scale, flow_y + 6 * scale], fill=RED)
+    draw.text((140 * scale, flow_y), "PIN", font=flow_f, fill=PAPER, anchor="ls")
+    x = 140 * scale + draw.textlength("PIN", font=flow_f) + 16 * scale
+    for label in ("→", "PHONE", "→", "YOUR CLOUD"):
+        f = flow_f
+        color = RED if label == "→" else PAPER
+        draw.text((x, flow_y), label, font=f, fill=color, anchor="ls")
+        x += draw.textlength(label, font=f) + 16 * scale
+
+    # dimensions
+    draw.text((120 * scale, 1020 * scale),
+              "55 × 32 × 18 MM   ·   BLE 5   ·   500 MAH   ·   10.9 MIN OFFLINE",
+              font=font(F_MONO, int(22 * scale)), fill=MUTED, anchor="ls")
+
+    # a nearly invisible bottom fade, to match the paper in the README
+    fade = Image.new("RGBA", (w, int(60 * scale)), (0, 0, 0, 0))
+    fd = ImageDraw.Draw(fade)
+    for y in range(fade.height):
+        a = int(70 * y / max(1, fade.height - 1))
+        fd.line([(0, y), (w, y)], fill=(*INK, a))
+    img.alpha_composite(fade, (0, h - fade.height))
+
+    OUT.parent.mkdir(parents=True, exist_ok=True)
     img.convert("RGB").save(OUT, optimize=True)
-    print(OUT)
+    print("wrote", OUT)
 
 
 if __name__ == "__main__":

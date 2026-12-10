@@ -14,9 +14,12 @@ to build, flash, pair and use the device.
 | [App setup](app-setup.md) | Building the app, pairing, screens, provider, language, troubleshooting |
 | [AI access over MCP](mcp.md) | Local server, token, client setup, tools, limits and security |
 | [Privacy and threat model](privacy-and-threat-model.md) | What is protected, what is not, and the honest limits |
+| [Product renders](../renders/blender/README.md) | Blender scene, materials, commands and the final pin images |
 
 The visual system is documented in [DESIGN.md](../DESIGN.md); current captures
-are in [docs/screenshots-v3](../docs/screenshots-v3/).
+are in [docs/screenshots-v3](../docs/screenshots-v3/), and the Blender product
+renders are in [renders/blender](../renders/blender/).
 
-The engineering documents that drive the stages (specification, review notes,
-verification report) are internal and are not published.
+The older stage specifications, review notes and test reports are internal; the
+current v3 [verification](../docs/verification-v3.md) and
+[decomposition](../docs/app-v3-decomposition.md) notes are published.
