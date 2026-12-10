@@ -22,17 +22,23 @@ object Format {
     fun dayLabel(ms: Long): String =
         Instant.ofEpochMilli(ms)
             .atZone(ZoneId.systemDefault())
-            .format(DateTimeFormatter.ofPattern("EEE, MMM d", Locale.getDefault()))
+            .format(localizedPattern("EEE, MMM d", "EEE, d MMM"))
 
     fun fullDate(ms: Long): String =
         Instant.ofEpochMilli(ms)
             .atZone(ZoneId.systemDefault())
-            .format(DateTimeFormatter.ofPattern("EEEE, MMMM d", Locale.getDefault()))
+            .format(localizedPattern("EEEE, MMMM d", "EEEE, d MMMM"))
 
     fun dateTime(ms: Long): String =
         Instant.ofEpochMilli(ms)
             .atZone(ZoneId.systemDefault())
-            .format(DateTimeFormatter.ofPattern("MMM d, HH:mm", Locale.getDefault()))
+            .format(localizedPattern("MMM d, HH:mm", "d MMM, HH:mm"))
+
+    private fun localizedPattern(english: String, russian: String): DateTimeFormatter =
+        DateTimeFormatter.ofPattern(
+            if (Locale.getDefault().language == "ru") russian else english,
+            Locale.getDefault(),
+        )
 
     /** `m:ss`, or `h:mm:ss` past an hour. */
     fun duration(ms: Long): String {

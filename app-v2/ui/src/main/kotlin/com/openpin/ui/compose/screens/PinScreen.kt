@@ -61,6 +61,7 @@ fun PinScreen(
     vm: AppViewModel,
     onTab: (String) -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenAgents: () -> Unit,
     onOpenSync: () -> Unit,
     onOpenPairing: () -> Unit,
 ) {
@@ -71,8 +72,10 @@ fun PinScreen(
     val deviceInfo by vm.deviceInfo.collectAsStateWithLifecycle()
     val mcp by vm.mcpState.collectAsStateWithLifecycle()
     val calls by vm.mcpCalls.collectAsStateWithLifecycle()
+    val tokenPresent by vm.tokenPresent.collectAsStateWithLifecycle()
     val clipboard = LocalClipboardManager.current
     var confirmRotate by remember { mutableStateOf(false) }
+    var confirmForgetToken by remember { mutableStateOf(false) }
     val copiedMessage = stringResource(R.string.notice_mcp_setup_copied)
     val notRunningMessage = stringResource(R.string.notice_mcp_not_running)
 
@@ -96,9 +99,11 @@ fun PinScreen(
                     model = deviceInfo?.second,
                     firmware = deviceInfo?.third,
                     batteryVoltageMv = status?.batteryMv,
+                    hasToken = tokenPresent,
                     onPair = onOpenPairing,
                     onSync = onOpenSync,
                     onDisconnect = vm::disconnect,
+                    onProvisionToken = vm::provisionToken,
                 )
             }
             item {
@@ -215,6 +220,16 @@ fun PinScreen(
                         title = stringResource(R.string.pin_settings),
                         onClick = onOpenSettings,
                     )
+                    BSettingsRow(
+                        title = stringResource(R.string.pin_agents),
+                        onClick = onOpenAgents,
+                    )
+                    if (tokenPresent) {
+                        BSettingsRow(
+                            title = stringResource(R.string.action_forget_token),
+                            onClick = { confirmForgetToken = true },
+                        )
+                    }
                 }
             }
         }
@@ -235,6 +250,20 @@ fun PinScreen(
             onDismiss = { confirmRotate = false },
         )
     }
+    if (confirmForgetToken) {
+        BConfirmDialog(
+            title = stringResource(R.string.token_forget_confirm_title),
+            message = stringResource(R.string.token_forget_confirm_message),
+            confirm = stringResource(R.string.action_forget_token),
+            dismiss = stringResource(R.string.action_cancel),
+            destructive = true,
+            onConfirm = {
+                confirmForgetToken = false
+                vm.forgetToken()
+            },
+            onDismiss = { confirmForgetToken = false },
+        )
+    }
 }
 
 @Composable
@@ -246,9 +275,11 @@ private fun DeviceCard(
     model: String?,
     firmware: String?,
     batteryVoltageMv: Int?,
+    hasToken: Boolean,
     onPair: () -> Unit,
     onSync: () -> Unit,
     onDisconnect: () -> Unit,
+    onProvisionToken: () -> Unit,
 ) {
     val colors = LocalBColors.current
     val connected = phase == PinGattClient.Phase.READY || phase == PinGattClient.Phase.DEGRADED
@@ -320,6 +351,13 @@ private fun DeviceCard(
             }
         }
         Spacer(Modifier.height(BSpacing.sm))
+        if (connected && !hasToken) {
+            com.openpin.ui.compose.design.BPrimaryButton(
+                text = stringResource(R.string.pin_provision_token),
+                onClick = onProvisionToken,
+            )
+            Spacer(Modifier.height(BSpacing.sm))
+        }
         if (!connected) {
             Text(
                 stringResource(R.string.pin_pair_hint),

@@ -492,6 +492,69 @@
     <string name="validation_header">Укажите имя заголовка</string>
     <string name="endpoint_name_placeholder">Например, Настольная лампа</string>
 
+    <!-- welcome -->
+    <string name="welcome_kicker">Локальный голосовой архив</string>
+    <string name="welcome_title">Ваши разговоры остаются с вами.</string>
+    <string name="welcome_body">open-pin записывает только когда вы нажимаете кнопку пина. Телефон хранит транскрипт, карточки, задачи и память.</string>
+    <string name="welcome_step1_title">Нажмите пин</string>
+    <string name="welcome_step1_body">Короткое нажатие — диктовка. Длинное — команда агенту. Телефон никогда не включает микрофон.</string>
+    <string name="welcome_step2_title">Телефон записывает</string>
+    <string name="welcome_step2_body">Речь становится транскриптом и карточкой с решениями, задачами и предложенной памятью. Читает ваш провайдер.</string>
+    <string name="welcome_step3_title">Спрашивайте когда угодно</string>
+    <string name="welcome_step3_body">Ищите по архиву или задавайте вопрос. Каждый ответ ссылается на запись, откуда он взят.</string>
+    <string name="welcome_privacy">Запись начинается только с пина. Аудио хранится в приватном хранилище приложения. Транскрипты уходят только настроенному провайдеру.</string>
+    <string name="welcome_connect">Подключить пин</string>
+    <string name="welcome_skip">У меня уже есть пин</string>
+
+    <!-- agents and commands -->
+    <string name="agents_title">Агенты и команды</string>
+    <string name="agents_subtitle">Webhook\'и и совместимые агенты</string>
+    <string name="agents_intro">Голосовая команда может уйти в webhook или OpenAI-совместимого агента. Политика подтверждения выбирается для endpoint\'а; команды с подтверждением в приложении всё равно блокируются.</string>
+    <string name="endpoint_empty_title">Пока нет endpoint\'ов</string>
+    <string name="command_empty_title">Пока нет команд</string>
+    <string name="endpoint_section_basics">Основное</string>
+    <string name="endpoint_section_target">Куда отправлять</string>
+    <string name="endpoint_agent_uses_provider_key">Вызовы агента используют ключ AI-провайдера из настроек.</string>
+    <string name="endpoint_agent_provider_missing">Настройте AI-провайдера, иначе агент не сможет ответить.</string>
+    <string name="field_type">Тип</string>
+    <string name="endpoint_missing_title">Endpoint не найден</string>
+    <string name="endpoint_missing_body">Он удалён или ссылка устарела.</string>
+    <string name="command_missing_title">Команда не найдена</string>
+    <string name="command_missing_body">Запись истории удалена.</string>
+    <string name="command_transcript">Распознанная речь</string>
+    <string name="command_args">Аргументы</string>
+    <string name="command_transcript_empty">Транскрипт не сохранён.</string>
+    <string name="command_audit_empty">Записей аудита пока нет.</string>
+    <string name="audit_action_submitted">отправлено</string>
+    <string name="audit_action_confirm_decision">решение подтверждения</string>
+    <string name="audit_action_cancelled">отменено</string>
+    <string name="audit_action_dispatch">отправка</string>
+    <string name="audit_action_dry_run">dry-run</string>
+    <string name="audit_action_rejected">отклонено</string>
+    <string name="audit_action_retry">повтор</string>
+    <string name="audit_outcome_accepted">принято</string>
+    <string name="audit_outcome_rejected">отклонено</string>
+    <string name="audit_outcome_cancelled">отменено</string>
+    <string name="audit_outcome_timeout">таймаут</string>
+    <string name="audit_outcome_unknown_endpoint">endpoint не настроен</string>
+    <string name="audit_outcome_queue_full">очередь заполнена</string>
+    <string name="audit_outcome_requested">запрошено</string>
+    <string name="audit_outcome_request_error">ошибка запроса</string>
+    <string name="audit_outcome_simulated">симуляция</string>
+    <string name="audit_outcome_network">ошибка сети</string>
+    <string name="audit_outcome_http_error">ошибка HTTP</string>
+    <string name="audit_outcome_success">успех</string>
+    <string name="audit_outcome_expired">истекло</string>
+    <string name="audit_outcome_ok">ок</string>
+    <string name="audit_outcome_failed">ошибка</string>
+    <string name="audit_outcome_policy_app">подтверждение в приложении</string>
+    <string name="audit_outcome_policy_voice">подтверждение на пине</string>
+    <string name="audit_outcome_policy_none">без подтверждения</string>
+    <string name="audit_outcome_app_cancel">отменено в приложении</string>
+    <string name="audit_outcome_device_cancel">отменено на пине</string>
+    <string name="audit_outcome_user_cancel">отменено пользователем</string>
+    <string name="audit_outcome_device_disconnected">пин отключён</string>
+
     <!-- legacy settings strings -->
     <string name="section_cloud">Облачный провайдер</string>
     <string name="cloud_hint">OpenAI-совместимый endpoint. Ключ хранится в Android Keystore и никогда не уходит на пин.</string>

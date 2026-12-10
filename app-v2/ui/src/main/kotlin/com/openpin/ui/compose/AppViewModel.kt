@@ -49,6 +49,7 @@ data class ProviderSettings(
     val sttCapability: String,
     val maskedKey: String,
     val configured: Boolean,
+    val apiKeyRef: String,
 )
 
 /**
@@ -86,6 +87,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     val status: StateFlow<Op2Status.Status?> = PinLinkManager.status
     val deviceInfo = PinLinkManager.deviceInfo
     val battery: StateFlow<Int> = PinLinkManager.battery
+
+    private val _tokenPresent = MutableStateFlow(PinLinkManager.hasToken())
+    val tokenPresent: StateFlow<Boolean> = _tokenPresent.asStateFlow()
 
     private val _pins = MutableStateFlow<List<DiscoveredPin>>(emptyList())
     val pins: StateFlow<List<DiscoveredPin>> = _pins.asStateFlow()
@@ -128,6 +132,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         hub?.endpoints ?: MutableStateFlow(emptyList())
     val commands: StateFlow<List<Command>> =
         hub?.commands ?: MutableStateFlow(emptyList())
+    val commandsLoaded: StateFlow<Boolean> =
+        hub?.commandsLoaded ?: MutableStateFlow(true)
     val pendingConfirm: StateFlow<Command?> =
         hub?.pendingConfirm ?: MutableStateFlow(null)
     val dryRun: StateFlow<Boolean> =
@@ -197,7 +203,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         prefs.welcomeSeen = true
     }
 
-    fun hasToken(): Boolean = PinLinkManager.hasToken()
+    fun hasToken(): Boolean = _tokenPresent.value
 
     // ------------------------------------------------------------- scanning
     fun startScan() {
@@ -236,6 +242,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     fun provisionToken() {
         val token = PinLinkManager.provisionToken()
+        _tokenPresent.value = PinLinkManager.hasToken()
         _messages.tryEmit(
             if (token == null) {
                 UiNotice(getString(R.string.notice_token_failed), error = true)
@@ -247,6 +254,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     fun forgetToken() {
         PinLinkManager.clearToken()
+        _tokenPresent.value = false
         _messages.tryEmit(UiNotice(getString(R.string.notice_token_forgotten)))
     }
 
@@ -346,6 +354,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             sttCapability = store?.sttCapability ?: "batch",
             maskedKey = store?.maskedKey().orEmpty(),
             configured = store?.isConfigured == true,
+            apiKeyRef = store?.apiKeyRef.orEmpty(),
         )
     }
 
@@ -471,6 +480,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     fun maskedEndpointSecret(endpoint: Endpoint): String =
         hub?.maskedEndpointSecret(endpoint).orEmpty()
+
+    fun maskedSecret(ref: String?): String = hub?.maskedSecret(ref).orEmpty()
 
     fun endpoint(id: String?): Endpoint? = endpoints.value.firstOrNull { it.id == id }
 

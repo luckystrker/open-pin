@@ -730,11 +730,22 @@ class HubServices(private val context: Context) {
     }
 
     fun maskedEndpointSecret(endpoint: Endpoint): String =
-        cloudConfig.maskedNamedSecret(endpoint.auth?.tokenRef)
+        when (endpoint.auth?.type) {
+            com.openpin.protocol.gateway.AuthType.BASIC ->
+                cloudConfig.maskedNamedSecret(endpoint.auth?.passwordRef)
+            else ->
+                cloudConfig.maskedNamedSecret(endpoint.auth?.tokenRef)
+        }
+
+    /** Mask for a write-only endpoint secret reference. */
+    fun maskedSecret(ref: String?): String = cloudConfig.maskedNamedSecret(ref)
 
     // -------------------------------------------------------------- gateway
     private val _commands = MutableStateFlow<List<Command>>(emptyList())
     val commands: StateFlow<List<Command>> = _commands.asStateFlow()
+
+    private val _commandsLoaded = MutableStateFlow(false)
+    val commandsLoaded: StateFlow<Boolean> = _commandsLoaded.asStateFlow()
 
     private val _pendingConfirm = MutableStateFlow<Command?>(null)
     val pendingConfirm: StateFlow<Command?> = _pendingConfirm.asStateFlow()
@@ -752,6 +763,7 @@ class HubServices(private val context: Context) {
             _commands.value = withContext(Dispatchers.IO) {
                 archive.recentCommands().map { it.toModel() }
             }
+            _commandsLoaded.value = true
         }
     }
 

@@ -11,8 +11,17 @@ Product: [`PRODUCT.md`](../PRODUCT.md) · UI direction: **B · On air (refined)*
 | M1 — data v3, smart parser, analysis service, MCP data source | ✅ backend done | DB v3 migration, `SmartAnalysisService`, parser tests; Compose screens next |
 | M3 — MCP core, HTTP server, Android foreground service, token, audit | ✅ backend done | JVM tests; device `initialize`, `tools/list`, `tools/call`, health, 401 auth verified over adb |
 | M2 — Memory UI, Assistant UI, reminders, archive chat | ✅ done | Compose Memory/Assistant/Pin/Settings/Pairing/Sync; chat + reminder tests; 3-round gate below |
-| M4 — Welcome, Agents & commands, Pin/Settings links, feature parity | ⏳ next | — |
+| M4 — Welcome, Agents & commands, Pin/Settings links, feature parity | ✅ done | Welcome, Agents/endpoint/command screens; 3-round gate below |
 | M5 — Compose cutover, accessibility, motion, screenshots, docs | ⏳ next | — |
+
+### M4 review log (3-round gate)
+
+| Round | Verdict | Result |
+|---|---|---|
+| 1 | CHANGES REQUESTED | P1 tab back stack, Welcome language persistence, old-command retry countdown fixed; token state, secret warning, audit labels, onboarding order, loading states, endpoint names, date order fixed |
+| 2 | APPROVED WITH FOLLOW-UPS | Tab state preservation, policy/cancel audit outcomes, dialog endpoint name, auth-type-aware secret mask; all fixed with tests |
+| 3 | CHANGES REQUESTED | Tab-state fix was missing from the tree; restored with `saveState`/`restoreState` and a 40-memory scroll-restoration test |
+| 3·verify | **APPROVED FOR STAGE** | Scroll position reproduced on emulator; 8 UI, 3 app, 9 BLE, 18 archive instrumented tests; 327 JVM tests; lint 0 errors |
 
 ### M2 review log (3-round gate)
 

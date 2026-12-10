@@ -45,6 +45,7 @@ import com.openpin.ui.compose.design.LocalBColors
 fun SettingsScreen(
     vm: AppViewModel,
     onBack: () -> Unit,
+    onOpenAgents: () -> Unit,
     onLanguageSelected: (String) -> Unit,
 ) {
     val colors = LocalBColors.current
@@ -267,6 +268,21 @@ fun SettingsScreen(
                             onClick = { vm.setTheme("dark") },
                         )
                     }
+                }
+            }
+            item {
+                Column(Modifier.padding(horizontal = BSpacing.screen)) {
+                    BSectionHeader(title = stringResource(R.string.settings_agents))
+                    Text(
+                        stringResource(R.string.settings_agents_hint),
+                        style = BType.caption,
+                        color = colors.muted,
+                    )
+                    Spacer(Modifier.height(BSpacing.sm))
+                    BSettingsRow(
+                        title = stringResource(R.string.settings_open_agents),
+                        onClick = onOpenAgents,
+                    )
                 }
             }
             item {

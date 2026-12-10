@@ -11,7 +11,6 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -20,7 +19,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -34,6 +32,10 @@ import com.openpin.ui.compose.design.BConfirmDialog
 import com.openpin.ui.compose.design.LocalBColors
 import com.openpin.ui.compose.design.OpenPinTheme
 import com.openpin.ui.compose.screens.AssistantScreen
+import com.openpin.ui.compose.screens.AgentsScreen
+import com.openpin.ui.compose.screens.CommandConfirmationDialog
+import com.openpin.ui.compose.screens.CommandDetailScreen
+import com.openpin.ui.compose.screens.EndpointEditorScreen
 import com.openpin.ui.compose.screens.HomeScreen
 import com.openpin.ui.compose.screens.MemoryDetailScreen
 import com.openpin.ui.compose.screens.MemoryScreen
@@ -43,9 +45,12 @@ import com.openpin.ui.compose.screens.RecordingDetailScreen
 import com.openpin.ui.compose.screens.RecordingsScreen
 import com.openpin.ui.compose.screens.SettingsScreen
 import com.openpin.ui.compose.screens.SyncScreen
+import com.openpin.ui.compose.screens.WelcomeScreen
+import com.openpin.ui.compose.screens.NEW_ENDPOINT
 import kotlinx.coroutines.delay
 
 object Routes {
+    const val WELCOME = "welcome"
     const val HOME = "home"
     const val RECORDINGS = "recordings"
     const val MEMORY = "memory"
@@ -56,11 +61,16 @@ object Routes {
     const val SETTINGS = "settings"
     const val PAIRING = "pairing"
     const val SYNC = "sync"
+    const val AGENTS = "agents"
+    const val AGENT_EDITOR = "agents/{id}"
+    const val COMMAND = "commands/{id}"
 
     val TABS = setOf(HOME, RECORDINGS, MEMORY, PIN)
 
     fun recording(id: String) = "recording/$id"
     fun memory(id: String) = "memory/$id"
+    fun agentEditor(id: String) = "agents/$id"
+    fun command(id: String) = "commands/$id"
 }
 
 /**
@@ -78,6 +88,7 @@ fun OpenPinApp(
     val theme by vm.theme.collectAsStateWithLifecycle()
     val configured by vm.cloudConfigured.collectAsStateWithLifecycle()
     val pendingConfirm by vm.pendingConfirm.collectAsStateWithLifecycle()
+    val endpoints by vm.endpoints.collectAsStateWithLifecycle()
 
     val dark = when (theme) {
         "dark" -> true
@@ -140,31 +151,14 @@ fun OpenPinApp(
 
         val confirm = pendingConfirm
         if (confirm != null && confirm.policy == ConfirmationPolicy.APP) {
-            var remaining by remember(confirm.id) { mutableLongStateOf(60) }
-            LaunchedEffect(confirm.id) {
-                while (remaining > 0) {
-                    val left = ((confirm.createdAtMs + 60_000L - System.currentTimeMillis()) / 1000)
-                        .coerceAtLeast(0)
-                    remaining = left
-                    if (left <= 0) {
-                        vm.cancelPending()
-                        break
-                    }
-                    delay(1_000)
-                }
-            }
-            BConfirmDialog(
-                title = stringResource(R.string.confirm_title),
-                message = stringResource(
-                    R.string.confirm_body,
-                    confirm.utterance,
-                    confirm.endpointId.orEmpty(),
-                    remaining,
-                ),
-                confirm = stringResource(R.string.action_confirm),
-                dismiss = stringResource(R.string.action_cancel),
-                onConfirm = { vm.confirmPending() },
-                onDismiss = { vm.cancelPending() },
+            CommandConfirmationDialog(
+                command = confirm,
+                endpointName = endpoints
+                    .firstOrNull { it.id == confirm.endpointId }
+                    ?.name
+                    ?.takeIf { it.isNotBlank() },
+                onConfirm = vm::confirmPending,
+                onCancel = vm::cancelPending,
             )
         }
     }
@@ -176,7 +170,24 @@ private fun AppNavHost(
     nav: NavHostController,
     onLanguageSelected: (String) -> Unit,
 ) {
-    NavHost(navController = nav, startDestination = Routes.HOME) {
+    val start = if (vm.isWelcomeSeen() || vm.hasToken()) Routes.HOME else Routes.WELCOME
+    NavHost(navController = nav, startDestination = start) {
+        composable(Routes.WELCOME) {
+            WelcomeScreen(
+                vm = vm,
+                onConnect = {
+                    nav.navigate(Routes.PAIRING)
+                },
+                onSkip = {
+                    vm.completeWelcome()
+                    nav.navigate(Routes.HOME) {
+                        popUpTo(0) { inclusive = true }
+                        launchSingleTop = true
+                    }
+                },
+                onLanguageSelected = onLanguageSelected,
+            )
+        }
         composable(Routes.HOME) {
             HomeScreen(
                 vm = vm,
@@ -206,6 +217,7 @@ private fun AppNavHost(
                 vm = vm,
                 onTab = nav::navigateTab,
                 onOpenSettings = { nav.navigate(Routes.SETTINGS) },
+                onOpenAgents = { nav.navigate(Routes.AGENTS) },
                 onOpenSync = { nav.navigate(Routes.SYNC) },
                 onOpenPairing = { nav.navigate(Routes.PAIRING) },
             )
@@ -245,6 +257,7 @@ private fun AppNavHost(
             SettingsScreen(
                 vm = vm,
                 onBack = { nav.popBackStack() },
+                onOpenAgents = { nav.navigate(Routes.AGENTS) },
                 onLanguageSelected = onLanguageSelected,
             )
         }
@@ -253,25 +266,79 @@ private fun AppNavHost(
                 vm = vm,
                 onBack = { nav.popBackStack() },
                 onConnected = {
-                    nav.popBackStack(Routes.HOME, inclusive = false)
+                    vm.completeWelcome()
+                    nav.navigate(Routes.HOME) {
+                        popUpTo(0) { inclusive = true }
+                        launchSingleTop = true
+                    }
                 },
             )
         }
         composable(Routes.SYNC) {
             SyncScreen(vm = vm, onBack = { nav.popBackStack() })
         }
+        composable(Routes.AGENTS) {
+            AgentsScreen(
+                vm = vm,
+                onBack = { nav.popBackStack() },
+                onAddEndpoint = { nav.navigate(Routes.agentEditor(NEW_ENDPOINT)) },
+                onEditEndpoint = { nav.navigate(Routes.agentEditor(it)) },
+                onOpenCommand = { nav.navigate(Routes.command(it)) },
+            )
+        }
+        composable(
+            route = Routes.AGENT_EDITOR,
+            arguments = listOf(navArgument("id") { type = NavType.StringType }),
+        ) { entry ->
+            EndpointEditorScreen(
+                vm = vm,
+                endpointId = entry.arguments?.getString("id").orEmpty(),
+                onBack = { nav.popBackStack() },
+            )
+        }
+        composable(
+            route = Routes.COMMAND,
+            arguments = listOf(navArgument("id") { type = NavType.StringType }),
+        ) { entry ->
+            CommandDetailScreen(
+                vm = vm,
+                commandId = entry.arguments?.getString("id").orEmpty(),
+                onBack = { nav.popBackStack() },
+            )
+        }
     }
 }
 
 private fun NavHostController.navigateTab(route: String) {
+    val current = currentDestination?.route
     if (route == Routes.HOME) {
-        popBackStack(Routes.HOME, inclusive = false)
+        if (current != Routes.HOME) {
+            // Save the tab we are leaving so returning restores its scroll and state.
+            val hadHome = runCatching {
+                popBackStack(Routes.HOME, inclusive = false, saveState = true)
+            }.getOrDefault(false)
+            if (!hadHome) {
+                navigate(Routes.HOME) {
+                    popUpTo(0) { inclusive = true }
+                }
+            }
+        }
         return
     }
-    navigate(route) {
-        popUpTo(graph.findStartDestination().id) {
-            saveState = true
+    if (current == route) return
+    if (current == null || current !in Routes.TABS) {
+        // A detail/overlay is open: clear it before switching tabs.
+        val hadHome = runCatching {
+            popBackStack(Routes.HOME, inclusive = false)
+        }.getOrDefault(false)
+        if (!hadHome && current != Routes.HOME) {
+            navigate(Routes.HOME) {
+                popUpTo(0) { inclusive = true }
+            }
         }
+    }
+    navigate(route) {
+        popUpTo(Routes.HOME) { saveState = true }
         launchSingleTop = true
         restoreState = true
     }

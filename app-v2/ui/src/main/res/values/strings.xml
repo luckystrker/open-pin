@@ -492,6 +492,69 @@
     <string name="validation_header">Enter the header name</string>
     <string name="endpoint_name_placeholder">For example, Desk lamp</string>
 
+    <!-- welcome -->
+    <string name="welcome_kicker">Local-first voice archive</string>
+    <string name="welcome_title">Your conversations, remembered.</string>
+    <string name="welcome_body">open-pin records only when you press the pin. The phone keeps the transcript, cards, tasks and memory.</string>
+    <string name="welcome_step1_title">Press the pin</string>
+    <string name="welcome_step1_body">Short press starts a dictation. Long press sends a command to an agent. The phone never opens the microphone.</string>
+    <string name="welcome_step2_title">The phone writes it down</string>
+    <string name="welcome_step2_body">Speech becomes a transcript and a card with decisions, tasks and suggested memory. Your provider does the reading.</string>
+    <string name="welcome_step3_title">Ask any time</string>
+    <string name="welcome_step3_body">Search the archive or ask a question. Every answer cites the recording it came from.</string>
+    <string name="welcome_privacy">Recording starts only from the pin. Audio stays in app-private storage. Transcripts go only to the provider you configure.</string>
+    <string name="welcome_connect">Connect your pin</string>
+    <string name="welcome_skip">I already have a pin</string>
+
+    <!-- agents and commands -->
+    <string name="agents_title">Agents &amp; commands</string>
+    <string name="agents_subtitle">Webhooks and compatible agents</string>
+    <string name="agents_intro">A spoken command can reach a webhook or an OpenAI-compatible agent. Choose the confirmation policy per endpoint; the app still blocks every app-policy command.</string>
+    <string name="endpoint_empty_title">No endpoints yet</string>
+    <string name="command_empty_title">No commands yet</string>
+    <string name="endpoint_section_basics">Basics</string>
+    <string name="endpoint_section_target">Target</string>
+    <string name="endpoint_agent_uses_provider_key">Agent calls use the AI provider key from Settings.</string>
+    <string name="endpoint_agent_provider_missing">Configure the AI provider before this agent can answer.</string>
+    <string name="field_type">Type</string>
+    <string name="endpoint_missing_title">Endpoint not found</string>
+    <string name="endpoint_missing_body">It was deleted or the link is stale.</string>
+    <string name="command_missing_title">Command not found</string>
+    <string name="command_missing_body">The history entry was deleted.</string>
+    <string name="command_transcript">Spoken transcript</string>
+    <string name="command_args">Arguments</string>
+    <string name="command_transcript_empty">No transcript saved.</string>
+    <string name="command_audit_empty">No audit rows yet.</string>
+    <string name="audit_action_submitted">submitted</string>
+    <string name="audit_action_confirm_decision">confirmation decision</string>
+    <string name="audit_action_cancelled">cancelled</string>
+    <string name="audit_action_dispatch">dispatch</string>
+    <string name="audit_action_dry_run">dry-run</string>
+    <string name="audit_action_rejected">rejected</string>
+    <string name="audit_action_retry">retry</string>
+    <string name="audit_outcome_accepted">accepted</string>
+    <string name="audit_outcome_rejected">rejected</string>
+    <string name="audit_outcome_cancelled">cancelled</string>
+    <string name="audit_outcome_timeout">timeout</string>
+    <string name="audit_outcome_unknown_endpoint">endpoint not configured</string>
+    <string name="audit_outcome_queue_full">queue full</string>
+    <string name="audit_outcome_requested">requested</string>
+    <string name="audit_outcome_request_error">request error</string>
+    <string name="audit_outcome_simulated">simulated</string>
+    <string name="audit_outcome_network">network error</string>
+    <string name="audit_outcome_http_error">HTTP error</string>
+    <string name="audit_outcome_success">success</string>
+    <string name="audit_outcome_expired">expired</string>
+    <string name="audit_outcome_ok">ok</string>
+    <string name="audit_outcome_failed">failed</string>
+    <string name="audit_outcome_policy_app">confirmation in the app</string>
+    <string name="audit_outcome_policy_voice">confirmation on the pin</string>
+    <string name="audit_outcome_policy_none">no confirmation</string>
+    <string name="audit_outcome_app_cancel">cancelled in the app</string>
+    <string name="audit_outcome_device_cancel">cancelled on the pin</string>
+    <string name="audit_outcome_user_cancel">cancelled by the user</string>
+    <string name="audit_outcome_device_disconnected">pin disconnected</string>
+
     <!-- legacy settings strings -->
     <string name="section_cloud">AI provider</string>
     <string name="cloud_hint">An OpenAI-compatible endpoint. The key is stored in Android Keystore and never goes to the pin.</string>

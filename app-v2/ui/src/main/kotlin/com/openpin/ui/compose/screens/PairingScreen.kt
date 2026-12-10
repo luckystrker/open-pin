@@ -73,6 +73,7 @@ fun PairingScreen(
     val pins by vm.pins.collectAsStateWithLifecycle()
     val scanning by vm.scanning.collectAsStateWithLifecycle()
     val snapshot by vm.snapshot.collectAsStateWithLifecycle()
+    val tokenPresent by vm.tokenPresent.collectAsStateWithLifecycle()
     val bluetoothOn = remember { vm.bluetoothEnabled() }
     var permissionDenied by remember { mutableStateOf(!hasPairingPermissions(context)) }
     var connectingAddress by remember { mutableStateOf<String?>(null) }
@@ -228,7 +229,7 @@ fun PairingScreen(
                             )
                         }
                         Spacer(Modifier.height(BSpacing.md))
-                        if (!vm.hasToken()) {
+                        if (!tokenPresent) {
                             BPrimaryButton(
                                 text = stringResource(R.string.pin_provision_token),
                                 onClick = vm::provisionToken,

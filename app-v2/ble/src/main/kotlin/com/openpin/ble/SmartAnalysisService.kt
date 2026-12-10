@@ -259,7 +259,8 @@ class SmartAnalysisService(
         Json.write(JsonValue.Arr(values.map { JsonValue.Str(it) }))
 
     private fun formatDate(ms: Long): String {
-        val format = SimpleDateFormat("MMM d, HH:mm", Locale.getDefault())
+        val pattern = if (Locale.getDefault().language == "ru") "d MMM, HH:mm" else "MMM d, HH:mm"
+        val format = SimpleDateFormat(pattern, Locale.getDefault())
         format.timeZone = TimeZone.getDefault()
         return format.format(Date(ms))
     }

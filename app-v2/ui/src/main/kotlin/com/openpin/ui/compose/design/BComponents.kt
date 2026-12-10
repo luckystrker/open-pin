@@ -57,6 +57,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
@@ -163,6 +164,7 @@ private fun RowScope.BottomTab(
     Column(
         modifier = Modifier
             .weight(1f)
+            .testTag("tab_$route")
             .clickable { onSelect(route) }
             .padding(vertical = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -241,13 +243,20 @@ fun BSecondaryButton(
 }
 
 @Composable
-fun BTextButton(text: String, onClick: () -> Unit, enabled: Boolean = true) {
+fun BTextButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+) {
     val colors = LocalBColors.current
     Text(
         text,
         style = BType.small.copy(fontWeight = FontWeight.Medium),
         color = if (enabled) colors.blue else colors.muted,
         modifier = Modifier
+            .heightIn(min = 44.dp)
+            .then(modifier)
             .clickable(enabled = enabled, onClick = onClick)
             .padding(horizontal = 4.dp, vertical = 8.dp),
     )
@@ -655,6 +664,7 @@ fun BConfirmDialog(
     val colors = LocalBColors.current
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.testTag("dialog"),
         containerColor = colors.surface,
         titleContentColor = colors.ink,
         textContentColor = colors.muted,
@@ -662,12 +672,18 @@ fun BConfirmDialog(
         title = { Text(title, style = BType.h2.copy(fontSize = 18.sp)) },
         text = { Text(message, style = BType.small) },
         confirmButton = {
-            TextButton(onClick = onConfirm) {
+            TextButton(
+                onClick = onConfirm,
+                modifier = Modifier.testTag("dialog_confirm"),
+            ) {
                 Text(confirm, style = BType.small, color = if (destructive) colors.red else colors.blue)
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            TextButton(
+                onClick = onDismiss,
+                modifier = Modifier.testTag("dialog_cancel"),
+            ) {
                 Text(dismiss, style = BType.small, color = colors.muted)
             }
         },

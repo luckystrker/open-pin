@@ -213,7 +213,8 @@ class ArchiveChatService(
 
     private fun defaultTitle(session: SessionEntity, card: MeetingCardEntity?): String {
         if (card != null) return card.title
-        val formatter = SimpleDateFormat("MMM d, HH:mm", Locale.getDefault())
+        val pattern = if (Locale.getDefault().language == "ru") "d MMM, HH:mm" else "MMM d, HH:mm"
+        val formatter = SimpleDateFormat(pattern, Locale.getDefault())
         formatter.timeZone = TimeZone.getDefault()
         return formatter.format(Date(session.startedAtMs))
     }
