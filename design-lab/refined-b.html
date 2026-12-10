@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>open-pin · B refined</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+:root {
+  --lab-bg: #101214;
+  --lab-ink: #f5f5f1;
+  --lab-muted: #8b9295;
+  --lab-line: #2a2f31;
+  --lab-panel: #171b1d;
+  --lab-red: #e3352b;
+  --lab-blue: #2451d6;
+  --paper: #f5f5f1;
+  --ink: #101417;
+  --muted: #636b70;
+  --line: #d4d6d2;
+  --red: #e3352b;
+  --blue: #2451d6;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  padding-bottom: 84px;
+  background: var(--lab-bg);
+  color: var(--lab-ink);
+  font-family: "Commissioner", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+button, textarea, input { font: inherit; }
+button { cursor: pointer; }
+::selection { background: var(--lab-red); color: #fff; }
+
+.wrap { width: min(1360px, calc(100% - 48px)); margin: 0 auto; }
+.lab-head { border-bottom: 1px solid var(--lab-line); padding: 28px 0 22px; }
+.lab-bar { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; }
+.brand { display: flex; align-items: baseline; gap: 12px; }
+.brand b { font-size: 20px; font-weight: 700; letter-spacing: -.04em; }
+.brand span { font-size: 10px; color: var(--lab-muted); letter-spacing: .02em; }
+.lab-tag { color: var(--lab-muted); font-size: 11px; }
+.lab-tag i { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--lab-red); margin-right: 6px; }
+.lab-hero { display: grid; grid-template-columns: 1.5fr .5fr; gap: 48px; align-items: end; padding: 48px 0 32px; }
+.lab-hero h1 { margin: 0; font-size: clamp(40px, 5.4vw, 78px); line-height: .95; letter-spacing: -.06em; font-weight: 600; }
+.lab-hero p { margin: 0; color: var(--lab-muted); font-size: 14px; line-height: 1.55; }
+.rules { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; padding-bottom: 48px; }
+.rule { border-top: 1px solid var(--lab-ink); padding-top: 12px; }
+.rule h2 { margin: 0 0 8px; font-size: 13px; font-weight: 600; }
+.rule p { margin: 0; color: var(--lab-muted); font-size: 11px; line-height: 1.5; }
+.rule ul { margin: 9px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.rule li { font-size: 10.5px; line-height: 1.4; color: #c6ccce; }
+.rule li::before { content: "→ "; color: var(--lab-red); }
+
+.tour { padding: 38px 0 54px; border-top: 1px solid var(--lab-line); }
+.tour-head { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; margin-bottom: 24px; }
+.tour-head h2 { margin: 0; font-size: clamp(28px, 3.4vw, 44px); line-height: 1; letter-spacing: -.05em; font-weight: 600; }
+.tour-head p { margin: 0; color: var(--lab-muted); font-size: 12px; line-height: 1.5; max-width: 440px; }
+.phones { display: grid; grid-template-columns: repeat(3, 390px); gap: 26px 22px; justify-content: start; }
+.phone-wrap { width: 390px; }
+.phone-label { display: flex; justify-content: space-between; gap: 12px; margin-top: 10px; font-size: 9px; color: var(--lab-muted); }
+.phone-label b { color: var(--lab-ink); font-weight: 500; }
+.phone { width: 390px; height: 844px; padding: 10px; border-radius: 50px; background: #151719; box-shadow: 0 26px 60px rgba(0,0,0,.45), 0 6px 16px rgba(0,0,0,.3); position: relative; }
+.screen { width: 100%; height: 100%; border-radius: 41px; overflow: hidden; position: relative; background: var(--paper); color: var(--ink); }
+.notch { position: absolute; z-index: 90; top: 12px; left: 50%; transform: translateX(-50%); width: 108px; height: 26px; border-radius: 999px; background: #0b0c0d; }
+.statusbar { position: absolute; z-index: 80; top: 0; left: 0; right: 0; height: 46px; display: flex; align-items: center; justify-content: space-between; padding: 0 23px; font-size: 10px; font-weight: 600; }
+.sb-right { display: flex; gap: 4px; align-items: center; }
+.scroll { position: absolute; inset: 0; overflow-y: auto; scrollbar-width: none; padding: 50px 18px 94px; }
+.scroll::-webkit-scrollbar { display: none; }
+.scroll.detail { padding-bottom: 88px; }
+.icon { width: 18px; height: 18px; display: block; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.nav { position: absolute; z-index: 70; left: 0; right: 0; bottom: 0; height: 78px; padding: 7px 12px 16px; display: grid; grid-template-columns: repeat(4, 1fr); align-items: center; background: var(--paper); border-top: 1px solid var(--line); color: #636b70; }
+.nav button { border: 0; background: none; color: inherit; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 8px; opacity: .55; }
+.nav button.active { opacity: 1; color: var(--red); }
+.nav .icon { width: 20px; height: 20px; }
+
+/* shared B components */
+.appbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.appbar .brandmark { font-size: 16px; font-weight: 700; letter-spacing: -.04em; }
+.appbar .right { display: flex; align-items: center; gap: 8px; }
+.lang { border: 1px solid #b9bdb7; background: transparent; color: var(--ink); padding: 5px 8px; font-size: 9px; font-weight: 600; }
+.lang:hover { border-color: var(--ink); }
+.conn { display: flex; align-items: center; gap: 5px; font-size: 9px; color: #5f686d; }
+.conn i { width: 6px; height: 6px; border-radius: 50%; background: var(--blue); }
+.screen.dark { background: #101417; color: #f5f5f1; }
+.screen.dark .statusbar { color: #fff; }
+.screen.dark .lang { border-color: #3a4144; color: #fff; }
+.screen.dark .conn { color: #b7bdbf; }
+.screen.dark .conn i { background: var(--red); }
+.band { margin: -50px -18px 0; padding: 58px 18px 18px; background: #101417; color: #fff; position: relative; }
+.band .appbar { margin-bottom: 12px; }
+.band .back, .band .more { border: 0; background: none; color: #fff; padding: 0; width: 28px; height: 28px; display: grid; place-items: center; }
+.band .title { margin: 4px 0 4px; font-size: 32px; line-height: 1; font-weight: 600; letter-spacing: -.045em; }
+.band .sub { margin: 0; color: #b7bdbf; font-size: 10px; }
+.band .chip { display: inline-block; margin-top: 9px; border: 1px solid #3a4144; color: #dfe2e0; font-size: 8px; padding: 4px 6px; }
+h2.section { margin: 20px 0 7px; font-size: 15px; font-weight: 600; letter-spacing: -.02em; }
+p.body { margin: 0; font-size: 13px; line-height: 1.55; color: #313a3e; }
+.pill-btn { border: 0; background: var(--ink); color: #fff; padding: 13px 15px; font-size: 12px; font-weight: 600; width: 100%; }
+.pill-btn.red { background: var(--red); }
+.pill-btn.blue { background: var(--blue); }
+.muted { color: #7b8387; font-size: 9px; line-height: 1.45; }
+
+/* welcome */
+.welcome-hero { margin: 12px -18px 0; padding: 20px 18px 22px; background: var(--red); color: #fff; position: relative; overflow: hidden; }
+.welcome-hero .k { display: flex; align-items: center; gap: 6px; font-size: 9px; font-weight: 600; }
+.welcome-foot { position: absolute; left: 18px; right: 18px; bottom: 28px; border-top: 1px solid var(--line); padding-top: 10px; font-size: 9px; color: #7b8387; }
+.welcome-hero .k i { width: 6px; height: 6px; border-radius: 50%; background: #fff; }
+.welcome-hero h1 { margin: 18px 0 10px; font-size: 42px; line-height: .96; letter-spacing: -.055em; font-weight: 600; max-width: 300px; }
+.welcome-hero p { margin: 0; font-size: 12px; line-height: 1.5; max-width: 290px; color: #fff; opacity: .9; }
+.welcome-pin { position: absolute; right: 14px; bottom: 6px; width: 76px; opacity: .95; }
+.steps { margin: 22px 0 18px; display: grid; gap: 0; }
+.step { display: grid; grid-template-columns: 26px 1fr; gap: 10px; padding: 11px 0; border-top: 1px solid var(--line); }
+.step:last-child { border-bottom: 1px solid var(--line); }
+.step .n { width: 20px; height: 20px; border: 1px solid var(--ink); display: grid; place-items: center; font-size: 9px; font-weight: 600; border-radius: 50%; }
+.step b { display: block; font-size: 12px; font-weight: 600; }
+.step p { margin: 3px 0 0; font-size: 10px; line-height: 1.45; color: #5f686d; }
+.fine { margin: 12px 0 0; font-size: 9px; line-height: 1.5; color: #7b8387; }
+
+/* home */
+.home-date { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.home-date h1 { margin: 0; font-size: 34px; line-height: 1; font-weight: 600; letter-spacing: -.05em; }
+.home-date span { font-size: 9px; color: #7b8387; }
+.onair { margin: 10px -18px 0; padding: 14px 18px 16px; background: var(--red); color: #fff; position: relative; overflow: hidden; }
+.onair .top { display: flex; justify-content: space-between; gap: 10px; font-size: 9px; }
+.onair .tally { display: flex; align-items: center; gap: 6px; font-weight: 600; }
+.onair .tally i { width: 7px; height: 7px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px rgba(255,255,255,.18); }
+.onair .time { font-size: 70px; line-height: .84; font-weight: 600; letter-spacing: -.07em; margin-top: 9px; font-variant-numeric: tabular-nums; }
+.onair .title { font-size: 16px; font-weight: 600; margin-top: 4px; }
+.onair .note { font-size: 9px; opacity: .78; margin-top: 3px; }
+.onair .wave { position: absolute; right: 18px; bottom: 15px; display: flex; gap: 2px; align-items: flex-end; height: 30px; }
+.onair .wave i { width: 3px; background: #fff; display: block; }
+.section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 20px 0 4px; }
+.section-head h2 { margin: 0; font-size: 15px; font-weight: 600; }
+.section-head a { font-size: 9px; color: var(--blue); text-decoration: none; }
+.rec { display: grid; grid-template-columns: 42px 1fr auto; gap: 8px; padding: 10px 0; border-top: 1px solid var(--line); align-items: start; }
+.rec time { font-size: 9px; color: #5f686d; font-variant-numeric: tabular-nums; padding-top: 2px; }
+.rec h3 { margin: 0; font-size: 14px; font-weight: 600; line-height: 1.15; letter-spacing: -.015em; }
+.rec p { margin: 3px 0 0; font-size: 10px; line-height: 1.4; color: #5f686d; }
+.rec span { font-size: 8px; color: #7b8387; white-space: nowrap; padding-top: 2px; }
+.rec span.ready { color: var(--blue); }
+.memory-summary { border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); padding: 11px 0; }
+.memory-summary b { display: block; font-size: 13px; font-weight: 600; }
+.memory-summary p { margin: 4px 0 0; font-size: 10px; line-height: 1.4; color: #5f686d; }
+.ask-row { width: 100%; border: 1px solid #b9bdb7; background: transparent; color: #5f686d; display: flex; align-items: center; gap: 8px; padding: 11px 10px; margin-top: 18px; font-size: 11px; text-align: left; }
+.ask-row .icon { width: 15px; height: 15px; color: var(--ink); }
+.ask-row .chev { margin-left: auto; color: #7b8387; }
+.sync-link { border: 0; background: none; color: var(--blue); font-size: 9px; padding: 7px 0 0; }
+
+/* detail */
+.detail-meta { display: flex; flex-wrap: wrap; gap: 4px 8px; font-size: 9px; color: #b7bdbf; }
+.detail-meta i { width: 3px; height: 3px; border-radius: 50%; background: #5f686d; display: inline-block; margin: 0 2px 2px; }
+.decision { display: grid; grid-template-columns: 36px 1fr; gap: 8px; padding: 7px 0; border-top: 1px solid var(--line); }
+.decision time { font-size: 8px; color: #5f686d; font-variant-numeric: tabular-nums; padding-top: 2px; }
+.decision p { margin: 0; font-size: 11px; line-height: 1.45; }
+.task { display: flex; gap: 8px; padding: 9px 0; border-top: 1px solid var(--line); align-items: flex-start; }
+.task .box { flex: none; width: 14px; height: 14px; border: 1px solid #7b8387; margin-top: 1px; }
+.task b { display: block; font-size: 11px; font-weight: 500; line-height: 1.35; }
+.task span { display: block; font-size: 9px; color: #7b8387; margin-top: 2px; }
+.collapse { width: 100%; border: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: transparent; display: flex; align-items: center; gap: 8px; padding: 11px 0; margin-top: 18px; color: var(--ink); font-size: 11px; text-align: left; }
+.collapse .chev { margin-left: auto; color: #7b8387; }
+.player { position: absolute; z-index: 75; left: 12px; right: 12px; bottom: 13px; background: #101417; color: #fff; display: flex; align-items: center; gap: 9px; padding: 8px 10px; }
+.player .play { width: 32px; height: 32px; border: 0; background: #fff; color: #101417; display: grid; place-items: center; }
+.player b { display: block; font-size: 10px; font-weight: 500; }
+.player span { display: block; font-size: 8px; color: #aab0b2; margin-top: 2px; }
+
+/* memory */
+.band .add { width: 28px; height: 28px; border: 1px solid #3a4144; background: none; color: #fff; display: grid; place-items: center; }
+.suggest { background: #fff1ef; padding: 11px; margin: 14px 0 4px; }
+.suggest b { display: block; font-size: 10px; color: var(--red); font-weight: 600; }
+.suggest p { margin: 5px 0 8px; font-size: 10px; line-height: 1.4; }
+.suggest .actions { display: flex; gap: 7px; }
+.suggest button { border: 1px solid var(--red); background: transparent; color: var(--red); padding: 5px 8px; font-size: 8px; }
+.suggest button:first-child { background: var(--red); color: #fff; }
+.mem-row { display: flex; align-items: flex-start; gap: 8px; padding: 9px 0; border-top: 1px solid var(--line); }
+.mem-row .box { flex: none; width: 14px; height: 14px; border: 1px solid #7b8387; margin-top: 1px; }
+.mem-row .txt { flex: 1; min-width: 0; }
+.mem-row b { display: block; font-size: 11px; font-weight: 500; line-height: 1.35; }
+.mem-row span { display: block; font-size: 9px; color: #7b8387; margin-top: 2px; }
+.mem-row .chev { color: #7b8387; flex: none; margin-top: 2px; }
+.bell { color: var(--red); }
+
+/* assistant */
+.assistant-greeting { margin: 16px 0 10px; font-size: 12px; line-height: 1.45; color: #5f686d; }
+.suggestions { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+.suggestions button { border: 1px solid #b9bdb7; background: transparent; color: var(--ink); padding: 7px 9px; font-size: 9px; text-align: left; }
+.msg { max-width: 86%; padding: 10px 11px; font-size: 11px; line-height: 1.5; margin-bottom: 8px; }
+.msg.user { margin-left: auto; background: var(--ink); color: #fff; }
+.msg.assistant { background: #fff; border: 1px solid var(--line); color: #313a3e; }
+.citations { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+.citations span { border: 1px solid #c9ccc7; padding: 3px 5px; font-size: 8px; color: var(--blue); }
+.composer { position: absolute; z-index: 75; left: 12px; right: 12px; bottom: 14px; display: flex; gap: 6px; background: var(--paper); border-top: 1px solid var(--line); padding-top: 10px; }
+.composer input { flex: 1; min-width: 0; border: 1px solid #b9bdb7; background: #fff; padding: 10px; font-size: 11px; outline: none; }
+.composer input:focus { border-color: var(--blue); }
+.composer button { width: 40px; border: 0; background: var(--blue); color: #fff; display: grid; place-items: center; }
+
+/* pin + access */
+.device { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 12px 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.device b { display: block; font-size: 14px; font-weight: 600; }
+.device span { display: block; font-size: 9px; color: #7b8387; margin-top: 2px; }
+.device .battery { font-size: 24px; font-weight: 600; letter-spacing: -.04em; }
+.toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.toggle-row b { display: block; font-size: 13px; font-weight: 600; }
+.toggle-row span { display: block; font-size: 9px; color: #7b8387; margin-top: 2px; }
+.toggle { width: 38px; height: 22px; background: var(--blue); border: 0; border-radius: 999px; position: relative; flex: none; }
+.toggle::after { content: ""; position: absolute; top: 3px; right: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; }
+.code-row { border: 1px solid #b9bdb7; padding: 9px; margin-top: 8px; background: #fff; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.code-row code { font-family: "IBM Plex Mono", monospace; font-size: 9px; color: var(--blue); word-break: break-all; }
+.agent-row { display: flex; align-items: center; gap: 7px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 11px; }
+.agent-row i { width: 6px; height: 6px; border-radius: 50%; background: var(--blue); }
+.agent-row span { margin-left: auto; font-size: 8px; color: #7b8387; }
+.collapse-row { width: 100%; border: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: transparent; display: flex; align-items: center; gap: 8px; padding: 11px 0; margin-top: 10px; font-size: 10px; text-align: left; color: var(--ink); }
+.collapse-row .chev { margin-left: auto; color: #7b8387; }
+.reset { border: 0; background: none; color: var(--red); font-size: 9px; padding: 0; margin-top: 14px; }
+.small-note { margin-top: 10px; font-size: 9px; line-height: 1.5; color: #7b8387; }
+
+/* language menu */
+.lang-wrap { position: relative; }
+.lang-menu { position: absolute; z-index: 100; top: 30px; right: 0; background: #fff; border: 1px solid #b9bdb7; min-width: 112px; display: none; }
+.lang-menu.open { display: block; }
+.lang-menu button { display: block; width: 100%; border: 0; background: none; padding: 8px 10px; font-size: 10px; text-align: left; color: var(--ink); }
+.lang-menu button:hover { background: #f1f1ed; }
+.lang-menu button.on { font-weight: 600; color: var(--blue); }
+
+/* lab footer */
+.feedback { padding: 26px 0 44px; border-top: 1px solid var(--lab-line); display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+.feedback h2 { margin: 0 0 8px; font-size: 16px; font-weight: 600; }
+.feedback p { margin: 0; color: var(--lab-muted); font-size: 11px; line-height: 1.5; }
+.notes { width: 100%; min-height: 92px; resize: vertical; background: var(--lab-panel); border: 1px solid var(--lab-line); color: var(--lab-ink); padding: 11px 12px; font-size: 11px; line-height: 1.45; outline: none; }
+.notes:focus { border-color: var(--lab-red); }
+.notes::placeholder { color: #6f7678; }
+.copy { margin-top: 8px; border: 1px solid var(--lab-red); background: transparent; color: var(--lab-red); padding: 8px 11px; font-size: 10px; }
+.toast { position: fixed; z-index: 300; left: 50%; bottom: 26px; transform: translate(-50%, 10px); background: var(--lab-red); color: #fff; font-size: 11px; padding: 9px 14px; opacity: 0; pointer-events: none; transition: opacity .18s ease, transform .18s ease; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+@media (max-width: 1240px) {
+  .phones { grid-template-columns: repeat(2, 390px); }
+  .lab-hero, .rules, .feedback { grid-template-columns: 1fr; gap: 22px; }
+}
+@media (max-width: 860px) {
+  .phones { grid-template-columns: 390px; }
+}
+@media (max-width: 520px) {
+  .wrap { width: calc(100% - 24px); }
+  .lab-hero h1 { font-size: 38px; }
+  .phones { grid-template-columns: minmax(0, 390px); }
+  .phone-wrap, .phone { width: 100%; }
+  .phone { height: auto; aspect-ratio: 390 / 844; }
+  .screen { aspect-ratio: 390 / 844; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 10.5 12 3l8.5 7.5"/><path d="M5.5 9.5V21h13V9.5"/><path d="M9.5 21v-6h5v6"/></symbol>
+  <symbol id="i-archive" viewBox="0 0 24 24"><path d="M4 7.5h16v13H4z"/><path d="M3 3.5h18v4H3z"/><path d="M9.5 12h5"/></symbol>
+  <symbol id="i-memory" viewBox="0 0 24 24"><path d="M12 3.5a4 4 0 0 0-4 4v.4A4.2 4.2 0 0 0 7 16a4 4 0 0 0 5 4.5 4 4 0 0 0 5-4.5 4.2 4.2 0 0 0-1-8.1v-.4a4 4 0 0 0-4-4Z"/><path d="M12 7v10"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 3 1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7L12 3Z"/><path d="m18.5 15 .8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2Z"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><rect x="7" y="5.5" width="10" height="14" rx="4"/><circle cx="12" cy="12" r="2.2"/><path d="M10 3.5h4"/><path d="M12 19.5v1.5"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7V5Z"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M20 12H4"/><path d="m10 6-6 6 6 6"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="m4 12 16-8-6 16-3-7-7-1Z"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 7 2 7 2 9H4c0-2 2-2 2-9Z"/><path d="M10 21h4"/></symbol>
+</svg>
+
+<header class="wrap">
+  <div class="lab-head">
+    <div class="lab-bar">
+      <div class="brand"><b>open-pin</b><span>B refined / English-first</span></div>
+      <div class="lab-tag"><i></i> UX pass · one primary action per screen</div>
+    </div>
+    <div class="lab-hero">
+      <h1>Fewer controls. Clearer memory.</h1>
+      <p>B keeps the red on-air world, but the product now explains itself. English is the default; every string has a Russian counterpart. Secondary actions live in overflow, long content collapses.</p>
+    </div>
+    <div class="rules">
+      <div class="rule"><h2>Clarity</h2><p>The first screen says what the product is and how it works. The home screen always shows the pin state and today’s recordings.</p><ul><li>What it is: a wearable AI secretary.</li><li>One job per screen.</li><li>No fake metrics or labels.</li></ul></div>
+      <div class="rule"><h2>Controls</h2><p>One primary action, the rest in overflow. Rows are tappable; per-row button clutter is gone.</p><ul><li>Home: ask your archive.</li><li>Recording: listen.</li><li>Access: copy setup.</li></ul></div>
+      <div class="rule"><h2>Language</h2><p>English is the default. The header switch previews Russian on Home; the build ships full EN/RU string resources.</p><ul><li>English-first copy.</li><li>RU available in the header.</li><li>Technical terms stay as-is.</li></ul></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="tour">
+    <div class="tour-head">
+      <h2>Product tour</h2>
+      <p>Six screens, one coherent story: press the pin, review the recording, keep the memory, ask the archive, let your own AI tools read it.</p>
+    </div>
+    <div class="phones">
+
+      <!-- 1 WELCOME -->
+      <div class="phone-wrap">
+        <div class="phone"><div class="notch"></div><div class="screen">
+          <div class="statusbar"><span>9:41</span><span class="sb-right">5G ▮▮▮</span></div>
+          <div class="scroll">
+            <div class="appbar"><div class="brandmark">open-pin</div><div class="lang-wrap"><button class="lang">EN ▾</button><div class="lang-menu"><button class="on">English</button><button>Русский</button></div></div></div>
+            <div class="welcome-hero">
+              <div class="k"><i></i> <span data-en="your AI secretary" data-ru="ваш ИИ-секретарь">your AI secretary</span></div>
+              <h1 data-en="Remember every conversation." data-ru="Помните каждый разговор.">Remember every conversation.</h1>
+              <p data-en="A wearable pin records. Your phone transcribes, summarizes, and keeps the archive." data-ru="Носимый пин записывает. Телефон расшифровывает, сжимает и хранит архив.">A wearable pin records. Your phone transcribes, summarizes, and keeps the archive.</p>
+              <svg class="welcome-pin" viewBox="0 0 90 120" aria-hidden="true">
+                <circle cx="45" cy="14" r="5" fill="none" stroke="#fff" stroke-width="2"/>
+                <path d="M45 19v5" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+                <rect x="20" y="24" width="50" height="66" rx="25" fill="none" stroke="#fff" stroke-width="2"/>
+                <circle cx="45" cy="50" r="11" fill="none" stroke="#fff" stroke-width="2"/>
+                <circle cx="45" cy="50" r="4" fill="#fff"/>
+                <path d="M32 74h26" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+                <path d="M69 34v34a9 9 0 0 1-9 9" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".55"/>
+              </svg>
+            </div>
+            <div class="steps">
+              <div class="step"><span class="n">1</span><div><b data-en="Press the pin" data-ru="Нажмите на пин">Press the pin</b><p data-en="The LED turns on. The pin records. The app never starts the mic." data-ru="LED загорается. Пин записывает. Приложение не включает микрофон.">The LED turns on. The pin records. The app never starts the mic.</p></div></div>
+              <div class="step"><span class="n">2</span><div><b data-en="Your phone transcribes" data-ru="Телефон расшифровывает">Your phone transcribes</b><p data-en="Live text, a short summary, decisions and tasks." data-ru="Живой текст, краткое резюме, решения и задачи.">Live text, a short summary, decisions and tasks.</p></div></div>
+              <div class="step"><span class="n">3</span><div><b data-en="Ask anytime" data-ru="Спрашивайте когда угодно">Ask anytime</b><p data-en="Search every conversation and get answers with sources." data-ru="Ищите по всем разговорам и получайте ответы с источниками.">Search every conversation and get answers with sources.</p></div></div>
+            </div>
+            <button class="pill-btn" data-en="Connect your pin" data-ru="Подключить пин">Connect your pin</button>
+            <p class="fine" data-en="Button-only recording. No account. Your archive stays on this phone." data-ru="Запись только с кнопки. Без аккаунта. Архив остаётся на телефоне.">Button-only recording. No account. Your archive stays on this phone.</p>
+            <div class="welcome-foot" data-en="Open source. No vendor cloud. Your keys." data-ru="Открытый код. Без чужого облака. Ваши ключи.">Open source. No vendor cloud. Your keys.</div>
+          </div>
+        </div></div>
+        <div class="phone-label"><b>01 · Welcome</b><span>what it is · how it works</span></div>
+      </div>
+
+      <!-- 2 HOME -->
+      <div class="phone-wrap">
+        <div class="phone"><div class="notch"></div><div class="screen">
+          <div class="statusbar"><span>9:41</span><span class="sb-right">5G ▮▮▮</span></div>
+          <div class="scroll">
+            <div class="appbar"><div class="brandmark">open-pin</div><div class="right"><div class="conn"><i></i> <span data-en="Pin connected" data-ru="Пин на связи">Pin connected</span> · 82%</div><div class="lang-wrap"><button class="lang">EN ▾</button><div class="lang-menu"><button class="on">English</button><button>Русский</button></div></div></div></div>
+            <div class="home-date"><h1 data-en="Today" data-ru="Сегодня">Today</h1><span data-en="Wed, Dec 9" data-ru="Ср, 9 декабря">Wed, Dec 9</span></div>
+            <div class="onair">
+              <div class="top"><span class="tally"><i></i> <span data-en="ON AIR" data-ru="В ЭФИРЕ">ON AIR</span></span><span data-en="pin is recording" data-ru="пин пишет">pin is recording</span></div>
+              <div class="time">04:12</div>
+              <div class="title" data-en="Walk with Anna" data-ru="Прогулка с Аней">Walk with Anna</div>
+              <div class="note" data-en="Stop on the pin. The app can't start the mic." data-ru="Остановите на пине. Приложение не включает микрофон.">Stop on the pin. The app can't start the mic.</div>
+              <div class="wave"><i style="height:7px"></i><i style="height:16px"></i><i style="height:25px"></i><i style="height:11px"></i><i style="height:20px"></i><i style="height:8px"></i><i style="height:18px"></i><i style="height:13px"></i><i style="height:27px"></i><i style="height:10px"></i><i style="height:15px"></i><i style="height:6px"></i></div>
+            </div>
+            <div class="section-head"><h2 data-en="Recordings" data-ru="Записи">Recordings</h2><a href="#" data-en="View all" data-ru="Все записи">View all</a></div>
+            <div class="rec"><time>12:40</time><div><h3 data-en="Launch v2" data-ru="Запуск v2">Launch v2</h3><p data-en="Release Dec 18. Anna brings final mockups." data-ru="Релиз 18 декабря. Аня приносит финальные макеты.">Release Dec 18. Anna brings final mockups.</p></div><span class="ready" data-en="Ready" data-ru="Готово">Ready</span></div>
+            <div class="rec"><time>16:10</time><div><h3 data-en="Walk with Anna" data-ru="Прогулка с Аней">Walk with Anna</h3><p data-en="Idea: promises become reminders." data-ru="Идея: обещания становятся напоминаниями.">Idea: promises become reminders.</p></div><span class="ready" data-en="Ready" data-ru="Готово">Ready</span></div>
+            <div class="rec"><time>18:30</time><div><h3 data-en="Day recap" data-ru="Итоги дня">Day recap</h3><p data-en="Billing and mockups for tomorrow." data-ru="Биллинг и макеты на завтра.">Billing and mockups for tomorrow.</p></div><span data-en="2 recordings" data-ru="2 записи">2 recordings</span></div>
+            <div class="section-head"><h2 data-en="Your memory" data-ru="Ваша память">Your memory</h2><a href="#" data-en="Review" data-ru="Открыть">Review</a></div>
+            <div class="memory-summary"><b data-en="5 tasks · 2 promises" data-ru="5 задач · 2 обещания">5 tasks · 2 promises</b><p data-en="Anna — final mockups by Friday." data-ru="Аня — финальные макеты до пятницы.">Anna — final mockups by Friday.</p></div>
+            <button class="ask-row"><svg class="icon"><use href="#i-search"/></svg><span data-en="Ask your archive" data-ru="Спросить архив">Ask your archive</span><svg class="icon chev"><use href="#i-chev"/></svg></button>
+          </div>
+          <nav class="nav">
+            <button class="active"><svg class="icon"><use href="#i-home"/></svg><span data-en="Home" data-ru="Главная">Home</span></button>
+            <button><svg class="icon"><use href="#i-archive"/></svg><span data-en="Recordings" data-ru="Записи">Recordings</span></button>
+            <button><svg class="icon"><use href="#i-memory"/></svg><span data-en="Memory" data-ru="Память">Memory</span></button>
+            <button><svg class="icon"><use href="#i-pin"/></svg><span data-en="Pin" data-ru="Пин">Pin</span></button>
+          </nav>
+        </div></div>
+        <div class="phone-label"><b>02 · Home</b><span>live state · today · memory</span></div>
+      </div>
+
+      <!-- 3 RECORDING -->
+      <div class="phone-wrap">
+        <div class="phone"><div class="notch"></div><div class="screen">
+          <div class="statusbar"><span>9:41</span><span class="sb-right">5G ▮▮▮</span></div>
+          <div class="scroll detail">
+            <div class="band">
+              <div class="appbar"><button class="back"><svg class="icon"><use href="#i-back"/></svg></button><button class="more"><svg class="icon"><use href="#i-more"/></svg></button></div>
+              <div class="detail-meta"><span>Today, 12:40</span><i></i><span>38:12</span><i></i><span>From pin</span></div>
+              <h1 class="title">Launch v2</h1>
+              <div class="chip">Ready</div>
+            </div>
+            <h2 class="section">Summary</h2>
+            <p class="body">The team set the v2 release for Dec 18. Anna brings final mockups by Friday; billing is checked after the call. iOS stays untouched until January.</p>
+            <h2 class="section">Decisions</h2>
+            <div class="decision"><time>12:44</time><p>v2 ships Dec 18, no move.</p></div>
+            <div class="decision"><time>18:02</time><p>iOS waits until January.</p></div>
+            <div class="decision"><time>21:16</time><p>If billing is not ready, paid slots stay off on day one.</p></div>
+            <h2 class="section">Tasks</h2>
+            <div class="task"><div class="box"></div><div><b>Anna: final mockups</b><span>by Friday · from this recording</span></div></div>
+            <div class="task"><div class="box"></div><div><b>Check billing after the call</b><span>today · from this recording</span></div></div>
+            <div class="task"><div class="box"></div><div><b>Book a billing call</b><span>tomorrow · suggested</span></div></div>
+            <button class="collapse">Transcript · 38:12 <svg class="icon chev"><use href="#i-chev"/></svg></button>
+          </div>
+          <div class="player"><button class="play"><svg class="icon"><use href="#i-play"/></svg></button><div><b>Listen</b><span>38:12 · 2.4 MB</span></div></div>
+        </div></div>
+        <div class="phone-label"><b>03 · Recording</b><span>summary · decisions · tasks</span></div>
+      </div>
+
+      <!-- 4 MEMORY -->
+      <div class="phone-wrap">
+        <div class="phone"><div class="notch"></div><div class="screen">
+          <div class="statusbar"><span>9:41</span><span class="sb-right">5G ▮▮▮</span></div>
+          <div class="scroll">
+            <div class="band">
+              <div class="appbar"><div class="brandmark">Memory</div><div class="right"><span class="conn">5 tasks · 2 promises</span><button class="add"><svg class="icon"><use href="#i-plus"/></svg></button></div></div>
+            </div>
+            <div class="suggest"><b>Review suggestion</b><p>Anna will bring final mockups by Friday. Save it to your memory?</p><div class="actions"><button>Save</button><button>Dismiss</button></div></div>
+            <h2 class="section">Tasks</h2>
+            <div class="mem-row"><div class="box"></div><div class="txt"><b>Check billing after the call</b><span>Due today · from Launch v2</span></div><svg class="icon chev"><use href="#i-chev"/></svg></div>
+            <div class="mem-row"><div class="box"></div><div class="txt"><b>Book a billing call</b><span>Due tomorrow · from Launch v2</span></div><svg class="icon chev"><use href="#i-chev"/></svg></div>
+            <h2 class="section">Promises</h2>
+            <div class="mem-row"><svg class="icon bell"><use href="#i-bell"/></svg><div class="txt"><b>Anna brings final mockups</b><span>Due Friday · from Walk with Anna</span></div><svg class="icon chev"><use href="#i-chev"/></svg></div>
+            <div class="mem-row"><svg class="icon bell"><use href="#i-bell"/></svg><div class="txt"><b>Send the pricing draft</b><span>No date · from Launch v2</span></div><svg class="icon chev"><use href="#i-chev"/></svg></div>
+            <h2 class="section">Facts</h2>
+            <div class="mem-row"><div class="txt"><b>v2 release — Dec 18</b><span>From Launch v2</span></div><svg class="icon chev"><use href="#i-chev"/></svg></div>
+            <div class="mem-row"><div class="txt"><b>iOS is parked until January</b><span>From Launch v2</span></div><svg class="icon chev"><use href="#i-chev"/></svg></div>
+          </div>
+          <nav class="nav">
+            <button><svg class="icon"><use href="#i-home"/></svg>Home</button>
+            <button><svg class="icon"><use href="#i-archive"/></svg>Recordings</button>
+            <button class="active"><svg class="icon"><use href="#i-memory"/></svg>Memory</button>
+            <button><svg class="icon"><use href="#i-pin"/></svg>Pin</button>
+          </nav>
+        </div></div>
+        <div class="phone-label"><b>04 · Memory</b><span>tasks · promises · facts</span></div>
+      </div>
+
+      <!-- 5 ASSISTANT -->
+      <div class="phone-wrap">
+        <div class="phone"><div class="notch"></div><div class="screen">
+          <div class="statusbar"><span>9:41</span><span class="sb-right">5G ▮▮▮</span></div>
+          <div class="scroll detail">
+            <div class="band">
+              <div class="appbar"><button class="back"><svg class="icon"><use href="#i-back"/></svg></button><div class="conn">12 recordings · on this phone</div></div>
+              <h1 class="title">Assistant</h1>
+              <p class="sub">Ask anything about your conversations.</p>
+            </div>
+            <p class="assistant-greeting">I can search every recording, summary and saved fact. Answers come with sources.</p>
+            <div class="suggestions"><button>What did we decide about the launch?</button><button>What did Anna promise?</button><button>Summarize yesterday.</button></div>
+            <div class="msg user">What did we decide about the launch?</div>
+            <div class="msg assistant">Release v2 is set for Dec 18. iOS stays untouched until January. If billing is not ready, paid slots stay off on day one.<div class="citations"><span>Launch v2 · 12:40</span><span>Day recap · 18:30</span></div></div>
+          </div>
+          <div class="composer"><input placeholder="Ask your archive" aria-label="Ask your archive"/><button aria-label="Send"><svg class="icon"><use href="#i-send"/></svg></button></div>
+        </div></div>
+        <div class="phone-label"><b>05 · Assistant</b><span>question · answer · sources</span></div>
+      </div>
+
+      <!-- 6 PIN + AI ACCESS -->
+      <div class="phone-wrap">
+        <div class="phone"><div class="notch"></div><div class="screen">
+          <div class="statusbar"><span>9:41</span><span class="sb-right">5G ▮▮▮</span></div>
+          <div class="scroll">
+            <div class="band">
+              <div class="appbar"><div class="brandmark">Pin</div><div class="right"><span class="conn">Connected · 82%</span></div></div>
+              <h1 class="title">Your pin</h1>
+              <p class="sub">Button-only capture. Local archive. Your keys.</p>
+            </div>
+            <div class="device"><div><b>open-pin 027</b><span>Firmware 2.0.0 · synced 2 min ago</span></div><div class="battery">82%</div></div>
+            <button class="sync-link">Sync now</button>
+            <h2 class="section">AI access</h2>
+            <p class="body">Let Claude Code, Codex or Cursor search this archive. Local network only.</p>
+            <div class="toggle-row"><div><b>Local access</b><span>On · this Wi-Fi only</span></div><button class="toggle" aria-label="Turn off local access"></button></div>
+            <div class="code-row"><code>http://192.168.1.42:8765/mcp</code></div>
+            <div class="code-row"><code>op_live_••••7f3a</code></div>
+            <button class="pill-btn" style="margin-top:8px">Copy setup</button>
+            <h2 class="section">Connected agents</h2>
+            <div class="agent-row"><i></i>Claude Code<span>2 min ago</span></div>
+            <div class="agent-row"><i></i>Codex<span>yesterday</span></div>
+            <button class="collapse-row">What can agents do? <svg class="icon chev"><use href="#i-chev"/></svg></button>
+            <button class="collapse-row">Recent activity · last call 2 min ago <svg class="icon chev"><use href="#i-chev"/></svg></button>
+            <button class="reset">Reset access token</button>
+            <p class="small-note">The server never leaves your local network. Revoke access anytime.</p>
+          </div>
+          <nav class="nav">
+            <button><svg class="icon"><use href="#i-home"/></svg>Home</button>
+            <button><svg class="icon"><use href="#i-archive"/></svg>Recordings</button>
+            <button><svg class="icon"><use href="#i-memory"/></svg>Memory</button>
+            <button class="active"><svg class="icon"><use href="#i-pin"/></svg>Pin</button>
+          </nav>
+        </div></div>
+        <div class="phone-label"><b>06 · Pin &amp; AI access</b><span>device · MCP · agents</span></div>
+      </div>
+
+    </div>
+  </section>
+</main>
+
+<footer class="wrap feedback">
+  <div>
+    <h2>What to react to</h2>
+    <p>Is the product clear in the first screen? Is the home hierarchy right? Are there still too many controls? Does the English copy sound like a product, not a mockup?</p>
+  </div>
+  <div>
+    <textarea class="notes" id="notes" placeholder="Comments on B refined…"></textarea>
+    <button class="copy" id="copy">Copy feedback</button>
+  </div>
+</footer>
+
+<div class="toast" id="toast">Copied</div>
+
+<script>
+const notes = document.getElementById('notes');
+notes.value = localStorage.getItem('openpin-b-refined-notes') || '';
+notes.addEventListener('input', () => localStorage.setItem('openpin-b-refined-notes', notes.value));
+document.getElementById('copy').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText('open-pin · B refined\n\n' + notes.value.trim()); document.getElementById('toast').textContent = 'Feedback copied'; }
+  catch (e) { document.getElementById('toast').textContent = 'Select and copy manually'; }
+  const t = document.getElementById('toast'); t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 1800);
+});
+
+/* Language preview: switch Home + nav to Russian. The final build uses string resources for every screen. */
+let lang = 'en';
+const langButtons = document.querySelectorAll('.lang-menu button');
+const langMenus = document.querySelectorAll('.lang-menu');
+document.querySelectorAll('.lang').forEach(btn => btn.addEventListener('click', e => {
+  e.stopPropagation();
+  const menu = btn.parentElement.querySelector('.lang-menu');
+  langMenus.forEach(m => { if (m !== menu) m.classList.remove('open'); });
+  menu.classList.toggle('open');
+}));
+document.addEventListener('click', () => langMenus.forEach(m => m.classList.remove('open')));
+function applyLang() {
+  document.querySelectorAll('[data-en][data-ru]').forEach(el => {
+    el.textContent = lang === 'en' ? el.dataset.en : el.dataset.ru;
+  });
+  langButtons.forEach(b => b.classList.toggle('on', (b.textContent === 'English' && lang === 'en') || (b.textContent === 'Русский' && lang === 'ru')));
+  document.querySelectorAll('.lang').forEach(b => b.textContent = lang === 'en' ? 'EN ▾' : 'RU ▾');
+}
+langButtons.forEach(b => b.addEventListener('click', () => {
+  lang = b.textContent === 'Русский' ? 'ru' : 'en';
+  applyLang();
+  langMenus.forEach(m => m.classList.remove('open'));
+}));
+applyLang();
+</script>
+</body>
+</html>

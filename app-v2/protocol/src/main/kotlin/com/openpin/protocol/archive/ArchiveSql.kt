@@ -24,12 +24,14 @@ object ArchiveSql {
 
     const val DELETE_BY_SESSION = "DELETE FROM archive_fts WHERE session_id = ?"
 
-    // Score every match before applying the limit in Kotlin.
+    // Cap the scan before scoring in Kotlin; a common term must not load the
+    // whole archive into memory for an MCP search.
     const val SEARCH = """
         SELECT kind, ref_id, session_id, text,
                matchinfo(archive_fts, 'pcxn') AS mi
         FROM archive_fts
         WHERE archive_fts MATCH ?
+        LIMIT 1000
     """
 
     const val COUNT = "SELECT count(*) FROM archive_fts"
@@ -38,6 +40,10 @@ object ArchiveSql {
     const val KIND_TRANSCRIPT = "transcript"
     const val KIND_NOTE = "note"
     const val KIND_SUMMARY = "summary"
+    const val KIND_CARD = "card"
+    const val KIND_TASK = "task"
+    const val KIND_MEMORY = "memory"
+    const val KIND_CHAT = "chat"
 }
 
 /** One row of the archive index. */

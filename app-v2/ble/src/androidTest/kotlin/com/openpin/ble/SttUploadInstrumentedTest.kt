@@ -27,8 +27,8 @@ class SttUploadInstrumentedTest {
     }
 
     @After fun tearDown() {
-        config.clear()
-        server.shutdown()
+        if (::config.isInitialized) config.clear()
+        if (::server.isInitialized) server.shutdown()
     }
 
     @Test fun pcmIsUploadedAsMultipartWavOnlyAfterTheCaptureEnds() = runBlocking {

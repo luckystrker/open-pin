@@ -16,6 +16,18 @@ interface SessionDao {
     @Query("SELECT * FROM sessions WHERE id = :id")
     fun byId(id: String): SessionEntity?
 
+    @Query(
+        "SELECT * FROM sessions WHERE startedAtMs >= :start AND startedAtMs < :end " +
+            "ORDER BY startedAtMs DESC"
+    )
+    fun between(start: Long, end: Long): List<SessionEntity>
+
+    @Query(
+        "SELECT * FROM sessions WHERE startedAtMs >= :start AND startedAtMs < :end " +
+            "ORDER BY startedAtMs DESC LIMIT :limit"
+    )
+    fun betweenLimited(start: Long, end: Long, limit: Int): List<SessionEntity>
+
     @Query("DELETE FROM sessions WHERE id = :id")
     fun delete(id: String)
 }
@@ -111,4 +123,134 @@ interface SyncStateDao {
 
     @Query("DELETE FROM sync_state WHERE sessionId = :sessionId")
     fun delete(sessionId: String)
+}
+
+data class TaskCount(
+    val sessionId: String?,
+    val total: Int,
+    val openCount: Int,
+)
+
+@Dao
+interface MeetingCardDao {
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    fun upsert(card: MeetingCardEntity)
+
+    @Query("SELECT * FROM meeting_cards WHERE sessionId = :sessionId")
+    fun bySession(sessionId: String): MeetingCardEntity?
+
+    @Query("SELECT * FROM meeting_cards WHERE sessionId IN (:ids)")
+    fun forSessions(ids: List<String>): List<MeetingCardEntity>
+
+    @Query("SELECT * FROM meeting_cards ORDER BY createdAtMs DESC LIMIT :limit")
+    fun recent(limit: Int = 100): List<MeetingCardEntity>
+
+    @Query("DELETE FROM meeting_cards WHERE sessionId = :sessionId")
+    fun deleteForSession(sessionId: String)
+}
+
+@Dao
+interface TaskDao {
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    fun upsert(task: TaskEntity)
+
+    @Query("SELECT * FROM tasks WHERE id = :id")
+    fun byId(id: String): TaskEntity?
+
+    @Query("SELECT * FROM tasks ORDER BY createdAtMs DESC LIMIT :limit")
+    fun recent(limit: Int = 200): List<TaskEntity>
+
+    @Query("SELECT * FROM tasks WHERE sessionId = :sessionId ORDER BY createdAtMs")
+    fun forSession(sessionId: String): List<TaskEntity>
+
+    @Query("SELECT * FROM tasks WHERE status = :status ORDER BY createdAtMs DESC LIMIT :limit")
+    fun byStatus(status: String, limit: Int = 200): List<TaskEntity>
+
+    @Query(
+        "SELECT sessionId, COUNT(*) AS total, " +
+            "SUM(CASE WHEN status = 'OPEN' THEN 1 ELSE 0 END) AS openCount " +
+            "FROM tasks WHERE sessionId IN (:ids) GROUP BY sessionId"
+    )
+    fun countsForSessions(ids: List<String>): List<TaskCount>
+
+    @Query("DELETE FROM tasks WHERE sessionId = :sessionId AND source = :source")
+    fun deleteForSession(sessionId: String, source: String)
+
+    @Query("DELETE FROM tasks WHERE sessionId = :sessionId")
+    fun deleteAllForSession(sessionId: String)
+
+    @Query("DELETE FROM tasks WHERE id = :id")
+    fun delete(id: String)
+}
+
+@Dao
+interface MemoryDao {
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    fun upsert(memory: MemoryEntity)
+
+    @Query("SELECT * FROM memories WHERE id = :id")
+    fun byId(id: String): MemoryEntity?
+
+    @Query("SELECT * FROM memories ORDER BY createdAtMs DESC LIMIT :limit")
+    fun recent(limit: Int = 200): List<MemoryEntity>
+
+    @Query("SELECT * FROM memories WHERE status = :status ORDER BY createdAtMs DESC LIMIT :limit")
+    fun byStatus(status: String, limit: Int = 200): List<MemoryEntity>
+
+    @Query("SELECT * FROM memories WHERE sourceSessionId = :sessionId ORDER BY createdAtMs")
+    fun forSession(sessionId: String): List<MemoryEntity>
+
+    @Query("DELETE FROM memories WHERE sourceSessionId = :sessionId AND status = 'SUGGESTED'")
+    fun deleteSuggestedForSession(sessionId: String)
+
+    @Query("DELETE FROM memories WHERE sourceSessionId = :sessionId")
+    fun deleteAllForSession(sessionId: String)
+
+    @Query("DELETE FROM memories WHERE id = :id")
+    fun delete(id: String)
+}
+
+@Dao
+interface DailyDigestDao {
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    fun upsert(digest: DailyDigestEntity)
+
+    @Query("SELECT * FROM daily_digests WHERE dayKey = :dayKey")
+    fun byDay(dayKey: String): DailyDigestEntity?
+
+    @Query("SELECT * FROM daily_digests ORDER BY dayKey DESC LIMIT :limit")
+    fun recent(limit: Int = 30): List<DailyDigestEntity>
+
+    @Query("DELETE FROM daily_digests WHERE dayKey = :dayKey")
+    fun delete(dayKey: String)
+}
+
+@Dao
+interface ChatMessageDao {
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    fun upsert(message: ChatMessageEntity)
+
+    @Query("SELECT * FROM chat_messages ORDER BY createdAtMs DESC LIMIT :limit")
+    fun recent(limit: Int = 200): List<ChatMessageEntity>
+
+    @Query("DELETE FROM chat_messages")
+    fun clear()
+}
+
+@Dao
+interface McpCallDao {
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    fun insert(call: McpCallEntity)
+
+    @Query("SELECT * FROM mcp_calls ORDER BY createdAtMs DESC LIMIT :limit")
+    fun recent(limit: Int = 100): List<McpCallEntity>
+
+    @Query(
+        "DELETE FROM mcp_calls WHERE id NOT IN " +
+            "(SELECT id FROM mcp_calls ORDER BY createdAtMs DESC LIMIT :keep)"
+    )
+    fun prune(keep: Int)
+
+    @Query("DELETE FROM mcp_calls")
+    fun clear()
 }

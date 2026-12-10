@@ -25,6 +25,13 @@ class CloudConfigStore(private val context: Context) : SecretResolver {
     val sttModel: String get() = prefs.getString(KEY_STT_MODEL, "whisper-1") ?: "whisper-1"
     val sttCapability: String get() = prefs.getString(KEY_STT_CAPABILITY, "batch") ?: "batch"
 
+    /** Structured summaries are opt-in. The UI asks once after provider setup. */
+    val autoAnalyze: Boolean get() = prefs.getBoolean(KEY_AUTO_ANALYZE, false)
+
+    fun setAutoAnalyze(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_AUTO_ANALYZE, enabled).apply()
+    }
+
     val isConfigured: Boolean get() = baseUrl.isNotEmpty() && hasKey()
 
     /** The reference the gateway stores for agent endpoints. */
@@ -158,6 +165,7 @@ class CloudConfigStore(private val context: Context) : SecretResolver {
         const val KEY_TTS_VOICE = "tts_voice"
         const val KEY_STT_MODEL = "stt_model"
         const val KEY_STT_CAPABILITY = "stt_capability"
+        const val KEY_AUTO_ANALYZE = "auto_analyze"
         const val KEY_API_KEY = "api_key"
         const val KEYSTORE = "AndroidKeyStore"
         const val KEY_ALIAS = "openpin_cloud_key"

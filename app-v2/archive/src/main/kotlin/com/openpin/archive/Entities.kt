@@ -134,3 +134,83 @@ data class SyncStateEntity(
     val synced: Boolean,
     val corrupt: Boolean,
 )
+
+/**
+ * The structured result of analysing one recording. JSON columns keep the
+ * schema tolerant when a provider adds a field; the repository never parses
+ * them without the protocol-side parser.
+ */
+@Entity(tableName = "meeting_cards")
+data class MeetingCardEntity(
+    @PrimaryKey val sessionId: String,
+    val title: String,
+    val tldr: String,
+    val keyPointsJson: String,
+    val decisionsJson: String,
+    val questionsJson: String,
+    val topicsJson: String,
+    val model: String,
+    val createdAtMs: Long,
+)
+
+@Entity(
+    tableName = "tasks",
+    indices = [Index("sessionId"), Index("status")],
+)
+data class TaskEntity(
+    @PrimaryKey val id: String,
+    val sessionId: String?,
+    val text: String,
+    val owner: String?,
+    val dueAtMs: Long?,
+    val dueText: String?,
+    val status: String,
+    val source: String,
+    val createdAtMs: Long,
+)
+
+@Entity(
+    tableName = "memories",
+    indices = [Index("sourceSessionId"), Index("status")],
+)
+data class MemoryEntity(
+    @PrimaryKey val id: String,
+    val text: String,
+    val kind: String,
+    val sourceSessionId: String?,
+    val sourceQuote: String?,
+    val status: String,
+    val remindAtMs: Long?,
+    val createdAtMs: Long,
+)
+
+@Entity(tableName = "daily_digests")
+data class DailyDigestEntity(
+    @PrimaryKey val dayKey: String,
+    val headline: String,
+    val summary: String,
+    val highlightsJson: String,
+    val openTasksJson: String,
+    val model: String,
+    val createdAtMs: Long,
+)
+
+@Entity(tableName = "chat_messages", indices = [Index("createdAtMs")])
+data class ChatMessageEntity(
+    @PrimaryKey val id: String,
+    val role: String,
+    val text: String,
+    val citationsJson: String,
+    val createdAtMs: Long,
+)
+
+@Entity(tableName = "mcp_calls", indices = [Index("tool"), Index("createdAtMs")])
+data class McpCallEntity(
+    @PrimaryKey val id: String,
+    val clientName: String?,
+    val tool: String?,
+    val status: String,
+    val latencyMs: Int,
+    val detail: String?,
+    val createdAtMs: Long,
+)

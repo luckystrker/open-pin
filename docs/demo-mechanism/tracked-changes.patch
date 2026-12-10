@@ -1,0 +1,154 @@
+diff --git a/app-v2/ble/src/main/kotlin/com/openpin/ble/HubServices.kt b/app-v2/ble/src/main/kotlin/com/openpin/ble/HubServices.kt
+index 5c67f2e..ca8e8be 100644
+--- a/app-v2/ble/src/main/kotlin/com/openpin/ble/HubServices.kt
++++ b/app-v2/ble/src/main/kotlin/com/openpin/ble/HubServices.kt
+@@ -39,6 +39,9 @@ import kotlinx.coroutines.launch
+  */
+ class HubServices(private val context: Context) {
+ 
++    /** Demo scenario name, or null for the real radio and provider. */
++    var demoScenario: String? = null
++
+     val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+ 
+     val cloudConfig by lazy { CloudConfigStore(context) }
+@@ -48,12 +51,19 @@ class HubServices(private val context: Context) {
+     val cloud: CloudClient by lazy { CloudClient(http, cloudConfig, cloudConfig.config()) }
+ 
+     val stt: SttAdapter by lazy {
+-        val capability = if (cloudConfig.sttCapability == "streaming") {
++        val capability = if (demoScenario != null ||
++            cloudConfig.sttCapability == "streaming"
++        ) {
+             SttCapability.STREAMING
+         } else {
+             SttCapability.BATCH
+         }
+-        OpenAiCompatibleSttAdapter(OkHttpSttTransport(cloudConfig, http), capability, scope)
++        val transport = if (demoScenario != null) {
++            DemoSttTransport()
++        } else {
++            OkHttpSttTransport(cloudConfig, http)
++        }
++        OpenAiCompatibleSttAdapter(transport, capability, scope)
+     }
+ 
+     /** Feeds the reassembled PCM into the speech-to-text adapter. */
+diff --git a/app-v2/ble/src/main/kotlin/com/openpin/ble/PinLinkManager.kt b/app-v2/ble/src/main/kotlin/com/openpin/ble/PinLinkManager.kt
+index c550f3c..cbad2f0 100644
+--- a/app-v2/ble/src/main/kotlin/com/openpin/ble/PinLinkManager.kt
++++ b/app-v2/ble/src/main/kotlin/com/openpin/ble/PinLinkManager.kt
+@@ -1,6 +1,7 @@
+ package com.openpin.ble
+ 
+ import android.content.Context
++import com.openpin.protocol.GattTransport
+ import com.openpin.protocol.Op2Envelope
+ import com.openpin.protocol.Op2Status
+ import com.openpin.protocol.Op2Sync
+@@ -24,7 +25,7 @@ import kotlinx.coroutines.flow.asStateFlow
+ object PinLinkManager {
+ 
+     private var client: PinGattClient? = null
+-    private var transport: AndroidGattTransport? = null
++    private var transport: GattTransport? = null
+     private var tokenStore: TokenStore? = null
+ 
+     /** The cloud, gateway, speech-to-text and sync services. */
+@@ -56,15 +57,21 @@ object PinLinkManager {
+     val audio: com.openpin.protocol.AudioUplink?
+         get() = client?.audio
+ 
++    /** Demo scenario name, or null for the real radio. Set before [init]. */
++    var demoScenario: String? = null
++
+     fun init(context: Context) {
+         if (client != null) return
+         val app = context.applicationContext
+         val store = TokenStore(app)
+         tokenStore = store
+         val hubServices = HubServices(app)
++        hubServices.demoScenario = demoScenario
+         hub = hubServices
+         pcmSink = hubServices.pcmSink
+-        val t = AndroidGattTransport(app)
++        val demo = demoScenario
++        val t: GattTransport = if (demo != null) DemoGattTransport(demo)
++        else AndroidGattTransport(app)
+         transport = t
+         val c = PinGattClient(t, { store.load() })
+         c.listener = object : PinGattClient.Listener {
+@@ -165,7 +172,7 @@ object PinLinkManager {
+     }
+ 
+     fun release() {
+-        transport?.release()
++        (transport as? AndroidGattTransport)?.release()
+         transport = null
+         client = null
+         tokenStore = null
+diff --git a/app-v2/ble/src/main/kotlin/com/openpin/ble/PinScanner.kt b/app-v2/ble/src/main/kotlin/com/openpin/ble/PinScanner.kt
+index 755b2fc..360220d 100644
+--- a/app-v2/ble/src/main/kotlin/com/openpin/ble/PinScanner.kt
++++ b/app-v2/ble/src/main/kotlin/com/openpin/ble/PinScanner.kt
+@@ -33,6 +33,12 @@ class PinScanner(private val context: Context) {
+     val isBluetoothEnabled: Boolean get() = adapter?.isEnabled == true
+ 
+     fun start(onResult: (DiscoveredPin) -> Unit, onError: (Int) -> Unit) {
++        val scripted = demoPins
++        if (scripted != null) {
++            // screenshot runs only: the scripted pins stand in for the radio
++            scripted.forEach(onResult)
++            return
++        }
+         val scanner = adapter?.bluetoothLeScanner ?: run {
+             onError(-1)
+             return
+@@ -75,4 +81,13 @@ class PinScanner(private val context: Context) {
+         rssi = rssi,
+         bonded = device.bondState == android.bluetooth.BluetoothDevice.BOND_BONDED,
+     )
++
++    companion object {
++        /**
++         * Debug-only: pins a scripted scan reports instead of the radio.
++         * Null in production, where the real scanner is always used.
++         */
++        @JvmStatic
++        var demoPins: List<DiscoveredPin>? = null
++    }
+ }
+diff --git a/app-v2/ui/src/main/kotlin/com/openpin/ui/MainActivity.kt b/app-v2/ui/src/main/kotlin/com/openpin/ui/MainActivity.kt
+index cd78c30..268a4e8 100644
+--- a/app-v2/ui/src/main/kotlin/com/openpin/ui/MainActivity.kt
++++ b/app-v2/ui/src/main/kotlin/com/openpin/ui/MainActivity.kt
+@@ -20,6 +20,7 @@ import androidx.lifecycle.lifecycleScope
+ import androidx.lifecycle.repeatOnLifecycle
+ import com.openpin.ble.DiscoveredPin
+ import com.openpin.ble.PinLinkManager
++import com.openpin.ble.PinScanner
+ import com.openpin.protocol.Op2Status
+ import com.openpin.protocol.PinGattClient
+ import com.openpin.service.PinLinkService
+@@ -51,6 +52,21 @@ class MainActivity : AppCompatActivity() {
+     override fun onCreate(savedInstanceState: Bundle?) {
+         super.onCreate(savedInstanceState)
+         setContentView(R.layout.activity_main)
++        // Screenshot runs only: `am start ... --es demo all` swaps the radio for
++        // a scripted pin. A release build is never debuggable, so this stays out
++        // of production, and with no extra the code below is unchanged.
++        val debuggable =
++            (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0
++        val demo = if (debuggable) intent?.getStringExtra("demo") else null
++        if (demo != null) {
++            // The application already built the real link, so drop it and let
++            // the view model build the scripted one below.
++            PinLinkManager.release()
++            PinLinkManager.demoScenario = demo
++            PinScanner.demoPins = listOf(
++                DiscoveredPin("DE:AD:BE:EF:00:01", "open-pin demo", -54, false)
++            )
++        }
+         model = ViewModelProvider(this)[MainViewModel::class.java]
+ 
+         val list = findViewById<ListView>(R.id.list_scan)

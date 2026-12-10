@@ -7,4 +7,12 @@
     <string name="pin_link_degraded">Слабый канал: запись идёт в офлайн-буфер</string>
     <string name="pin_link_disconnected">Пин отключён</string>
     <string name="pin_link_failed">Ошибка связи с пином</string>
+
+    <string name="mcp_channel">AI access</string>
+    <string name="mcp_title">AI access</string>
+    <string name="mcp_starting">Starting local server…</string>
+    <string name="mcp_running">On · port %1$d</string>
+    <string name="mcp_stopped">Off</string>
+    <string name="mcp_error">Error: %1$s</string>
+    <string name="mcp_stop">Stop</string>
 </resources>

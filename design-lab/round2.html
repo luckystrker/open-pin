@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>open-pin, round 2</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600;700&family=Golos+Text:wght@400;500;600;700&family=Commissioner:wght@400;500;600;700&display=swap');
+
+/* ------------------------------------------------------------------ shell */
+:root {
+  --lab-bg: #e9eae6;
+  --lab-ink: #101214;
+  --lab-muted: #626762;
+  --lab-line: #c9ccc7;
+  --lab-panel: #f7f8f5;
+  --lab-red: #d73526;
+  --lab-blue: #1e4fd7;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  padding-bottom: 88px;
+  background: var(--lab-bg);
+  color: var(--lab-ink);
+  font-family: "Onest", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+button, textarea, input { font: inherit; }
+button { cursor: pointer; }
+::selection { background: var(--lab-blue); color: #fff; }
+a { color: inherit; }
+
+.wrap { width: min(1360px, calc(100% - 48px)); margin: 0 auto; }
+.topline {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 20px;
+  padding: 26px 0 18px; border-bottom: 1px solid var(--lab-line);
+}
+.brand { display: flex; align-items: baseline; gap: 12px; }
+.brand b { font-family: "Onest", sans-serif; font-weight: 700; font-size: 19px; letter-spacing: -.04em; }
+.brand span { font-size: 10px; letter-spacing: .02em; color: var(--lab-muted); }
+.jump { display: flex; gap: 6px; }
+.jump a {
+  text-decoration: none; font-size: 11px; padding: 8px 10px;
+  border: 1px solid var(--lab-line); border-radius: 2px; color: var(--lab-muted);
+}
+.jump a:hover, .jump a.active { border-color: var(--lab-ink); color: var(--lab-ink); background: var(--lab-panel); }
+.hero { display: grid; grid-template-columns: 1.4fr .6fr; gap: 48px; padding: 48px 0 34px; align-items: end; }
+.hero h1 { margin: 0; font-size: clamp(38px, 5.2vw, 74px); line-height: .96; letter-spacing: -.055em; font-weight: 600; max-width: 960px; }
+.hero p { margin: 0; font-size: 14px; line-height: 1.55; color: var(--lab-muted); max-width: 420px; }
+
+.audit { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; padding: 0 0 56px; }
+.audit-col { border-top: 1px solid var(--lab-ink); padding-top: 13px; }
+.audit-col h2 { margin: 0 0 9px; font-size: 14px; font-weight: 600; }
+.audit-col p { margin: 0 0 12px; font-size: 11px; line-height: 1.5; color: var(--lab-muted); }
+.audit-col ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 7px; }
+.audit-col li { display: grid; grid-template-columns: 12px 1fr; gap: 8px; font-size: 11px; line-height: 1.4; }
+.audit-col li::before { content: "×"; color: var(--lab-red); font-size: 13px; line-height: 1.1; }
+.audit-col.method li::before { content: "→"; color: var(--lab-blue); font-size: 11px; }
+.sources { margin-top: 12px; font-size: 10px; line-height: 1.5; color: var(--lab-muted); }
+.sources a { text-decoration: underline; text-underline-offset: 2px; }
+
+.variant {
+  display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 42px;
+  padding: 62px 0 58px; border-top: 1px solid var(--lab-line); scroll-margin-top: 16px;
+}
+.variant-info { position: sticky; top: 22px; align-self: start; }
+.letter {
+  display: inline-grid; place-items: center; width: 34px; height: 34px;
+  border: 1px solid var(--lab-ink); border-radius: 50%; font-size: 11px; margin-bottom: 16px;
+}
+.variant-info h2 { margin: 0 0 10px; font-size: clamp(34px, 4vw, 54px); line-height: .98; letter-spacing: -.05em; font-weight: 600; }
+.thesis { margin: 0 0 18px; font-size: 14px; line-height: 1.5; color: #333834; }
+.facts { margin: 0; display: grid; gap: 10px; }
+.facts div { display: grid; grid-template-columns: 72px 1fr; gap: 10px; padding-bottom: 9px; border-bottom: 1px solid var(--lab-line); }
+.facts dt { font-size: 9px; letter-spacing: .01em; color: var(--lab-muted); padding-top: 2px; }
+.facts dd { margin: 0; font-size: 11px; line-height: 1.4; color: #333834; }
+.swatches { display: flex; gap: 5px; }
+.swatches span { width: 22px; height: 22px; border: 1px solid rgba(0,0,0,.15); }
+.why { margin: 18px 0 0; padding: 0; list-style: none; display: grid; gap: 7px; }
+.why li { font-size: 10.5px; line-height: 1.4; color: #4a504b; padding-left: 12px; position: relative; }
+.why li::before { content: "—"; position: absolute; left: 0; color: var(--lab-muted); }
+.notes {
+  width: 100%; min-height: 86px; margin-top: 18px; resize: vertical;
+  background: var(--lab-panel); border: 1px solid var(--lab-line); color: var(--lab-ink);
+  padding: 11px 12px; font-size: 11px; line-height: 1.45; outline: none;
+}
+.notes:focus { border-color: var(--lab-blue); }
+.notes::placeholder { color: #8b8f89; }
+
+.grid-phones { display: grid; grid-template-columns: repeat(2, 390px); gap: 20px 22px; align-content: start; }
+.phone-wrap { width: 390px; }
+.phone-label { display: flex; justify-content: space-between; gap: 12px; margin-top: 10px; font-size: 9px; letter-spacing: .01em; color: var(--lab-muted); }
+.phone-label b { color: var(--lab-ink); font-weight: 600; }
+.phone {
+  width: 390px; height: 844px; padding: 10px; border-radius: 50px;
+  background: #151719; box-shadow: 0 26px 60px rgba(20,24,24,.28), 0 6px 16px rgba(20,24,24,.2);
+  position: relative;
+}
+.screen { width: 100%; height: 100%; border-radius: 41px; overflow: hidden; position: relative; }
+.notch { position: absolute; z-index: 90; top: 12px; left: 50%; transform: translateX(-50%); width: 108px; height: 26px; border-radius: 999px; background: #0b0c0d; }
+.statusbar { position: absolute; z-index: 80; top: 0; left: 0; right: 0; height: 46px; display: flex; align-items: center; justify-content: space-between; padding: 0 23px; font-size: 10px; font-weight: 600; }
+.sb-right { display: flex; gap: 4px; align-items: center; }
+.sb-right svg { width: 12px; height: 12px; }
+.scroll { position: absolute; inset: 0; overflow-y: auto; scrollbar-width: none; padding: 50px 18px 92px; }
+.scroll::-webkit-scrollbar { display: none; }
+.scroll.detail { padding-bottom: 96px; }
+.icon { width: 19px; height: 19px; display: block; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.nav {
+  position: absolute; z-index: 70; left: 0; right: 0; bottom: 0; height: 78px;
+  padding: 7px 12px 16px; display: grid; grid-template-columns: repeat(5, 1fr); align-items: center;
+}
+.nav button { border: 0; background: none; color: inherit; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 8px; opacity: .48; }
+.nav button.active { opacity: 1; }
+.nav .icon { width: 20px; height: 20px; }
+
+.choice {
+  position: fixed; z-index: 300; left: 0; right: 0; bottom: 0; background: #f7f8f5;
+  border-top: 1px solid #c9ccc7; padding: 10px 0 calc(10px + env(safe-area-inset-bottom));
+}
+.choice-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.choice-label { font-size: 10px; letter-spacing: .01em; color: var(--lab-muted); }
+.choice-btns { display: flex; gap: 7px; flex-wrap: wrap; }
+.choice-btn { border: 1px solid #b9bdb7; background: transparent; color: var(--lab-ink); padding: 8px 13px; font-size: 11px; }
+.choice-btn:hover { border-color: var(--lab-ink); }
+.choice-btn.on { background: var(--lab-ink); border-color: var(--lab-ink); color: #fff; }
+.copy-btn { border: 1px solid var(--lab-blue); background: transparent; color: var(--lab-blue); padding: 8px 13px; font-size: 11px; }
+.toast {
+  position: fixed; z-index: 400; left: 50%; bottom: 88px; transform: translate(-50%, 10px);
+  background: var(--lab-ink); color: #fff; font-size: 11px; padding: 9px 14px;
+  opacity: 0; pointer-events: none; transition: opacity .18s ease, transform .18s ease;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* ===================================================================== A
+   ПУЛЬТ — flight strips, board, one signal orange, one action blue */
+.a-screen { background: #dfe4e7; color: #12171b; font-family: "Golos Text", sans-serif; }
+.a-screen .statusbar { color: #12171b; }
+.a-appbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.a-brand { font-weight: 700; font-size: 16px; letter-spacing: -.04em; }
+.a-conn { display: flex; align-items: center; gap: 5px; font-size: 9px; color: #4f5b62; }
+.a-conn i { width: 6px; height: 6px; border-radius: 50%; background: #2e7d5b; }
+.a-date { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.a-date b { font-size: 19px; font-weight: 600; letter-spacing: -.03em; }
+.a-date span { font-size: 9px; color: #5e6a70; }
+.a-now { background: #f7f8f7; border-top: 1px solid #bdc6cb; border-bottom: 1px solid #bdc6cb; padding: 11px 12px; display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; margin-bottom: 14px; }
+.a-now .live { display: flex; align-items: center; gap: 7px; font-size: 9px; color: #b43a18; }
+.a-now .live i { width: 6px; height: 6px; border-radius: 50%; background: #ff4d1c; }
+.a-now b { display: block; margin-top: 4px; font-size: 13px; font-weight: 600; }
+.a-now p { margin: 2px 0 0; font-size: 9px; color: #667279; }
+.a-now .timer { font-size: 18px; font-weight: 500; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.a-wave { display: flex; gap: 2px; align-items: center; height: 18px; }
+.a-wave i { width: 2px; background: #ff4d1c; display: block; }
+.a-sec { display: flex; align-items: baseline; justify-content: space-between; margin: 20px 0 4px; }
+.a-sec h2 { margin: 0; font-size: 14px; font-weight: 600; }
+.a-sec span { font-size: 9px; color: #667279; }
+.a-strip { display: grid; grid-template-columns: 46px 1fr auto; gap: 9px; padding: 11px 0; border-top: 1px solid #bdc6cb; align-items: start; background: transparent; }
+.a-strip time { font-size: 10px; color: #4f5b62; font-variant-numeric: tabular-nums; padding-top: 2px; }
+.a-strip h3 { margin: 0; font-size: 14px; font-weight: 600; line-height: 1.15; letter-spacing: -.015em; }
+.a-strip p { margin: 3px 0 0; font-size: 9.5px; line-height: 1.4; color: #5c686f; }
+.a-strip .meta { margin-top: 5px; font-size: 8.5px; color: #7a858b; }
+.a-strip .status { font-size: 8px; color: #2e7d5b; padding-top: 2px; white-space: nowrap; }
+.a-strip .status.wait { color: #8b5a00; }
+.a-arrow { display: grid; place-items: center; width: 22px; height: 22px; border: 1px solid #aeb8be; border-radius: 50%; color: #1e4fd7; align-self: center; }
+.a-arrow .icon { width: 12px; height: 12px; }
+.a-memory { display: flex; gap: 8px; overflow: hidden; margin-top: 9px; }
+.a-tab { flex: none; width: 154px; background: #f7f8f7; border: 1px solid #c6cdd1; padding: 9px; }
+.a-tab b { display: block; font-size: 9px; font-weight: 600; color: #1e4fd7; }
+.a-tab span { display: block; margin-top: 4px; font-size: 8px; color: #667279; }
+.a-tab p { margin: 4px 0 0; font-size: 9px; line-height: 1.35; }
+.a-ask { display: flex; gap: 6px; margin-top: 18px; }
+.a-ask input { flex: 1; min-width: 0; border: 1px solid #b7c0c5; background: #f7f8f7; padding: 9px 10px; font-size: 10px; color: #12171b; outline: none; }
+.a-ask input:focus { border-color: #1e4fd7; }
+.a-ask button { border: 0; background: #1e4fd7; color: #fff; padding: 0 12px; font-size: 10px; font-weight: 600; }
+.a-nav { background: #f7f8f7; border-top: 1px solid #bdc6cb; color: #56636a; }
+.a-nav button.active { color: #1e4fd7; }
+.a-nav button.active .icon { stroke-width: 2.2; }
+
+.a-appbar .back, .a-appbar .more { border: 0; background: none; padding: 0; width: 28px; height: 28px; display: grid; place-items: center; color: #12171b; }
+.a-appbar .icon { width: 17px; height: 17px; }
+.a-kicker { font-size: 9px; color: #667279; }
+.a-title { margin: 5px 0 6px; font-size: 30px; line-height: 1.02; font-weight: 600; letter-spacing: -.045em; }
+.a-sub { font-size: 9px; color: #667279; margin-bottom: 16px; }
+.a-fields { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid #bdc6cb; border-bottom: 1px solid #bdc6cb; margin-bottom: 18px; }
+.a-field { padding: 9px 0; }
+.a-field:nth-child(odd) { padding-right: 10px; }
+.a-field:nth-child(even) { padding-left: 10px; border-left: 1px solid #bdc6cb; }
+.a-field dt { font-size: 8px; color: #667279; }
+.a-field dd { margin: 3px 0 0; font-size: 10px; font-weight: 500; }
+.a-h2 { margin: 20px 0 7px; font-size: 13px; font-weight: 600; }
+.a-body { margin: 0; font-size: 11px; line-height: 1.55; color: #333d43; }
+.a-list { margin: 0; padding: 0; list-style: none; }
+.a-list li { position: relative; padding: 7px 0 7px 14px; border-top: 1px solid #cbd2d6; font-size: 10px; line-height: 1.45; }
+.a-list li::before { content: ""; position: absolute; left: 0; top: 11px; width: 5px; height: 5px; background: #1e4fd7; }
+.a-task { display: flex; gap: 8px; padding: 8px 0; border-top: 1px solid #cbd2d6; align-items: flex-start; }
+.a-check { flex: none; width: 14px; height: 14px; border: 1px solid #7f8b91; margin-top: 1px; background: #f7f8f7; }
+.a-task b { display: block; font-size: 10px; font-weight: 500; line-height: 1.35; }
+.a-task span { display: block; margin-top: 2px; font-size: 8px; color: #667279; }
+.a-transcript { border-top: 1px solid #bdc6cb; margin-top: 4px; }
+.a-line { display: grid; grid-template-columns: 40px 1fr; gap: 8px; padding: 8px 0; border-bottom: 1px solid #cbd2d6; }
+.a-line time { font-size: 8px; color: #667279; font-variant-numeric: tabular-nums; padding-top: 2px; }
+.a-line p { margin: 0; font-size: 9.5px; line-height: 1.5; color: #333d43; }
+.a-player { position: absolute; z-index: 75; left: 12px; right: 12px; bottom: 14px; background: #f7f8f7; border: 1px solid #bdc6cb; display: flex; align-items: center; gap: 9px; padding: 8px 10px; }
+.a-player .play { width: 32px; height: 32px; border: 0; background: #1e4fd7; color: #fff; display: grid; place-items: center; }
+.a-player .play .icon { width: 14px; height: 14px; }
+.a-player b { display: block; font-size: 9px; }
+.a-player span { display: block; font-size: 8px; color: #667279; margin-top: 2px; }
+.a-player .share { margin-left: auto; border: 0; background: none; color: #1e4fd7; display: grid; place-items: center; }
+
+.a-seg { display: flex; gap: 0; border-bottom: 1px solid #bdc6cb; margin: 12px 0 10px; }
+.a-seg button { border: 0; background: none; padding: 9px 10px 8px 0; font-size: 9px; color: #667279; }
+.a-seg button.on { color: #12171b; font-weight: 600; box-shadow: inset 0 -2px 0 #1e4fd7; }
+.a-check-card { background: #edf1ff; padding: 10px; margin-bottom: 4px; }
+.a-check-card h3 { margin: 0 0 4px; font-size: 11px; font-weight: 600; }
+.a-check-card p { margin: 0 0 7px; font-size: 9px; line-height: 1.4; color: #3d4a55; }
+.a-actions { display: flex; gap: 7px; }
+.a-actions button { border: 1px solid #1e4fd7; background: transparent; color: #1e4fd7; padding: 5px 8px; font-size: 8px; }
+.a-actions button:first-child { background: #1e4fd7; color: #fff; }
+.a-mem { display: grid; grid-template-columns: 8px 1fr auto; gap: 8px; padding: 9px 0; border-top: 1px solid #cbd2d6; align-items: start; }
+.a-mem .dot { width: 6px; height: 6px; margin-top: 4px; }
+.a-mem b { display: block; font-size: 10px; font-weight: 500; line-height: 1.35; }
+.a-mem span { display: block; margin-top: 2px; font-size: 8px; color: #667279; }
+.a-mem .act { border: 0; background: none; color: #1e4fd7; font-size: 8px; padding: 0; }
+.a-server { border-top: 1px solid #bdc6cb; border-bottom: 1px solid #bdc6cb; padding: 12px 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.a-server b { display: block; font-size: 12px; }
+.a-server span { display: block; font-size: 8px; color: #667279; margin-top: 2px; }
+.a-toggle { width: 38px; height: 22px; background: #1e4fd7; border: 0; border-radius: 999px; position: relative; flex: none; }
+.a-toggle::after { content: ""; position: absolute; top: 3px; right: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; }
+.a-code { border: 1px solid #bdc6cb; padding: 9px; margin-top: 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #f7f8f7; }
+.a-code code { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 8.5px; color: #1e4fd7; word-break: break-all; }
+.a-code button { border: 0; background: none; color: #1e4fd7; padding: 0; flex: none; }
+.a-agent { display: flex; align-items: center; gap: 7px; padding: 8px 0; border-bottom: 1px solid #cbd2d6; font-size: 10px; }
+.a-agent i { width: 6px; height: 6px; border-radius: 50%; background: #2e7d5b; }
+.a-agent span { margin-left: auto; font-size: 8px; color: #667279; }
+.a-tool { display: flex; align-items: baseline; gap: 8px; padding: 7px 0; border-bottom: 1px solid #d5dbde; font-size: 9px; }
+.a-tool code { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 8.5px; color: #1e4fd7; }
+.a-tool span { color: #667279; font-size: 8px; }
+.a-log { display: grid; grid-template-columns: 34px 1fr auto; gap: 7px; padding: 6px 0; border-bottom: 1px solid #d5dbde; font-size: 8px; color: #667279; }
+.a-log b { color: #333d43; font-weight: 500; }
+.a-note { margin-top: 12px; font-size: 8.5px; line-height: 1.5; color: #667279; }
+.a-wide { width: 100%; border: 1px solid #1e4fd7; background: #1e4fd7; color: #fff; padding: 11px; font-size: 11.5px; font-weight: 600; margin-top: 12px; }
+
+/* ===================================================================== B
+   ЭФИР — rundown, clock, script margins, signal red, cobalt */
+.b-screen { background: #f5f5f1; color: #101417; font-family: "Commissioner", sans-serif; }
+.b-screen .statusbar { color: #101417; }
+.b-appbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.b-brand { font-weight: 700; font-size: 16px; letter-spacing: -.04em; }
+.b-conn { display: flex; align-items: center; gap: 5px; font-size: 9px; color: #5f686d; }
+.b-conn i { width: 6px; height: 6px; border-radius: 50%; background: #2451d6; }
+.b-clockrow { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; border-bottom: 1px solid #d4d6d2; padding-bottom: 9px; }
+.b-clockrow b { font-size: 18px; font-weight: 600; letter-spacing: -.03em; }
+.b-clockrow span { font-size: 9px; color: #636b70; }
+.b-clock { font-size: 27px; font-weight: 500; font-variant-numeric: tabular-nums; letter-spacing: -.04em; }
+.b-onair { margin-top: 10px; background: #e3352b; color: #fff; padding: 9px 11px; display: flex; align-items: center; gap: 9px; }
+.b-onair i { width: 6px; height: 6px; border-radius: 50%; background: #fff; }
+.b-onair b { font-size: 10px; font-weight: 600; }
+.b-onair span { margin-left: auto; font-size: 9px; opacity: .8; }
+.b-onair .time { font-variant-numeric: tabular-nums; font-size: 13px; font-weight: 500; }
+.b-sub { margin: 10px 0 0; padding: 9px 0; border-top: 1px solid #d4d6d2; border-bottom: 1px solid #d4d6d2; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.b-sub b { font-size: 11px; font-weight: 600; }
+.b-sub span { font-size: 8.5px; color: #636b70; }
+.b-tablehead { display: grid; grid-template-columns: 44px 1fr auto; gap: 8px; padding: 10px 0 5px; font-size: 8px; color: #7b8387; }
+.b-row { display: grid; grid-template-columns: 44px 1fr auto; gap: 8px; padding: 10px 0; border-top: 1px solid #d4d6d2; align-items: start; }
+.b-row time { font-size: 9px; color: #5f686d; font-variant-numeric: tabular-nums; padding-top: 2px; }
+.b-row h3 { margin: 0; font-size: 13px; font-weight: 600; line-height: 1.15; letter-spacing: -.015em; }
+.b-row p { margin: 3px 0 0; font-size: 9px; line-height: 1.4; color: #5c656a; }
+.b-row .meta { margin-top: 4px; font-size: 8px; color: #7b8387; }
+.b-row .status { font-size: 8px; color: #2451d6; white-space: nowrap; padding-top: 2px; }
+.b-row .status.live { color: #e3352b; }
+.b-row .status.done { color: #3d6b52; }
+.b-bank { margin-top: 16px; }
+.b-bank h2 { margin: 0 0 6px; font-size: 12px; font-weight: 600; }
+.b-story { display: grid; grid-template-columns: 54px 1fr; gap: 8px; padding: 8px 0; border-top: 1px solid #d4d6d2; }
+.b-story b { font-size: 8px; color: #2451d6; font-weight: 500; }
+.b-story p { margin: 0; font-size: 9px; line-height: 1.4; }
+.b-story span { display: block; margin-top: 2px; font-size: 8px; color: #7b8387; }
+.b-nav { background: #f5f5f1; border-top: 1px solid #d4d6d2; color: #5f686d; }
+.b-nav button.active { color: #2451d6; }
+.b-nav button.active .icon { stroke-width: 2.2; }
+
+.b-appbar .back, .b-appbar .more { border: 0; background: none; padding: 0; width: 28px; height: 28px; display: grid; place-items: center; color: #101417; }
+.b-appbar .icon { width: 17px; height: 17px; }
+.b-kicker { font-size: 8.5px; color: #636b70; }
+.b-title { margin: 4px 0 6px; font-size: 32px; line-height: 1.02; font-weight: 600; letter-spacing: -.045em; }
+.b-subline { font-size: 9px; color: #636b70; margin-bottom: 14px; }
+.b-strip { display: flex; flex-wrap: wrap; gap: 0; border-top: 1px solid #d4d6d2; border-bottom: 1px solid #d4d6d2; margin-bottom: 16px; }
+.b-strip div { flex: 1 0 50%; padding: 8px 0; }
+.b-strip div:nth-child(even) { padding-left: 9px; border-left: 1px solid #d4d6d2; }
+.b-strip dt { font-size: 8px; color: #636b70; }
+.b-strip dd { margin: 2px 0 0; font-size: 9.5px; font-weight: 500; }
+.b-h2 { margin: 18px 0 6px; font-size: 12px; font-weight: 600; }
+.b-body { margin: 0; font-size: 11px; line-height: 1.55; color: #313a3e; }
+.b-decision { display: grid; grid-template-columns: 38px 1fr; gap: 8px; padding: 7px 0; border-top: 1px solid #d4d6d2; }
+.b-decision time { font-size: 8px; color: #e3352b; font-variant-numeric: tabular-nums; padding-top: 2px; }
+.b-decision p { margin: 0; font-size: 10px; line-height: 1.45; }
+.b-task { display: flex; gap: 8px; padding: 8px 0; border-top: 1px solid #d4d6d2; }
+.b-task .box { flex: none; width: 14px; height: 14px; border: 1px solid #7b8387; margin-top: 1px; background: #f5f5f1; }
+.b-task b { display: block; font-size: 10px; font-weight: 500; line-height: 1.35; }
+.b-task span { display: block; font-size: 8px; color: #7b8387; margin-top: 2px; }
+.b-script { border-top: 1px solid #d4d6d2; margin-top: 3px; }
+.b-script .line { display: grid; grid-template-columns: 36px 1fr; gap: 7px; padding: 8px 0; border-bottom: 1px solid #d9dbd7; }
+.b-script time { font-size: 8px; color: #e3352b; font-variant-numeric: tabular-nums; padding-top: 2px; }
+.b-script p { margin: 0; font-size: 9.5px; line-height: 1.5; color: #313a3e; }
+.b-player { position: absolute; z-index: 75; left: 12px; right: 12px; bottom: 13px; background: #101417; color: #fff; display: flex; align-items: center; gap: 9px; padding: 8px 10px; }
+.b-player .play { width: 32px; height: 32px; border: 0; background: #e3352b; color: #fff; display: grid; place-items: center; }
+.b-player .play .icon { width: 14px; height: 14px; }
+.b-player b { display: block; font-size: 9px; font-weight: 500; }
+.b-player span { display: block; font-size: 8px; color: #aab0b2; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.b-player .share { margin-left: auto; border: 0; background: none; color: #fff; }
+.b-filters { display: flex; gap: 0; border-bottom: 1px solid #d4d6d2; margin: 12px 0 8px; }
+.b-filters button { border: 0; background: none; padding: 8px 10px 7px 0; font-size: 9px; color: #636b70; }
+.b-filters button.on { color: #101417; font-weight: 600; box-shadow: inset 0 -2px 0 #e3352b; }
+.b-suggest { background: #fff4f2; padding: 10px; margin-bottom: 4px; }
+.b-suggest h3 { margin: 0 0 4px; font-size: 10px; font-weight: 600; }
+.b-suggest p { margin: 0 0 7px; font-size: 9px; line-height: 1.4; color: #3e4649; }
+.b-suggest .actions { display: flex; gap: 7px; }
+.b-suggest button { padding: 5px 8px; font-size: 8px; border: 1px solid #e3352b; background: transparent; color: #e3352b; }
+.b-suggest button:first-child { background: #e3352b; color: #fff; }
+.b-mem { display: grid; grid-template-columns: 44px 1fr auto; gap: 8px; padding: 9px 0; border-top: 1px solid #d4d6d2; }
+.b-mem b { font-size: 8px; color: #2451d6; font-weight: 500; }
+.b-mem p { margin: 0; font-size: 9.5px; line-height: 1.4; }
+.b-mem span { display: block; font-size: 8px; color: #7b8387; margin-top: 2px; }
+.b-mem .act { border: 0; background: none; color: #2451d6; font-size: 8px; padding: 0; }
+.b-server { border-top: 1px solid #d4d6d2; border-bottom: 1px solid #d4d6d2; padding: 11px 0; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.b-server b { display: block; font-size: 11px; }
+.b-server span { display: block; font-size: 8px; color: #636b70; margin-top: 2px; }
+.b-toggle { width: 38px; height: 22px; background: #2451d6; border: 0; border-radius: 999px; position: relative; flex: none; }
+.b-toggle::after { content: ""; position: absolute; top: 3px; right: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; }
+.b-code { border: 1px solid #d4d6d2; padding: 9px; margin-top: 8px; background: #fbfbf8; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.b-code code { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 8.5px; color: #2451d6; word-break: break-all; }
+.b-code button { border: 0; background: none; color: #2451d6; padding: 0; flex: none; }
+.b-agent { display: flex; align-items: center; gap: 7px; padding: 8px 0; border-bottom: 1px solid #d4d6d2; font-size: 10px; }
+.b-agent i { width: 6px; height: 6px; border-radius: 50%; background: #2451d6; }
+.b-agent span { margin-left: auto; font-size: 8px; color: #7b8387; }
+.b-call { display: grid; grid-template-columns: 36px 1fr auto; gap: 7px; padding: 6px 0; border-bottom: 1px solid #d9dbd7; font-size: 8px; color: #7b8387; }
+.b-call b { color: #313a3e; font-weight: 500; }
+.b-note { margin-top: 12px; font-size: 8.5px; line-height: 1.5; color: #7b8387; }
+.b-wide { width: 100%; border: 1px solid #2451d6; background: #2451d6; color: #fff; padding: 11px; font-size: 11.5px; font-weight: 600; margin-top: 10px; }
+
+/* ===================================================================== C
+   КЕРН — stone, core layers, thin sections, mineral color, no paper nostalgia */
+.c-screen { background: #e6e7e3; color: #1b1f22; font-family: "Onest", sans-serif; }
+.c-screen .statusbar { color: #1b1f22; }
+.c-appbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.c-brand { font-weight: 700; font-size: 16px; letter-spacing: -.04em; }
+.c-conn { display: flex; align-items: center; gap: 5px; font-size: 9px; color: #596164; }
+.c-conn i { width: 6px; height: 6px; border-radius: 50%; background: #3a6b7a; }
+.c-date { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding-bottom: 8px; border-bottom: 1px solid #c9ccc7; }
+.c-date b { font-size: 18px; font-weight: 600; letter-spacing: -.03em; }
+.c-date span { font-size: 8.5px; color: #596164; }
+.c-corehead { display: flex; align-items: baseline; justify-content: space-between; margin: 12px 0 8px; }
+.c-corehead h2 { margin: 0; font-size: 13px; font-weight: 600; }
+.c-corehead span { font-size: 8px; color: #596164; }
+.c-core { border-left: 1px solid #b7bbb5; margin-left: 5px; padding-left: 13px; }
+.c-layer { position: relative; padding: 9px 0 9px 0; border-bottom: 1px solid #c9ccc7; }
+.c-layer::before { content: ""; position: absolute; left: -18px; top: 12px; width: 9px; height: 9px; background: #3a6b7a; }
+.c-layer.note::before { background: #c58a2e; }
+.c-layer.digest::before { background: #a94b32; }
+.c-layer time { font-size: 8.5px; color: #596164; font-variant-numeric: tabular-nums; }
+.c-layer h3 { margin: 2px 0 0; font-size: 13px; font-weight: 600; line-height: 1.15; letter-spacing: -.015em; }
+.c-layer p { margin: 3px 0 0; font-size: 9px; line-height: 1.4; color: #596164; }
+.c-layer .meta { margin-top: 4px; font-size: 8px; color: #777f80; }
+.c-layer .id { position: absolute; right: 0; top: 9px; font-size: 7.5px; color: #8a9292; font-variant-numeric: tabular-nums; }
+.c-expanded { background: #f7f8f5; border: 1px solid #c9ccc7; padding: 10px; margin: 6px 0 10px -6px; }
+.c-expanded b { display: block; font-size: 9px; color: #3a6b7a; margin-bottom: 4px; }
+.c-expanded p { margin: 0; font-size: 9px; line-height: 1.5; color: #333d41; }
+.c-section { display: flex; align-items: baseline; justify-content: space-between; margin: 18px 0 6px; }
+.c-section h2 { margin: 0; font-size: 12px; font-weight: 600; }
+.c-section span { font-size: 8px; color: #596164; }
+.c-thin { display: grid; grid-template-columns: 1fr 1fr; gap: 0; border-top: 1px solid #c9ccc7; }
+.c-inc { padding: 9px 9px 9px 0; border-bottom: 1px solid #c9ccc7; }
+.c-inc:nth-child(even) { padding-left: 10px; border-left: 1px solid #c9ccc7; }
+.c-inc b { display: flex; align-items: center; gap: 5px; font-size: 8px; font-weight: 600; color: #3a6b7a; }
+.c-inc b i { width: 5px; height: 5px; background: #c58a2e; }
+.c-inc b.promise i { background: #a94b32; }
+.c-inc b.task i { background: #3a6b7a; }
+.c-inc p { margin: 4px 0 0; font-size: 9px; line-height: 1.35; }
+.c-inc span { display: block; margin-top: 3px; font-size: 7.5px; color: #777f80; }
+.c-nav { background: #f7f8f5; border-top: 1px solid #c9ccc7; color: #596164; }
+.c-nav button.active { color: #3a6b7a; }
+.c-nav button.active .icon { stroke-width: 2.2; }
+
+.c-appbar .back, .c-appbar .more { border: 0; background: none; padding: 0; width: 28px; height: 28px; display: grid; place-items: center; color: #1b1f22; }
+.c-appbar .icon { width: 17px; height: 17px; }
+.c-kicker { font-size: 8.5px; color: #596164; }
+.c-title { margin: 4px 0 6px; font-size: 29px; line-height: 1.02; font-weight: 600; letter-spacing: -.045em; }
+.c-sub { font-size: 9px; color: #596164; margin-bottom: 14px; }
+.c-sample { border: 1px solid #b7bbb5; background: #f7f8f5; padding: 10px; margin-bottom: 16px; }
+.c-sample .top { display: flex; align-items: center; gap: 7px; border-bottom: 1px solid #d3d6d1; padding-bottom: 7px; margin-bottom: 8px; }
+.c-sample .swatch { width: 8px; height: 8px; background: #3a6b7a; }
+.c-sample .top b { font-size: 9px; font-weight: 600; }
+.c-sample .top span { margin-left: auto; font-size: 8px; color: #596164; }
+.c-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; }
+.c-fields dt { font-size: 7.5px; color: #777f80; }
+.c-fields dd { margin: 1px 0 0; font-size: 9px; font-weight: 500; }
+.c-h2 { margin: 17px 0 6px; font-size: 12px; font-weight: 600; }
+.c-body { margin: 0; font-size: 10.5px; line-height: 1.55; color: #333d41; }
+.c-list { margin: 0; padding: 0; list-style: none; }
+.c-list li { position: relative; padding: 6px 0 6px 12px; border-top: 1px solid #d3d6d1; font-size: 9.5px; line-height: 1.45; }
+.c-list li::before { content: ""; position: absolute; left: 0; top: 10px; width: 4px; height: 4px; background: #3a6b7a; }
+.c-task { display: flex; gap: 8px; padding: 8px 0; border-top: 1px solid #d3d6d1; }
+.c-task .box { flex: none; width: 13px; height: 13px; border: 1px solid #777f80; margin-top: 1px; background: #f7f8f5; }
+.c-task b { display: block; font-size: 9.5px; font-weight: 500; line-height: 1.35; }
+.c-task span { display: block; font-size: 8px; color: #777f80; margin-top: 2px; }
+.c-transcript { border-top: 1px solid #c9ccc7; margin-top: 3px; }
+.c-line { display: grid; grid-template-columns: 36px 1fr; gap: 7px; padding: 8px 0; border-bottom: 1px solid #d3d6d1; }
+.c-line time { font-size: 8px; color: #777f80; font-variant-numeric: tabular-nums; padding-top: 2px; }
+.c-line p { margin: 0; font-size: 9.5px; line-height: 1.5; color: #333d41; }
+.c-player { position: absolute; z-index: 75; left: 12px; right: 12px; bottom: 13px; background: #2a3034; color: #f7f8f5; display: flex; align-items: center; gap: 9px; padding: 8px 10px; }
+.c-player .play { width: 32px; height: 32px; border: 0; background: #3a6b7a; color: #fff; display: grid; place-items: center; }
+.c-player .play .icon { width: 14px; height: 14px; }
+.c-player b { display: block; font-size: 9px; font-weight: 500; }
+.c-player span { display: block; font-size: 8px; color: #b9c2c3; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.c-player .share { margin-left: auto; border: 0; background: none; color: #d9e1e1; }
+.c-filters { display: flex; gap: 0; border-bottom: 1px solid #c9ccc7; margin: 10px 0 8px; }
+.c-filters button { border: 0; background: none; padding: 8px 10px 7px 0; font-size: 9px; color: #596164; }
+.c-filters button.on { color: #1b1f22; font-weight: 600; box-shadow: inset 0 -2px 0 #3a6b7a; }
+.c-suggest { background: #eef2ee; padding: 10px; margin-bottom: 4px; }
+.c-suggest h3 { margin: 0 0 4px; font-size: 9.5px; font-weight: 600; color: #3a6b7a; }
+.c-suggest p { margin: 0 0 7px; font-size: 9px; line-height: 1.4; color: #333d41; }
+.c-suggest .actions { display: flex; gap: 7px; }
+.c-suggest button { padding: 5px 8px; font-size: 8px; border: 1px solid #3a6b7a; background: transparent; color: #3a6b7a; }
+.c-suggest button:first-child { background: #3a6b7a; color: #fff; }
+.c-mem { display: grid; grid-template-columns: 52px 1fr auto; gap: 8px; padding: 9px 0; border-top: 1px solid #c9ccc7; }
+.c-mem b { font-size: 8px; color: #3a6b7a; font-weight: 600; }
+.c-mem p { margin: 0; font-size: 9.5px; line-height: 1.4; }
+.c-mem span { display: block; font-size: 8px; color: #777f80; margin-top: 2px; }
+.c-mem .act { border: 0; background: none; color: #3a6b7a; font-size: 8px; padding: 0; }
+.c-server { border-top: 1px solid #c9ccc7; border-bottom: 1px solid #c9ccc7; padding: 11px 0; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.c-server b { display: block; font-size: 11px; }
+.c-server span { display: block; font-size: 8px; color: #596164; margin-top: 2px; }
+.c-toggle { width: 38px; height: 22px; background: #3a6b7a; border: 0; border-radius: 999px; position: relative; flex: none; }
+.c-toggle::after { content: ""; position: absolute; top: 3px; right: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; }
+.c-code { border: 1px solid #b7bbb5; padding: 9px; margin-top: 8px; background: #f7f8f5; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.c-code code { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 8.5px; color: #3a6b7a; word-break: break-all; }
+.c-code button { border: 0; background: none; color: #3a6b7a; padding: 0; flex: none; }
+.c-agent { display: flex; align-items: center; gap: 7px; padding: 8px 0; border-bottom: 1px solid #c9ccc7; font-size: 9.5px; }
+.c-agent i { width: 6px; height: 6px; border-radius: 50%; background: #3a6b7a; }
+.c-agent span { margin-left: auto; font-size: 8px; color: #777f80; }
+.c-call { display: grid; grid-template-columns: 34px 1fr auto; gap: 7px; padding: 6px 0; border-bottom: 1px solid #d3d6d1; font-size: 8px; color: #777f80; }
+.c-call b { color: #333d41; font-weight: 500; }
+.c-note { margin-top: 12px; font-size: 8.5px; line-height: 1.5; color: #777f80; }
+.c-wide { width: 100%; border: 1px solid #3a6b7a; background: #3a6b7a; color: #fff; padding: 11px; font-size: 11.5px; font-weight: 600; margin-top: 12px; }
+
+/* --------------------------------------------------- readability pass
+   Phone type is intentionally larger than the first draft: this is a
+   utility app read at arm's length, not a poster. */
+.a-screen .a-strip h3 { font-size: 16px; }
+.a-screen .a-strip p { font-size: 12px; line-height: 1.45; }
+.a-screen .a-strip .meta { font-size: 10px; }
+.a-screen .a-strip time { font-size: 11px; }
+.a-screen .a-strip .status { font-size: 9.5px; }
+.a-screen .a-date b { font-size: 21px; }
+.a-screen .a-date span { font-size: 10px; }
+.a-screen .a-now b { font-size: 15px; }
+.a-screen .a-now p { font-size: 10px; }
+.a-screen .a-now .live { font-size: 10px; }
+.a-screen .a-now .timer { font-size: 20px; }
+.a-screen .a-sec h2 { font-size: 15px; }
+.a-screen .a-sec span { font-size: 10px; }
+.a-screen .a-tab { width: 104px; }
+.a-screen .a-tab b { font-size: 9.5px; }
+.a-screen .a-tab p { font-size: 10.5px; line-height: 1.35; }
+.a-screen .a-tab span { font-size: 8.5px; }
+.a-screen .a-ask input, .a-screen .a-ask button { font-size: 11px; }
+.a-screen .a-title { font-size: 32px; }
+.a-screen .a-sub, .a-screen .a-kicker { font-size: 10.5px; }
+.a-screen .a-field dt { font-size: 9.5px; }
+.a-screen .a-field dd { font-size: 11.5px; }
+.a-screen .a-h2 { font-size: 16px; }
+.a-screen .a-body { font-size: 13px; line-height: 1.55; }
+.a-screen .a-list li { font-size: 11.5px; }
+.a-screen .a-task b { font-size: 11.5px; }
+.a-screen .a-task span { font-size: 9.5px; }
+.a-screen .a-line time { font-size: 9.5px; }
+.a-screen .a-line p { font-size: 11.5px; }
+.a-screen .a-player b { font-size: 10.5px; }
+.a-screen .a-player span { font-size: 9.5px; }
+.a-screen .a-server b { font-size: 14px; }
+.a-screen .a-server span { font-size: 10px; }
+.a-screen .a-agent { font-size: 11.5px; }
+.a-screen .a-tool { font-size: 10.5px; }
+.a-screen .a-tool span { font-size: 9.5px; }
+.a-screen .a-log { font-size: 9.5px; }
+.a-screen .a-note { font-size: 9.5px; }
+.a-screen .a-check-card h3 { font-size: 12.5px; }
+.a-screen .a-check-card p { font-size: 10.5px; }
+.a-screen .a-mem b { font-size: 11.5px; }
+.a-screen .a-mem span { font-size: 9.5px; }
+.a-screen .a-seg button { font-size: 10.5px; }
+.a-screen .a-code code { font-size: 10px; }
+
+.b-screen .b-row h3 { font-size: 15px; }
+.b-screen .b-row p { font-size: 11.5px; line-height: 1.45; }
+.b-screen .b-row .meta { font-size: 9.5px; }
+.b-screen .b-row time { font-size: 10.5px; }
+.b-screen .b-row .status { font-size: 9.5px; }
+.b-screen .b-clockrow b { font-size: 20px; }
+.b-screen .b-clockrow span { font-size: 10px; }
+.b-screen .b-clock { font-size: 30px; }
+.b-screen .b-sub b { font-size: 12.5px; }
+.b-screen .b-sub span { font-size: 9.5px; }
+.b-screen .b-tablehead { font-size: 9px; }
+.b-screen .b-bank h2 { font-size: 14px; }
+.b-screen .b-story b { font-size: 9px; }
+.b-screen .b-story p { font-size: 11px; }
+.b-screen .b-story span { font-size: 9px; }
+.b-screen .b-title { font-size: 34px; }
+.b-screen .b-kicker, .b-screen .b-subline { font-size: 10px; }
+.b-screen .b-strip dt { font-size: 9.5px; }
+.b-screen .b-strip dd { font-size: 10.5px; }
+.b-screen .b-h2 { font-size: 15px; }
+.b-screen .b-body { font-size: 13px; line-height: 1.55; }
+.b-screen .b-decision p { font-size: 11.5px; }
+.b-screen .b-decision time { font-size: 9.5px; }
+.b-screen .b-task b { font-size: 11.5px; }
+.b-screen .b-task span { font-size: 9.5px; }
+.b-screen .b-script p { font-size: 11.5px; }
+.b-screen .b-script time { font-size: 9.5px; }
+.b-screen .b-player b { font-size: 10.5px; }
+.b-screen .b-player span { font-size: 9.5px; }
+.b-screen .b-server b { font-size: 14px; }
+.b-screen .b-server span { font-size: 10px; }
+.b-screen .b-agent { font-size: 11px; }
+.b-screen .b-call { font-size: 9.5px; }
+.b-screen .b-note { font-size: 9.5px; }
+.b-screen .b-suggest h3 { font-size: 12px; }
+.b-screen .b-suggest p { font-size: 10.5px; }
+.b-screen .b-mem b { font-size: 9px; }
+.b-screen .b-mem p { font-size: 11px; }
+.b-screen .b-mem span { font-size: 9px; }
+.b-screen .b-filters button { font-size: 10.5px; }
+.b-screen .b-code code { font-size: 10px; }
+
+.c-screen .c-layer h3 { font-size: 15px; }
+.c-screen .c-layer p { font-size: 11.5px; line-height: 1.45; }
+.c-screen .c-layer .meta { font-size: 9.5px; }
+.c-screen .c-layer time { font-size: 9.5px; }
+.c-screen .c-layer .id { font-size: 8.5px; right: 4px; }
+.c-screen .c-layer::before { width: 11px; height: 11px; left: -20px; top: 11px; }
+.c-screen .c-date b { font-size: 20px; }
+.c-screen .c-date span { font-size: 9.5px; }
+.c-screen .c-corehead h2 { font-size: 15px; }
+.c-screen .c-corehead span { font-size: 9.5px; }
+.c-screen .c-expanded b { font-size: 10px; }
+.c-screen .c-expanded p { font-size: 10.5px; }
+.c-screen .c-section h2 { font-size: 14px; }
+.c-screen .c-section span { font-size: 9.5px; }
+.c-screen .c-inc b { font-size: 9px; }
+.c-screen .c-inc p { font-size: 10.5px; }
+.c-screen .c-inc span { font-size: 8.5px; }
+.c-screen .c-title { font-size: 31px; }
+.c-screen .c-kicker, .c-screen .c-sub { font-size: 10px; }
+.c-screen .c-sample .top b { font-size: 10px; }
+.c-screen .c-fields dt { font-size: 8.5px; }
+.c-screen .c-fields dd { font-size: 10.5px; }
+.c-screen .c-h2 { font-size: 15px; }
+.c-screen .c-body { font-size: 12.5px; line-height: 1.55; }
+.c-screen .c-list li { font-size: 11px; }
+.c-screen .c-task b { font-size: 11px; }
+.c-screen .c-task span { font-size: 9.5px; }
+.c-screen .c-line p { font-size: 11.5px; }
+.c-screen .c-line time { font-size: 9.5px; }
+.c-screen .c-player b { font-size: 10.5px; }
+.c-screen .c-player span { font-size: 9.5px; }
+.c-screen .c-server b { font-size: 14px; }
+.c-screen .c-server span { font-size: 10px; }
+.c-screen .c-agent { font-size: 11px; }
+.c-screen .c-call { font-size: 9.5px; }
+.c-screen .c-note { font-size: 9.5px; }
+.c-screen .c-suggest h3 { font-size: 10.5px; }
+.c-screen .c-suggest p { font-size: 10.5px; }
+.c-screen .c-mem b { font-size: 9px; }
+.c-screen .c-mem p { font-size: 11px; }
+.c-screen .c-mem span { font-size: 9px; }
+.c-screen .c-filters button { font-size: 10.5px; }
+.c-screen .c-code code { font-size: 10px; }
+
+@media (max-width: 1240px) {
+  .variant { grid-template-columns: 1fr; gap: 26px; }
+  .variant-info { position: static; }
+  .grid-phones { grid-template-columns: repeat(2, 390px); }
+}
+@media (max-width: 860px) {
+  .hero, .audit { grid-template-columns: 1fr; gap: 24px; }
+  .jump { display: none; }
+  .grid-phones { grid-template-columns: 390px; justify-content: start; }
+  .phone-wrap, .phone { width: 390px; }
+}
+@media (max-width: 520px) {
+  .wrap { width: calc(100% - 24px); }
+  .hero h1 { font-size: 38px; }
+  .grid-phones { grid-template-columns: minmax(0, 390px); }
+  .phone-wrap, .phone { width: 100%; }
+  .phone { height: auto; aspect-ratio: 390 / 844; }
+  .screen { aspect-ratio: 390 / 844; }
+  .choice-label { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 10.5 12 3l8.5 7.5"/><path d="M5.5 9.5V21h13V9.5"/><path d="M9.5 21v-6h5v6"/></symbol>
+  <symbol id="i-archive" viewBox="0 0 24 24"><path d="M4 7.5h16v13H4z"/><path d="M3 3.5h18v4H3z"/><path d="M9.5 12h5"/></symbol>
+  <symbol id="i-memory" viewBox="0 0 24 24"><path d="M12 3.5a4 4 0 0 0-4 4v.4A4.2 4.2 0 0 0 7 16a4 4 0 0 0 5 4.5 4 4 0 0 0 5-4.5 4.2 4.2 0 0 0-1-8.1v-.4a4 4 0 0 0-4-4Z"/><path d="M12 7v10"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 3 1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7L12 3Z"/><path d="m18.5 15 .8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2Z"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><rect x="7" y="5.5" width="10" height="14" rx="4"/><circle cx="12" cy="12" r="2.2"/><path d="M10 3.5h4"/><path d="M12 19.5v1.5"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7V5Z"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16"/><path d="m14 6 6 6-6 6"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M20 12H4"/><path d="m10 6-6 6 6 6"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.3 10.8 7.4-4.3"/><path d="m8.3 13.2 7.4 4.3"/></symbol>
+</svg>
+
+<header class="wrap">
+  <div class="topline">
+    <div class="brand"><b>open-pin</b><span>round 2 / без слопа</span></div>
+    <nav class="jump" aria-label="Варианты">
+      <a href="#a" class="active">A, Пульт</a>
+      <a href="#b">B, Эфир</a>
+      <a href="#c">C, Керн</a>
+    </nav>
+  </div>
+  <div class="hero">
+    <h1>Три рабочих мира, а не три настроения.</h1>
+    <p>В прошлом заходе были красивые обои. Теперь сначала механика: как запись становится задачей, памятью и доступом для агента. Внешний вид вырос из этой механики. Данные синтетические, но состояния — настоящие.</p>
+  </div>
+  <div class="audit">
+    <div class="audit-col">
+      <h2>Что вычистили</h2>
+      <p>Каждый пункт — не «вкусовщина», а узнаваемый дефолт генеративных интерфейсов.</p>
+      <ul>
+        <li>Near-black + один кислотный акцент. Это уже такой же штамп, как фиолетовый градиент.</li>
+        <li>Огромные обрезанные слова, которые ничего не сообщают, кроме «я дизайнер».</li>
+        <li>Фейковые музейные номера, mono-подписи и all-caps надзаголовки.</li>
+        <li>Карточки с рамками, одинаковые радиусы и мягкие тени на всём.</li>
+        <li>Ретро-кассеты, рукописные шрифты и прочая ностальгия вместо функции.</li>
+        <li>Градиенты, свечения и декоративные волны.</li>
+        <li>Страницы-презентации с одинаковым ритмом секций и fade-in на каждом блоке.</li>
+      </ul>
+      <div class="sources">Основа: <a href="https://www.paralect.com/blog/signs-of-ai-slop-in-design">21 признак AI-слопа</a>, <a href="https://github.com/anthropics/skills/blob/main/skills/frontend-design/SKILL.md">frontend-design skill</a>, <a href="https://blog.interfacekit.io/what-is-ai-slop-ui-design">InterfaceKit</a>.</div>
+    </div>
+    <div class="audit-col method">
+      <h2>Как заставляли себя креативить</h2>
+      <p>Не «сделай красиво», а три жёстких ограничения и далёкий домен для каждого мира.</p>
+      <ul>
+        <li>Один структурный принцип на вариант: полоса, лента эфира, керн. Не палитра.</li>
+        <li>Один шрифт на приложение, максимум 3 цвета плюс нейтрали. Mono — только для URL, токенов и имён инструментов.</li>
+        <li>Запрет на декор без работы: каждый элемент показывает состояние, источник или действие.</li>
+        <li>Далёкие домены: диспетчерская, телевизионный рандаун, геологический керн.</li>
+        <li>Один осмысленный motion на вариант: приход записи, смена статуса, раскрытие слоя.</li>
+        <li>Копирайт из реальных сценариев: обещание, дедлайн, источник, доступ. Без «твоя вторая память».</li>
+      </ul>
+      <div class="sources">Основа: исследования комбинаторной креативности ислучайных стимулов, Anthropic frontend-design, InterfaceKit «product-specific judgment».</div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ================================================================= A -->
+  <section class="variant" id="a">
+    <div class="variant-info">
+      <div class="letter">A</div>
+      <h2>Пульт</h2>
+      <p class="thesis">День как диспетчерская доска. Каждый разговор — полоса, которую можно передвинуть, подписать и закрыть. Спокойно, плотно, без карточек.</p>
+      <dl class="facts">
+        <div><dt>Структура</dt><dd>Горизонтальные полосы с временем слева, статусом справа. Доска, а не лента карточек.</dd></div>
+        <div><dt>Материал</dt><dd>Холодный серо-голубой стол, белые полосы, графитовый текст. Оранжевый — только «сейчас».</dd></div>
+        <div><dt>Шрифт</dt><dd>Golos Text. Один на всё; цифры табличные, mono только для URL и имён инструментов.</dd></div>
+        <div><dt>Палитра</dt><dd><span class="swatches"><span style="background:#dfe4e7"></span><span style="background:#f7f8f7"></span><span style="background:#12171b"></span><span style="background:#1e4fd7"></span><span style="background:#ff4d1c"></span></span></dd></div>
+      </dl>
+      <ul class="why">
+        <li>Запись не «карточка», а строка с временем, источником и статусом — как в реальной диспетчерской.</li>
+        <li>Оранжевый не украшает, а отвечает на вопрос «пишет ли сейчас».</li>
+        <li>Память — это ярлыки, а не ещё один список карточек.</li>
+      </ul>
+      <textarea class="notes" data-variant="A" placeholder="Комментарии к A, Пульт…"></textarea>
+    </div>
+    <div class="grid-phones">
+      <!-- A HOME -->
+      <div class="phone-wrap">
+        <div class="phone"><div class="notch"></div><div class="screen a-screen">
+          <div class="statusbar"><span>9:41</span><span class="sb-right">5G ▮▮▮</span></div>
+          <div class="scroll">
+            <div class="a-appbar"><div class="a-brand">open-pin</div><div class="a-conn"><i></i> Пин на связи, 82%</div></div>
+            <div class="a-date"><b>Среда, 9 декабря</b><span>3 записи, 38 мин</span></div>
+            <div class="a-now">
+              <div><div class="live"><i></i> сейчас, пин пишет</div><b>Прогулка с Аней</b><p>микрофон включён кнопкой на пине</p></div>
+              <div><div class="timer">04:12</div><div class="a-wave"><i style="height:6px"></i><i style="height:12px"></i><i style="height:17px"></i><i style="height:9px"></i><i style="height:14px"></i><i style="height:7px"></i><i style="height:16px"></i><i style="height:11px"></i></div></div>
+            </div>
+            <div class="a-sec"><h2>День</h2><span>все записи</span></div>
+            <div class="a-strip"><time>12:40</time><div><h3>Запуск v2</h3><p>Релиз 18 декабря. Аня — макеты до пятницы.</p><div class="meta">38:12, 5 задач</div></div><span class="status">разобрано</span></div>
+            <div class="a-strip"><time>16:10</time><div><h3>Прогулка с Аней</h3><p>Идея: обещания сами становятся напоминаниями.</p><div class="meta">12:04, 1 обещание</div></div><span class="status wait">в памяти</span></div>
+            <div class="a-strip"><time>18:30</time><div><h3>Итоги дня</h3><p>Биллинг и макеты — на завтра.</p><div class="meta">из 2 записей, 5 задач</div></div><span class="status">собрано</span></div>
+            <div class="a-sec"><h2>Память</h2><span>5 фактов</span></div>
+            <div class="a-memory">
+              <div class="a-tab"><b>обещание</b><span>из 16:10</span><p>Аня принесёт макеты до пятницы</p></div>
+              <div class="a-tab"><b>факт</b><span>из 12:40</span><p>Релиз v2 — 18 декабря</p></div>
+              <div class="a-tab"><b>решение</b><span>из 12:40</span><p>iOS — после января</p></div>
+            </div>
+            <div class="a-ask"><input placeholder="Спросить архив" aria-label="Спросить архив"/><button>Спросить</button></div>
+          </div>
+          <nav class="nav a-nav">
+            <button class="active"><svg class="icon"><use href="#i-home"/></svg>Главная</button>
+            <button><svg class="icon"><use href="#i-archive"/></svg>Записи</button>
+            <button><svg class="icon"><use href="#i-memory"/></svg>Память</button>
+            <button><svg class="icon"><use href="#i-spark"/></svg>Ассистент</button>
+            <button><svg class="icon"><use href="#i-pin"/></svg>Пин</button>
+          </nav>
+        </div></div>
+        <div class="phone-label"><b>Главная</b><span>доска дня</span></div>
+      </div>
+
+      <!-- A SESSION -->
+      <div class="phone-wrap">
+        <div class="phone"><div class="notch"></div><div class="screen a-screen">
+          <div class="statusbar"><span>9:41</span><span class="sb-right">5G ▮▮▮</span></div>
+          <div class="scroll detail">
+            <div class="a-appbar"><button class="back"><svg class="icon"><use href="#i-back"/></svg></button><button class="more"><svg class="icon"><use href="#i-more"/></svg></button></div>
+            <div class="a-kicker">12:40, запись с пина</div>
+            <h1 class="a-title">Запуск v2</h1>
+            <div class="a-sub">среда, 9 декабря, 38:12, сохранено на телефоне</div>
+            <dl class="a-fields">
+              <div class="a-field"><dt>Режим</dt><dd>встреча</dd></div>
+              <div class="a-field"><dt>Источник</dt><dd>пин, кнопка</dd></div>
+              <div class="a-field"><dt>Разобрано</dt><dd>9 декабря, 12:58</dd></div>
+              <div class="a-field"><dt>Задачи</dt><dd>5, из них 2 открыты</dd></div>
+            </dl>
+            <h2 class="a-h2">Суть</h2>
+            <p class="a-body">Команда зафиксировала релиз на 18 декабря. Аня приносит макеты до пятницы, биллинг проверяем после созвона. Вопрос с iOS отложен до января, чтобы не расширять скоуп.</p>
+            <h2 class="a-h2">Решили</h2>
+            <ul class="a-list">
+              <li>Релиз v2 выходит 18 декабря, без переноса.</li>
+              <li>iOS не трогаем до января — сначала закрываем Android.</li>
+              <li>Если биллинг не готов, платные места выключаем на первый день.</li>
+            </ul>
+            <h2 class="a-h2">Задачи</h2>
+            <div class="a-task"><div class="a-check"></div><div><b>Аня: финальные макеты</b><span>до пятницы, из записи</span></div></div>
+            <div class="a-task"><div class="a-check"></div><div><b>Проверить биллинг после созвона</b><span>сегодня, из записи</span></div></div>
+            <div class="a-task"><div class="a-check"></div><div><b>Созвон по биллингу</b><span>завтра, предложено</span></div></div>
+            <h2 class="a-h2">Расшифровка</h2>
+            <div class="a-transcript">
+              <div class="a-line"><time>12:44</time><p>«Давай зафиксируем: если биллинг не готов к пятнице, релиз всё равно не двигаем — просто выключаем платные места на первый день».</p></div>
+              <div class="a-line"><time>18:02</time><p>«Я принесу макеты до пятницы, но мне нужен финальный текст от продукта».</p></div>
+              <div class="a-line"><time>21:16</time><p>«Тогда iOS вообще не трогаем до января. Всё, закрыли».</p></div>
+            </div>
+          </div>
+          <div class="a-player"><button class="play"><svg class="icon"><use href="#i-play"/></svg></button><div><b>Слушать запись</b><span>38:12, 2,4 МБ</span></div><button class="share"><svg class="icon"><use href="#i-share"/></svg></button></div>
+        </div></div>
+        <div class="phone-label"><b>Запись</b><span>полоса, поля, расшифровка</span></div>
+      </div>
+
+      <!-- A MEMORY -->
+      <div class="phone-wrap">
+        <div class="phone"><div class="notch"></div><div class="screen a-screen">
+          <div class="statusbar"><span>9:41</span><span class="sb-right">5G ▮▮▮</span></div>
+          <div class="scroll">
+            <div class="a-appbar"><div class="a-brand">Память</div><div class="a-conn">5 фактов, 2 задачи</div></div>
+            <div class="a-seg"><button class="on">Задачи</button><button>Факты</button><button>Обещания</button></div>
+            <div class="a-check-card"><h3>Проверить</h3><p>«Аня принесёт макеты до пятницы» — похоже на обещание. Сохранить в память?</p><div class="a-actions"><button>Сохранить</button><button>Убрать</button></div></div>
+            <div class="a-mem"><span class="dot" style="background:#1e4fd7"></span><div><b>Проверить биллинг после созвона</b><span>из 12:40, сегодня</span></div><button class="act">готово</button></div>
+            <div class="a-mem"><span class="dot" style="background:#1e4fd7"></span><div><b>Созвон по биллингу</b><span>из 12:40, завтра</span></div><button class="act">напомнить</button></div>
+            <div class="a-sec"><h2>Факты и обещания</h2><span>5</span></div>
+            <div class="a-mem"><span class="dot" style="background:#2e7d5b"></span><div><b>Релиз v2 — 18 декабря</b><span>решение, из 12:40</span></div><button class="act">источник</button></div>
+            <div class="a-mem"><span class="dot" style="background:#ff4d1c"></span><div><b>Аня принесёт макеты до пятницы</b><span>обещание, из 16:10</span></div><button class="act">напомнить</button></div>
+            <div class="a-mem"><span class="dot" style="background:#2e7d5b"></span><div><b>iOS — после января</b><span>решение, из 12:40</span></div><button class="act">источник</button></div>
+            <div class="a-sec"><h2>Напоминания</h2><span>2</span></div>
+            <div class="a-mem"><span class="dot" style="background:#ff4d1c"></span><div><b>Аня: макеты</b><span>четверг, 10:00</span></div><button class="act">изменить</button></div>
+            <button class="a-wide">Добавить в память</button>
+            <div class="a-note">Память хранится на телефоне. Напоминания приходят локально, без облака.</div>
+          </div>
+          <nav class="nav a-nav">
+            <button><svg class="icon"><use href="#i-home"/></svg>Главная</button>
+            <button><svg class="icon"><use href="#i-archive"/></svg>Записи</button>
+            <button class="active"><svg class="icon"><use href="#i-memory"/></svg>Память</button>
+            <button><svg class="icon"><use href="#i-spark"/></svg>Ассистент</button>
+            <button><svg class="icon"><use href="#i-pin"/></svg>Пин</button>
+          </nav>
+        </div></div>
+        <div class="phone-label"><b>Память</b><span>задачи, факты, обещания</span></div>
+      </div>
+
+      <!-- A MCP -->
+      <div class="phone-wrap">
+        <div class="phone"><div class="notch"></div><div class="screen a-screen">
+          <div class="statusbar"><span>9:41</span><span class="sb-right">5G ▮▮▮</span></div>
+          <div class="scroll">
+            <div class="a-appbar"><button class="back"><svg class="icon"><use href="#i-back"/></svg></button><button class="more"><svg class="icon"><use href="#i-more"/></svg></button></div>
+            <div class="a-kicker">доступ к архиву</div>
+            <h1 class="a-title" style="font-size:28px">MCP</h1>
+            <div class="a-sub">только локальная сеть, токен обязателен</div>
+            <div class="a-server"><div><b>Сервер включён</b><span>192.168.1.42, порт 8765</span></div><button class="a-toggle" aria-label="Выключить MCP"></button></div>
+            <div class="a-code"><code>http://192.168.1.42:8765/mcp</code><button><svg class="icon"><use href="#i-copy"/></svg></button></div>
+            <div class="a-code"><code>op_live_••••7f3a</code><button><svg class="icon"><use href="#i-copy"/></svg></button></div>
+            <button class="a-wide">Скопировать конфиг для агента</button>
+            <div class="a-sec"><h2>Подключённые агенты</h2><span>2</span></div>
+            <div class="a-agent"><i></i>Claude Code<span>2 мин назад</span></div>
+            <div class="a-agent"><i></i>Codex<span>вчера, 19:02</span></div>
+            <div class="a-sec"><h2>Инструменты</h2><span>7</span></div>
+            <div class="a-tool"><code>list_recordings</code><span>записи и статусы</span></div>
+            <div class="a-tool"><code>get_recording</code><span>расшифровка и саммари</span></div>
+            <div class="a-tool"><code>search_archive</code><span>поиск по архиву</span></div>
+            <div class="a-tool"><code>list_tasks</code><span>открытые задачи</span></div>
+            <div class="a-tool"><code>get_day_digest</code><span>итоги дня</span></div>
+            <div class="a-sec"><h2>Последние вызовы</h2><span>журнал</span></div>
+            <div class="a-log"><time>18:42</time><b>Claude Code, search_archive</b><span>ok</span></div>
+            <div class="a-log"><time>18:40</time><b>Claude Code, get_recording</b><span>ok</span></div>
+            <div class="a-log"><time>17:12</time><b>Codex, list_tasks</b><span>ok</span></div>
+            <div class="a-note">Сервер не выходит в интернет. Если передавал телефон — перевыпусти токен.</div>
+          </div>
+        </div></div>
+        <div class="phone-label"><b>MCP</b><span>доступ, агенты, журнал</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================================================================= B -->
+  <section class="variant" id="b">
+    <div class="variant-info">
+      <div class="letter">B</div>
+      <h2>Эфир</h2>
+      <p class="thesis">День как телевизионный рандаун. У каждого разговора есть место, время и статус; у задач — время в эфире. Светло, быстро, с настоящим таймкодом.</p>
+      <dl class="facts">
+        <div><dt>Структура</dt><dd>Рандаун-таблица: время, сегмент, статус. Не сетка карточек, а эфирная сетка дня.</dd></div>
+        <div><dt>Материал</dt><dd>Холодная бумага, графит, сигнальный красный только для «в эфире», кобальт для действий.</dd></div>
+        <div><dt>Шрифт</dt><dd>Commissioner. Плотные заголовки, табличные цифры, без mono-декора.</dd></div>
+        <div><dt>Палитра</dt><dd><span class="swatches"><span style="background:#f5f5f1"></span><span style="background:#101417"></span><span style="background:#e3352b"></span><span style="background:#2451d6"></span><span style="background:#c98a00"></span></span></dd></div>
+      </dl>
+      <ul class="why">
+        <li>Красный занят одним смыслом: запись сейчас идёт. Больше нигде не используется.</li>
+        <li>Таймкод — не декор, а навигация по расшифровке и записи.</li>
+        <li>Рандаун объясняет, почему запись — это сегмент, а не «карточка встречи».</li>
+      </ul>
+      <textarea class="notes" data-variant="B" placeholder="Комментарии к B, Эфир…"></textarea>
+    </div>
+    <div class="grid-phones">
+      <!-- B HOME -->
+      <div class="phone-wrap">
+        <div class="phone"><div class="notch"></div><div class="screen b-screen">
+          <div class="statusbar"><span>9:41</span><span class="sb-right">5G ▮▮▮</span></div>
+          <div class="scroll">
+            <div class="b-appbar"><div class="b-brand">open-pin</div><div class="b-conn"><i></i> Пин на связи</div></div>
+            <div class="b-clockrow"><div><b>Среда, 9 декабря</b><br/><span>3 сегмента, 38:12</span></div><div class="b-clock">18:42</div></div>
+            <div class="b-onair"><i></i><b>в эфире</b><span>Прогулка с Аней</span><span class="time">04:12</span></div>
+            <div class="b-sub"><b>Пин пишет</b><span>нажата кнопка на пине, LED горит</span></div>
+            <div class="b-tablehead"><span>время</span><span>сегмент</span><span>статус</span></div>
+            <div class="b-row"><time>12:40</time><div><h3>Запуск v2</h3><p>Релиз 18 декабря. Аня — макеты до пятницы.</p><div class="meta">38:12, 5 задач</div></div><span class="status done">разобрано</span></div>
+            <div class="b-row"><time>16:10</time><div><h3>Прогулка с Аней</h3><p>Идея: обещания сами становятся напоминаниями.</p><div class="meta">12:04, 1 обещание</div></div><span class="status">в памяти</span></div>
+            <div class="b-row"><time>18:30</time><div><h3>Итоги дня</h3><p>Биллинг и макеты — на завтра.</p><div class="meta">из 2 записей, 5 задач</div></div><span class="status">собрано</span></div>
+            <div class="b-bank"><h2>Банк памяти</h2>
+              <div class="b-story"><b>обещание</b><div><p>Аня принесёт макеты до пятницы</p><span>из 16:10, напомнить в четверг</span></div></div>
+              <div class="b-story"><b>решение</b><div><p>Релиз v2 — 18 декабря</p><span>из 12:40, источник</span></div></div>
+              <div class="b-story"><b>задача</b><div><p>Проверить биллинг после созвона</p><span>из 12:40, сегодня</span></div></div>
+            </div>
+            <button class="b-wide">Собрать итоги дня</button>
+          </div>
+          <nav class="nav b-nav">
+            <button class="active"><svg class="icon"><use href="#i-home"/></svg>Главная</button>
+            <button><svg class="icon"><use href="#i-archive"/></svg>Записи</button>
+            <button><svg class="icon"><use href="#i-memory"/></svg>Память</button>
+            <button><svg class="icon"><use href="#i-spark"/></svg>Ассистент</button>
+            <button><svg class="icon"><use href="#i-pin"/></svg>Пин</button>
+          </nav>
+        </div></div>
+        <div class="phone-label"><b>Главная</b><span>рандаун дня</span></div>
+      </div>
+
+      <!-- B SESSION -->
+      <div class="phone-wrap">
+        <div class="phone"><div class="notch"></div><div class="screen b-screen">
+          <div class="statusbar"><span>9:41</span><span class="sb-right">5G ▮▮▮</span></div>
+          <div class="scroll detail">
+            <div class="b-appbar"><button class="back"><svg class="icon"><use href="#i-back"/></svg></button><button class="more"><svg class="icon"><use href="#i-more"/></svg></button></div>
+            <div class="b-kicker">12:40, сегмент 01</div>
+            <h1 class="b-title">Запуск v2</h1>
+            <div class="b-subline">38:12, запись с пина, сохранено на телефоне</div>
+            <dl class="b-strip">
+              <div><dt>Статус</dt><dd>разобрано</dd></div><div><dt>Источник</dt><dd>пин, кнопка</dd></div>
+              <div><dt>Разобрано</dt><dd>9 декабря, 12:58</dd></div><div><dt>Задачи</dt><dd>5, 2 открыты</dd></div>
+            </dl>
+            <h2 class="b-h2">Суть</h2>
+            <p class="b-body">Команда зафиксировала релиз на 18 декабря. Аня приносит макеты до пятницы, биллинг проверяем после созвона. Вопрос с iOS отложен до января, чтобы не расширять скоуп.</p>
+            <h2 class="b-h2">Решения</h2>
+            <div class="b-decision"><time>12:44</time><p>Релиз v2 выходит 18 декабря, без переноса.</p></div>
+            <div class="b-decision"><time>18:02</time><p>iOS не трогаем до января — сначала закрываем Android.</p></div>
+            <div class="b-decision"><time>21:16</time><p>Если биллинг не готов, платные места выключаем на первый день.</p></div>
+            <h2 class="b-h2">Задачи</h2>
+            <div class="b-task"><div class="box"></div><div><b>Аня: финальные макеты</b><span>до пятницы, из записи</span></div></div>
+            <div class="b-task"><div class="box"></div><div><b>Проверить биллинг после созвона</b><span>сегодня, из записи</span></div></div>
+            <div class="b-task"><div class="box"></div><div><b>Созвон по биллингу</b><span>завтра, предложено</span></div></div>
+            <h2 class="b-h2">Расшифровка</h2>
+            <div class="b-script">
+              <div class="line"><time>12:44</time><p>«Давай зафиксируем: если биллинг не готов к пятнице, релиз всё равно не двигаем — просто выключаем платные места на первый день».</p></div>
+              <div class="line"><time>18:02</time><p>«Я принесу макеты до пятницы, но мне нужен финальный текст от продукта».</p></div>
+              <div class="line"><time>21:16</time><p>«Тогда iOS вообще не трогаем до января. Всё, закрыли».</p></div>
+            </div>
+          </div>
+          <div class="b-player"><button class="play"><svg class="icon"><use href="#i-play"/></svg></button><div><b>Слушать сегмент</b><span>38:12, 2,4 МБ</span></div><button class="share"><svg class="icon"><use href="#i-share"/></svg></button></div>
+        </div></div>
+        <div class="phone-label"><b>Сегмент</b><span>сценарий, решения, задачи</span></div>
+      </div>
+
+      <!-- B MEMORY -->
+      <div class="phone-wrap">
+        <div class="phone"><div class="notch"></div><div class="screen b-screen">
+          <div class="statusbar"><span>9:41</span><span class="sb-right">5G ▮▮▮</span></div>
+          <div class="scroll">
+            <div class="b-appbar"><div class="b-brand">Банк памяти</div><div class="b-conn">5 фактов, 2 задачи</div></div>
+            <div class="b-filters"><button class="on">Все</button><button>Задачи</button><button>Обещания</button><button>Решения</button></div>
+            <div class="b-suggest"><h3>Проверить</h3><p>«Аня принесёт макеты до пятницы» — обещание с датой. Сохранить?</p><div class="actions"><button>Сохранить</button><button>Убрать</button></div></div>
+            <div class="b-mem"><b>задача</b><div><p>Проверить биллинг после созвона</p><span>из 12:40, сегодня</span></div><button class="act">готово</button></div>
+            <div class="b-mem"><b>задача</b><div><p>Созвон по биллингу</p><span>из 12:40, завтра</span></div><button class="act">напомнить</button></div>
+            <div class="b-mem"><b>обещание</b><div><p>Аня принесёт макеты до пятницы</p><span>из 16:10, напомнить в четверг</span></div><button class="act">напомнить</button></div>
+            <div class="b-mem"><b>решение</b><div><p>Релиз v2 — 18 декабря</p><span>из 12:40, источник</span></div><button class="act">источник</button></div>
+            <div class="b-mem"><b>решение</b><div><p>iOS — после января</p><span>из 12:40, источник</span></div><button class="act">источник</button></div>
+            <h2 class="b-h2">Напоминания</h2>
+            <div class="b-mem"><b>задача</b><div><p>Аня: макеты</p><span>четверг, 10:00</span></div><button class="act">изменить</button></div>
+            <button class="b-wide">Добавить в память</button>
+            <div class="b-note">Память хранится на телефоне. Напоминания локальные; агенты видят только то, что разрешено.</div>
+          </div>
+          <nav class="nav b-nav">
+            <button><svg class="icon"><use href="#i-home"/></svg>Главная</button>
+            <button><svg class="icon"><use href="#i-archive"/></svg>Записи</button>
+            <button class="active"><svg class="icon"><use href="#i-memory"/></svg>Память</button>
+            <button><svg class="icon"><use href="#i-spark"/></svg>Ассистент</button>
+            <button><svg class="icon"><use href="#i-pin"/></svg>Пин</button>
+          </nav>
+        </div></div>
+        <div class="phone-label"><b>Память</b><span>банк, фильтры, источники</span></div>
+      </div>
+
+      <!-- B MCP -->
+      <div class="phone-wrap">
+        <div class="phone"><div class="notch"></div><div class="screen b-screen">
+          <div class="statusbar"><span>9:41</span><span class="sb-right">5G ▮▮▮</span></div>
+          <div class="scroll">
+            <div class="b-appbar"><button class="back"><svg class="icon"><use href="#i-back"/></svg></button><button class="more"><svg class="icon"><use href="#i-more"/></svg></button></div>
+            <div class="b-kicker">доступ к архиву</div>
+            <h1 class="b-title" style="font-size:27px">MCP</h1>
+            <div class="b-subline">локальная сеть, токен обязателен</div>
+            <div class="b-server"><div><b>Сервер включён</b><span>192.168.1.42, порт 8765</span></div><button class="b-toggle" aria-label="Выключить MCP"></button></div>
+            <div class="b-code"><code>http://192.168.1.42:8765/mcp</code><button><svg class="icon"><use href="#i-copy"/></svg></button></div>
+            <div class="b-code"><code>op_live_••••7f3a</code><button><svg class="icon"><use href="#i-copy"/></svg></button></div>
+            <button class="b-wide">Скопировать конфиг для агента</button>
+            <h2 class="b-h2">Подключённые агенты</h2>
+            <div class="b-agent"><i></i>Claude Code<span>2 мин назад</span></div>
+            <div class="b-agent"><i></i>Codex<span>вчера, 19:02</span></div>
+            <h2 class="b-h2">Инструменты</h2>
+            <div class="b-agent" style="border-bottom:1px solid #d4d6d2"><code style="font-family:'IBM Plex Mono',monospace;color:#2451d6;font-size:8.5px">list_recordings</code><span>записи</span></div>
+            <div class="b-agent" style="border-bottom:1px solid #d4d6d2"><code style="font-family:'IBM Plex Mono',monospace;color:#2451d6;font-size:8.5px">get_recording</code><span>транскрипт</span></div>
+            <div class="b-agent" style="border-bottom:1px solid #d4d6d2"><code style="font-family:'IBM Plex Mono',monospace;color:#2451d6;font-size:8.5px">search_archive</code><span>поиск</span></div>
+            <div class="b-agent" style="border-bottom:1px solid #d4d6d2"><code style="font-family:'IBM Plex Mono',monospace;color:#2451d6;font-size:8.5px">get_day_digest</code><span>итоги</span></div>
+            <h2 class="b-h2">Журнал вызовов</h2>
+            <div class="b-call"><time>18:42</time><b>Claude Code, search_archive</b><span>ok</span></div>
+            <div class="b-call"><time>18:40</time><b>Claude Code, get_recording</b><span>ok</span></div>
+            <div class="b-call"><time>17:12</time><b>Codex, list_tasks</b><span>ok</span></div>
+            <div class="b-note">Сервер не выходит в интернет. Токен — ключ от архива: перевыпускай, если передавал телефон.</div>
+          </div>
+        </div></div>
+        <div class="phone-label"><b>MCP</b><span>линия, агенты, журнал</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================================================================= C -->
+  <section class="variant" id="c">
+    <div class="variant-info">
+      <div class="letter">C</div>
+      <h2>Керн</h2>
+      <p class="thesis">Архив как геологический керн: время идёт слоями, у каждой записи есть образец и provenance. Память — тонкий шлиф, а не ещё один список.</p>
+      <dl class="facts">
+        <div><dt>Структура</dt><dd>Вертикальный керн с слоями; выбранный слой раскрывается в образец. История читается сверху вниз.</dd></div>
+        <div><dt>Материал</dt><dd>Холодный камень, минеральный синий, охра, ржавчина. Никакой кремовой бумаги и свечения.</dd></div>
+        <div><dt>Шрифт</dt><dd>Onest. Один на всё, табличные цифры, без mono-подписей.</dd></div>
+        <div><dt>Палитра</dt><dd><span class="swatches"><span style="background:#e6e7e3"></span><span style="background:#1b1f22"></span><span style="background:#3a6b7a"></span><span style="background:#c58a2e"></span><span style="background:#a94b32"></span></span></dd></div>
+      </dl>
+      <ul class="why">
+        <li>Слои — это реальная структура архива, а не декоративная метафора: дата, длительность, источник.</li>
+        <li>Цвет слоя означает тип записи, а не украшает.</li>
+        <li>Память показана как включения в породе, с источником и датой.</li>
+      </ul>
+      <textarea class="notes" data-variant="C" placeholder="Комментарии к C, Керн…"></textarea>
+    </div>
+    <div class="grid-phones">
+      <!-- C HOME -->
+      <div class="phone-wrap">
+        <div class="phone"><div class="notch"></div><div class="screen c-screen">
+          <div class="statusbar"><span>9:41</span><span class="sb-right">5G ▮▮▮</span></div>
+          <div class="scroll">
+            <div class="c-appbar"><div class="c-brand">open-pin</div><div class="c-conn"><i></i> Пин на связи, 82%</div></div>
+            <div class="c-date"><b>Среда, 9 декабря</b><span>3 слоя, 38:12</span></div>
+            <div class="c-corehead"><h2>Керн дня</h2><span>образцы 027–029</span></div>
+            <div class="c-core">
+              <div class="c-layer"><time>12:40</time><h3>Запуск v2</h3><p>Релиз 18 декабря. Аня — макеты до пятницы.</p><div class="meta">38:12, встреча, 5 задач</div></div>
+              <div class="c-layer note"><time>16:10</time><h3>Прогулка с Аней</h3><p>Идея: обещания сами становятся напоминаниями.</p><div class="meta">12:04, заметка, 1 обещание</div></div>
+              <div class="c-expanded"><b>028, что внутри</b><p>Аня просит не превращать обещания в ещё один список. Нужен мягкий reminding: «вернуться к этому в четверг».</p></div>
+              <div class="c-layer digest"><time>18:30</time><h3>Итоги дня</h3><p>Биллинг и макеты — на завтра.</p><div class="meta">из 2 записей, 5 задач</div></div>
+            </div>
+            <div class="c-section"><h2>Память</h2><span>5 включений</span></div>
+            <div class="c-thin">
+              <div class="c-inc"><b class="task"><i></i>задача</b><p>Проверить биллинг</p><span>из 027, сегодня</span></div>
+              <div class="c-inc"><b class="promise"><i></i>обещание</b><p>Аня принесёт макеты</p><span>из 028, до пятницы</span></div>
+              <div class="c-inc"><b><i></i>решение</b><p>Релиз v2 — 18 декабря</p><span>из 027</span></div>
+              <div class="c-inc"><b><i></i>решение</b><p>iOS — после января</p><span>из 027</span></div>
+            </div>
+            <button class="c-wide">Собрать итоги дня</button>
+          </div>
+          <nav class="nav c-nav">
+            <button class="active"><svg class="icon"><use href="#i-home"/></svg>Главная</button>
+            <button><svg class="icon"><use href="#i-archive"/></svg>Записи</button>
+            <button><svg class="icon"><use href="#i-memory"/></svg>Память</button>
+            <button><svg class="icon"><use href="#i-spark"/></svg>Ассистент</button>
+            <button><svg class="icon"><use href="#i-pin"/></svg>Пин</button>
+          </nav>
+        </div></div>
+        <div class="phone-label"><b>Главная</b><span>керн дня</span></div>
+      </div>
+
+      <!-- C SESSION -->
+      <div class="phone-wrap">
+        <div class="phone"><div class="notch"></div><div class="screen c-screen">
+          <div class="statusbar"><span>9:41</span><span class="sb-right">5G ▮▮▮</span></div>
+          <div class="scroll detail">
+            <div class="c-appbar"><button class="back"><svg class="icon"><use href="#i-back"/></svg></button><button class="more"><svg class="icon"><use href="#i-more"/></svg></button></div>
+            <div class="c-kicker">образец 027, 12:40</div>
+            <h1 class="c-title">Запуск v2</h1>
+            <div class="c-sub">38:12, запись с пина, сохранено на телефоне</div>
+            <div class="c-sample">
+              <div class="top"><span class="swatch"></span><b>образец 027</b><span>встреча</span></div>
+              <dl class="c-fields">
+                <div><dt>Источник</dt><dd>пин, кнопка</dd></div><div><dt>Разобрано</dt><dd>9 декабря, 12:58</dd></div>
+                <div><dt>Задачи</dt><dd>5, 2 открыты</dd></div><div><dt>Слой</dt><dd>12:40–13:18</dd></div>
+              </dl>
+            </div>
+            <h2 class="c-h2">Состав</h2>
+            <p class="c-body">Команда зафиксировала релиз на 18 декабря. Аня приносит макеты до пятницы, биллинг проверяем после созвона. Вопрос с iOS отложен до января, чтобы не расширять скоуп.</p>
+            <h2 class="c-h2">Решили</h2>
+            <ul class="c-list">
+              <li>Релиз v2 выходит 18 декабря, без переноса.</li>
+              <li>iOS не трогаем до января — сначала закрываем Android.</li>
+              <li>Если биллинг не готов, платные места выключаем на первый день.</li>
+            </ul>
+            <h2 class="c-h2">Задачи</h2>
+            <div class="c-task"><div class="box"></div><div><b>Аня: финальные макеты</b><span>до пятницы, из образца</span></div></div>
+            <div class="c-task"><div class="box"></div><div><b>Проверить биллинг после созвона</b><span>сегодня, из образца</span></div></div>
+            <div class="c-task"><div class="box"></div><div><b>Созвон по биллингу</b><span>завтра, предложено</span></div></div>
+            <h2 class="c-h2">Расшифровка</h2>
+            <div class="c-transcript">
+              <div class="c-line"><time>12:44</time><p>«Давай зафиксируем: если биллинг не готов к пятнице, релиз всё равно не двигаем — просто выключаем платные места на первый день».</p></div>
+              <div class="c-line"><time>18:02</time><p>«Я принесу макеты до пятницы, но мне нужен финальный текст от продукта».</p></div>
+              <div class="c-line"><time>21:16</time><p>«Тогда iOS вообще не трогаем до января. Всё, закрыли».</p></div>
+            </div>
+          </div>
+          <div class="c-player"><button class="play"><svg class="icon"><use href="#i-play"/></svg></button><div><b>Слушать образец</b><span>38:12, 2,4 МБ</span></div><button class="share"><svg class="icon"><use href="#i-share"/></svg></button></div>
+        </div></div>
+        <div class="phone-label"><b>Образец</b><span>слой, состав, расшифровка</span></div>
+      </div>
+
+      <!-- C MEMORY -->
+      <div class="phone-wrap">
+        <div class="phone"><div class="notch"></div><div class="screen c-screen">
+          <div class="statusbar"><span>9:41</span><span class="sb-right">5G ▮▮▮</span></div>
+          <div class="scroll">
+            <div class="c-appbar"><div class="c-brand">Память</div><div class="c-conn">5 включений, 2 задачи</div></div>
+            <div class="c-filters"><button class="on">Все</button><button>Задачи</button><button>Обещания</button><button>Решения</button></div>
+            <div class="c-suggest"><h3>Проверить</h3><p>«Аня принесёт макеты до пятницы» — обещание с датой. Сохранить в память?</p><div class="actions"><button>Сохранить</button><button>Убрать</button></div></div>
+            <div class="c-mem"><b>задача</b><div><p>Проверить биллинг после созвона</p><span>из 027, сегодня</span></div><button class="act">готово</button></div>
+            <div class="c-mem"><b>задача</b><div><p>Созвон по биллингу</p><span>из 027, завтра</span></div><button class="act">напомнить</button></div>
+            <div class="c-mem"><b>обещание</b><div><p>Аня принесёт макеты до пятницы</p><span>из 028, до пятницы</span></div><button class="act">напомнить</button></div>
+            <div class="c-mem"><b>решение</b><div><p>Релиз v2 — 18 декабря</p><span>из 027, источник</span></div><button class="act">источник</button></div>
+            <div class="c-mem"><b>решение</b><div><p>iOS — после января</p><span>из 027, источник</span></div><button class="act">источник</button></div>
+            <h2 class="c-h2">Напоминания</h2>
+            <div class="c-mem"><b>задача</b><div><p>Аня: макеты</p><span>четверг, 10:00</span></div><button class="act">изменить</button></div>
+            <button class="c-wide">Добавить в память</button>
+            <div class="c-note">Память хранится на телефоне. Напоминания локальные; агенты видят только разрешённое.</div>
+          </div>
+          <nav class="nav c-nav">
+            <button><svg class="icon"><use href="#i-home"/></svg>Главная</button>
+            <button><svg class="icon"><use href="#i-archive"/></svg>Записи</button>
+            <button class="active"><svg class="icon"><use href="#i-memory"/></svg>Память</button>
+            <button><svg class="icon"><use href="#i-spark"/></svg>Ассистент</button>
+            <button><svg class="icon"><use href="#i-pin"/></svg>Пин</button>
+          </nav>
+        </div></div>
+        <div class="phone-label"><b>Память</b><span>включения, источники, напоминания</span></div>
+      </div>
+
+      <!-- C MCP -->
+      <div class="phone-wrap">
+        <div class="phone"><div class="notch"></div><div class="screen c-screen">
+          <div class="statusbar"><span>9:41</span><span class="sb-right">5G ▮▮▮</span></div>
+          <div class="scroll">
+            <div class="c-appbar"><button class="back"><svg class="icon"><use href="#i-back"/></svg></button><button class="more"><svg class="icon"><use href="#i-more"/></svg></button></div>
+            <div class="c-kicker">доступ к керну</div>
+            <h1 class="c-title" style="font-size:27px">MCP</h1>
+            <div class="c-sub">локальная сеть, токен обязателен</div>
+            <div class="c-server"><div><b>Сервер включён</b><span>192.168.1.42, порт 8765</span></div><button class="c-toggle" aria-label="Выключить MCP"></button></div>
+            <div class="c-code"><code>http://192.168.1.42:8765/mcp</code><button><svg class="icon"><use href="#i-copy"/></svg></button></div>
+            <div class="c-code"><code>op_live_••••7f3a</code><button><svg class="icon"><use href="#i-copy"/></svg></button></div>
+            <button class="c-wide">Скопировать конфиг для агента</button>
+            <h2 class="c-h2">Подключённые агенты</h2>
+            <div class="c-agent"><i></i>Claude Code<span>2 мин назад</span></div>
+            <div class="c-agent"><i></i>Codex<span>вчера, 19:02</span></div>
+            <h2 class="c-h2">Инструменты</h2>
+            <div class="c-agent"><code style="font-family:'IBM Plex Mono',monospace;color:#3a6b7a;font-size:8.5px">list_recordings</code><span>записи</span></div>
+            <div class="c-agent"><code style="font-family:'IBM Plex Mono',monospace;color:#3a6b7a;font-size:8.5px">get_recording</code><span>транскрипт</span></div>
+            <div class="c-agent"><code style="font-family:'IBM Plex Mono',monospace;color:#3a6b7a;font-size:8.5px">search_archive</code><span>поиск</span></div>
+            <div class="c-agent"><code style="font-family:'IBM Plex Mono',monospace;color:#3a6b7a;font-size:8.5px">get_day_digest</code><span>итоги</span></div>
+            <h2 class="c-h2">Журнал вызовов</h2>
+            <div class="c-call"><time>18:42</time><b>Claude Code, search_archive</b><span>ok</span></div>
+            <div class="c-call"><time>18:40</time><b>Claude Code, get_recording</b><span>ok</span></div>
+            <div class="c-call"><time>17:12</time><b>Codex, list_tasks</b><span>ok</span></div>
+            <div class="c-note">Сервер не выходит в интернет. Если передавал телефон — перевыпусти токен.</div>
+          </div>
+        </div></div>
+        <div class="phone-label"><b>MCP</b><span>доступ, агенты, журнал</span></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<div class="choice">
+  <div class="wrap choice-row">
+    <div class="choice-label">Выбери мир и оставь комментарии</div>
+    <div class="choice-btns">
+      <button class="choice-btn" data-choice="A">A, Пульт</button>
+      <button class="choice-btn" data-choice="B">B, Эфир</button>
+      <button class="choice-btn" data-choice="C">C, Керн</button>
+      <button class="copy-btn" id="copy-all">Скопировать выбор и комментарии</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast">Скопировано</div>
+
+<script>
+const notes = [...document.querySelectorAll('.notes')];
+const buttons = [...document.querySelectorAll('.choice-btn')];
+const toast = document.getElementById('toast');
+let choice = localStorage.getItem('openpin-choice-2') || '';
+function syncChoice() { buttons.forEach(b => b.classList.toggle('on', b.dataset.choice === choice)); }
+buttons.forEach(b => b.addEventListener('click', () => {
+  choice = choice === b.dataset.choice ? '' : b.dataset.choice;
+  localStorage.setItem('openpin-choice-2', choice);
+  syncChoice();
+}));
+notes.forEach(n => {
+  const key = 'openpin-notes-2-' + n.dataset.variant;
+  n.value = localStorage.getItem(key) || '';
+  n.addEventListener('input', () => localStorage.setItem(key, n.value));
+});
+syncChoice();
+document.getElementById('copy-all').addEventListener('click', async () => {
+  const names = { A: 'Пульт', B: 'Эфир', C: 'Керн' };
+  const lines = ['open-pin round 2', 'Выбор: ' + (choice ? choice + ', ' + names[choice] : 'пока не выбран'), ''];
+  notes.forEach(n => { if (n.value.trim()) lines.push('Вариант ' + n.dataset.variant + ':', n.value.trim(), ''); });
+  try { await navigator.clipboard.writeText(lines.join('\n')); toast.textContent = 'Выбор и комментарии скопированы'; }
+  catch (e) { toast.textContent = 'Не удалось скопировать — выдели текст вручную'; }
+  toast.classList.add('show'); setTimeout(() => toast.classList.remove('show'), 2200);
+});
+const links = [...document.querySelectorAll('.jump a')];
+const sections = links.map(a => document.querySelector(a.getAttribute('href')));
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) links.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + e.target.id)); });
+}, { rootMargin: '-28% 0px -62% 0px' });
+sections.forEach(s => io.observe(s));
+</script>
+</body>
+</html>

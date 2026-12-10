@@ -26,6 +26,13 @@ class ArchiveIndex(private val db: OpenPinDatabase) {
         )
     }
 
+    fun deleteByKind(kind: String) {
+        db.openHelper.writableDatabase.execSQL(
+            "DELETE FROM ${ArchiveSql.FTS_TABLE} WHERE kind = ?",
+            arrayOf<Any?>(kind),
+        )
+    }
+
     fun search(match: String, limit: Int = 20): List<ArchiveHit> {
         val out = ArrayList<ArchiveHit>()
         db.openHelper.readableDatabase.query(

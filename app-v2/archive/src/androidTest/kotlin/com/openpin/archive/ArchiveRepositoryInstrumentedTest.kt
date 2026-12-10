@@ -51,6 +51,122 @@ class ArchiveRepositoryInstrumentedTest {
     }
 
     @Test
+    fun reanalysisPreservesDoneTasksAndSavedMemories() {
+        seedSession("s1", "Anna will send the mockups by Friday")
+        val firstCard = card("s1", "Launch")
+        val firstTask = task("t1", "s1", "Anna: send mockups")
+        val firstMemory = memory("m1", "s1", "Anna sends mockups by Friday", "SUGGESTED")
+        repo.saveAnalysis(firstCard, listOf(firstTask), listOf(firstMemory))
+
+        repo.saveTask(firstTask.copy(status = "DONE"))
+        repo.setMemoryStatus("m1", "SAVED")
+
+        val secondTask = task("t2", "s1", "Anna: send mockups")
+        val newTask = task("t3", "s1", "Book a review")
+        val secondMemory = memory("m2", "s1", "Anna sends mockups by Friday", "SUGGESTED")
+        val newMemory = memory("m3", "s1", "Review is booked", "SUGGESTED")
+        repo.saveAnalysis(
+            card("s1", "Launch v2"),
+            listOf(secondTask, newTask),
+            listOf(secondMemory, newMemory),
+        )
+
+        val tasks = repo.tasks("s1").associateBy { it.text }
+        assertEquals("DONE", tasks["Anna: send mockups"]!!.status)
+        assertEquals("t1", tasks["Anna: send mockups"]!!.id)
+        assertTrue(tasks.containsKey("Book a review"))
+
+        val memories = repo.memories("s1").filter { it.text == "Anna sends mockups by Friday" }
+        assertEquals(1, memories.size)
+        assertEquals("SAVED", memories.single().status)
+        assertEquals(1, repo.memories("s1").count { it.text == "Review is booked" })
+    }
+
+    @Test
+    fun analysisDoesNotResurrectADeletedSession() {
+        seedSession("s1", "temporary conversation")
+        repo.deleteSession("s1")
+
+        repo.saveAnalysis(
+            card("s1", "Deleted"),
+            listOf(task("t1", "s1", "orphan task")),
+            listOf(memory("m1", "s1", "orphan memory", "SUGGESTED")),
+        )
+
+        assertNull(repo.card("s1"))
+        assertTrue(repo.tasks("s1").isEmpty())
+        assertTrue(repo.memories("s1").isEmpty())
+        assertEquals(0, ArchiveIndex(db).count())
+    }
+
+    @Test
+    fun deleteSessionRemovesDerivedRowsAndSearchRows() {
+        seedSession("s1", "launch notes")
+        repo.saveAnalysis(
+            card("s1", "Launch"),
+            listOf(task("t1", "s1", "Ship it")),
+            listOf(memory("m1", "s1", "Ship Friday", "SUGGESTED")),
+        )
+        repo.setMemoryStatus("m1", "SAVED")
+        assertTrue(ArchiveIndex(db).search("Ship").isNotEmpty())
+
+        repo.deleteSession("s1")
+
+        assertNull(repo.card("s1"))
+        assertTrue(repo.tasks("s1").isEmpty())
+        assertTrue(repo.memories("s1").isEmpty())
+        assertEquals(0, ArchiveIndex(db).count())
+    }
+
+    @Test
+    fun chatIsIndexedAndCleared() {
+        repo.saveChatMessage(
+            ChatMessageEntity(
+                id = "chat1",
+                role = "user",
+                text = "remember the secret password",
+                citationsJson = "[]",
+                createdAtMs = 1L,
+            )
+        )
+        assertTrue(repo.search("secret password").any { it.kind == ArchiveSql.KIND_CHAT })
+        repo.clearChat()
+        assertTrue(repo.search("secret password").isEmpty())
+    }
+
+    @Test
+    fun deletingSessionInvalidatesItsDayDigest() {
+        seedSession("s1", "launch notes")
+        val dayKey = java.time.Instant.ofEpochMilli(1L)
+            .atZone(java.time.ZoneId.systemDefault())
+            .toLocalDate()
+            .toString()
+        repo.saveDigest(
+            DailyDigestEntity(
+                dayKey = dayKey,
+                headline = "Launch",
+                summary = "Summary",
+                highlightsJson = "[]",
+                openTasksJson = "[]",
+                model = "test",
+                createdAtMs = 1L,
+            )
+        )
+        assertNotNull(repo.digest(dayKey))
+        repo.deleteSession("s1")
+        assertNull(repo.digest(dayKey))
+    }
+
+    @Test
+    fun onlySavedMemoriesAreSearchable() {
+        val memory = memory("m1", "s1", "bring the signed contract", "SAVED")
+        repo.saveMemory(memory)
+        assertTrue(repo.search("signed contract").any { it.kind == ArchiveSql.KIND_MEMORY })
+        repo.setMemoryStatus("m1", "ARCHIVED")
+        assertTrue(repo.search("signed contract").isEmpty())
+    }
+
+    @Test
     fun deletingASessionAlsoRemovesItsTextCommandsAndAudit() {
         seedSession("s1", "secret conversation")
         db.commandDao().upsert(
@@ -87,6 +203,46 @@ class ArchiveRepositoryInstrumentedTest {
         assertTrue(db.noteDao().recent().isEmpty())
         assertEquals(0, ArchiveIndex(db).count())
     }
+
+    private fun card(sessionId: String, title: String) = MeetingCardEntity(
+        sessionId = sessionId,
+        title = title,
+        tldr = "summary",
+        keyPointsJson = "[]",
+        decisionsJson = "[]",
+        questionsJson = "[]",
+        topicsJson = "[]",
+        model = "test",
+        createdAtMs = 1L,
+    )
+
+    private fun task(id: String, sessionId: String, text: String) = TaskEntity(
+        id = id,
+        sessionId = sessionId,
+        text = text,
+        owner = null,
+        dueAtMs = null,
+        dueText = null,
+        status = "OPEN",
+        source = "analysis",
+        createdAtMs = 1L,
+    )
+
+    private fun memory(
+        id: String,
+        sessionId: String,
+        text: String,
+        status: String,
+    ) = MemoryEntity(
+        id = id,
+        text = text,
+        kind = "promise",
+        sourceSessionId = sessionId,
+        sourceQuote = null,
+        status = status,
+        remindAtMs = null,
+        createdAtMs = 1L,
+    )
 
     private fun seedSession(id: String, text: String) {
         db.sessionDao().upsert(

@@ -74,6 +74,7 @@ class HubServices(private val context: Context) {
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     val cloudConfig by lazy { CloudConfigStore(context) }
+    val mcpConfig by lazy { McpConfigStore(context, cloudConfig) }
     val http: HttpClient by lazy { DemoMode.httpClient() ?: OkHttpHttpClient() }
     private val db by lazy { OpenPinDatabase.get(context) }
     private val endpointStore by lazy { EndpointStore(context) }
@@ -87,6 +88,31 @@ class HubServices(private val context: Context) {
     val cloud: CloudClient by lazy {
         CloudClient(http, cloudConfig) { cloudConfig.config() }
     }
+
+    val smart: SmartAnalysisService by lazy {
+        SmartAnalysisService(archive, cloud, cloudConfig, scope)
+    }
+
+    val meetingCards get() = smart.cards
+    val smartTasks get() = smart.tasks
+    val smartMemories get() = smart.memories
+    val dailyDigests get() = smart.digests
+    val analyzing get() = smart.analyzing
+    val smartErrors get() = smart.errors
+
+    val mcpController by lazy {
+        McpController(archive, mcpConfig, AndroidNetworkPolicy(context), scope)
+    }
+    val mcpState get() = mcpController.state
+    val mcpCalls get() = mcpController.calls
+
+    fun startMcp(): Boolean = mcpController.start()
+    fun stopMcp() = mcpController.stop()
+    fun rotateMcpToken() = mcpController.rotateToken()
+    fun refreshMcpCalls() = mcpController.refreshCalls()
+    fun setMcpPort(port: Int) = mcpConfig.setPort(port)
+    fun mcpPort(): Int = mcpConfig.port
+    fun maskedMcpToken(): String = mcpConfig.maskedToken()
 
     // ------------------------------------------------------------- speech
     @Volatile
@@ -217,8 +243,40 @@ class HubServices(private val context: Context) {
         }
         _transcripts.emit(result.text)
         refreshSessions()
-        if (result.mode == "command") routeCommand(result)
+        if (result.mode == "command") {
+            routeCommand(result)
+        } else {
+            maybeAutoAnalyze(result.sessionId, result.mode)
+        }
     }
+
+    private fun maybeAutoAnalyze(sessionId: String, mode: String) {
+        if (mode == "command") return
+        if (!cloudConfig.isConfigured || !cloudConfig.autoAnalyze) return
+        scope.launch { smart.analyze(sessionId) }
+    }
+
+    /** Manual structured analysis; the UI shows the analyzing flow. */
+    suspend fun analyzeSession(sessionId: String, force: Boolean = false) =
+        smart.analyze(sessionId, force)
+
+    /** Builds the day recap for a local day range. */
+    suspend fun generateDayRecap(dayKey: String, startMs: Long, endMs: Long) =
+        smart.generateDigest(dayKey, startMs, endMs)
+
+    fun toggleTask(id: String, done: Boolean) = smart.toggleTask(id, done)
+
+    fun setMemoryStatus(id: String, status: String) = smart.setMemoryStatus(id, status)
+
+    fun deleteMemory(id: String) = smart.deleteMemory(id)
+
+    fun refreshSmart() = smart.refresh()
+
+    fun setAutoAnalyze(enabled: Boolean) {
+        cloudConfig.setAutoAnalyze(enabled)
+    }
+
+    fun autoAnalyze(): Boolean = cloudConfig.autoAnalyze
 
     private suspend fun routeCommand(result: PcmTranscript) {
         val endpoints = _endpoints.value.filter { it.enabled }
@@ -307,6 +365,7 @@ class HubServices(private val context: Context) {
             archive.saveTranscript(sessionId, text, session.startedAtMs)
             _transcripts.emit(text)
             _sessions.value = archive.recentSessions()
+            maybeAutoAnalyze(sessionId, session.mode)
             text
         } catch (e: Exception) {
             _speechErrors.tryEmit(
@@ -665,6 +724,7 @@ class HubServices(private val context: Context) {
                     }
                     _transcripts.emit(text)
                     refreshSessions()
+                    maybeAutoAnalyze(sessionId, "offline")
                 }
             } catch (e: Exception) {
                 _speechErrors.tryEmit(

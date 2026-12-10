@@ -37,6 +37,17 @@ class JsonTest {
     }
 
     @Test
+    fun deeplyNestedInputThrowsInsteadOfOverflowing() {
+        val text = "[".repeat(100) + "]".repeat(100)
+        try {
+            Json.parse(text)
+            throw AssertionError("expected JsonException")
+        } catch (e: JsonException) {
+            // expected
+        }
+    }
+
+    @Test
     fun malformedInputThrows() {
         val bad = listOf(
             "", "{", "}", "[", "{\"a\"}", "{\"a\":}", "{a:1}", "[1,]",

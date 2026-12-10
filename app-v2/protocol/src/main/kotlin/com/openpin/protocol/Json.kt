@@ -121,6 +121,11 @@ object Json {
 
     private class Parser(private val s: String) {
         var pos = 0
+        private var depth = 0
+
+        private companion object {
+            const val MAX_DEPTH = 64
+        }
 
         fun atEnd(): Boolean = pos >= s.length
 
@@ -136,8 +141,8 @@ object Json {
         fun value(): JsonValue {
             if (atEnd()) throw JsonException("unexpected end of input")
             return when (val c = s[pos]) {
-                '{' -> obj()
-                '[' -> arr()
+                '{' -> nested { obj() }
+                '[' -> nested { arr() }
                 '"' -> JsonValue.Str(string())
                 't' -> literal("true", JsonValue.Bool(true))
                 'f' -> literal("false", JsonValue.Bool(false))
@@ -145,6 +150,16 @@ object Json {
                 else -> if (c == '-' || c in '0'..'9') number() else {
                     throw JsonException("unexpected character '$c' at offset $pos")
                 }
+            }
+        }
+
+        private fun nested(block: () -> JsonValue): JsonValue {
+            if (depth >= MAX_DEPTH) throw JsonException("JSON nesting is too deep")
+            depth++
+            return try {
+                block()
+            } finally {
+                depth--
             }
         }
 

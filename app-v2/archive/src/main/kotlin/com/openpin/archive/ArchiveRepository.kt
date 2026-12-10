@@ -3,6 +3,9 @@ package com.openpin.archive
 import com.openpin.protocol.archive.ArchiveHit
 import com.openpin.protocol.archive.ArchiveQuery
 import com.openpin.protocol.archive.ArchiveSql
+import java.time.Instant
+import java.time.ZoneId
+import java.util.Locale
 import java.util.UUID
 
 /** One session with everything the detail screen shows. */
@@ -12,6 +15,9 @@ data class SessionDetail(
     val summaries: List<SummaryEntity>,
     val notes: List<NoteEntity>,
     val commands: List<CommandEntity>,
+    val card: MeetingCardEntity?,
+    val tasks: List<TaskEntity>,
+    val memories: List<MemoryEntity>,
 )
 
 data class CommandDetail(
@@ -35,7 +41,63 @@ class ArchiveRepository(private val db: OpenPinDatabase) {
     fun recentSessions(limit: Int = 100): List<SessionEntity> =
         db.sessionDao().recent(limit)
 
+    fun sessionsBetween(startMs: Long, endMs: Long): List<SessionEntity> =
+        db.sessionDao().between(startMs, endMs)
+
+    fun sessionsBetween(startMs: Long, endMs: Long, limit: Int): List<SessionEntity> =
+        db.sessionDao().betweenLimited(startMs, endMs, limit)
+
     fun session(id: String): SessionEntity? = db.sessionDao().byId(id)
+
+    fun card(sessionId: String): MeetingCardEntity? =
+        db.meetingCardDao().bySession(sessionId)
+
+    fun cardsForSessions(ids: List<String>): Map<String, MeetingCardEntity> =
+        if (ids.isEmpty()) emptyMap()
+        else db.meetingCardDao().forSessions(ids).associateBy { it.sessionId }
+
+    fun recentCards(limit: Int = 100): List<MeetingCardEntity> =
+        db.meetingCardDao().recent(limit)
+
+    fun tasks(sessionId: String): List<TaskEntity> =
+        db.taskDao().forSession(sessionId)
+
+    fun task(id: String): TaskEntity? = db.taskDao().byId(id)
+
+    fun taskCountsForSessions(ids: List<String>): Map<String, TaskCount> =
+        if (ids.isEmpty()) emptyMap()
+        else db.taskDao().countsForSessions(ids)
+            .mapNotNull { count -> count.sessionId?.let { it to count } }
+            .toMap()
+
+    fun recentTasks(limit: Int = 200): List<TaskEntity> =
+        db.taskDao().recent(limit)
+
+    fun tasksByStatus(status: String, limit: Int = 200): List<TaskEntity> =
+        db.taskDao().byStatus(status, limit)
+
+    fun memories(sessionId: String): List<MemoryEntity> =
+        db.memoryDao().forSession(sessionId)
+
+    fun memory(id: String): MemoryEntity? = db.memoryDao().byId(id)
+
+    fun recentMemories(limit: Int = 200): List<MemoryEntity> =
+        db.memoryDao().recent(limit)
+
+    fun memoriesByStatus(status: String, limit: Int = 200): List<MemoryEntity> =
+        db.memoryDao().byStatus(status, limit)
+
+    fun digest(dayKey: String): DailyDigestEntity? =
+        db.dailyDigestDao().byDay(dayKey)
+
+    fun recentDigests(limit: Int = 30): List<DailyDigestEntity> =
+        db.dailyDigestDao().recent(limit)
+
+    fun chatMessages(limit: Int = 200): List<ChatMessageEntity> =
+        db.chatMessageDao().recent(limit).reversed()
+
+    fun mcpCalls(limit: Int = 100): List<McpCallEntity> =
+        db.mcpCallDao().recent(limit)
 
     fun detail(id: String): SessionDetail? {
         val session = db.sessionDao().byId(id) ?: return null
@@ -45,21 +107,193 @@ class ArchiveRepository(private val db: OpenPinDatabase) {
             summaries = db.summaryDao().forSession(id),
             notes = db.noteDao().forSession(id),
             commands = db.commandDao().forSession(id),
+            card = db.meetingCardDao().bySession(id),
+            tasks = db.taskDao().forSession(id),
+            memories = db.memoryDao().forSession(id),
         )
     }
 
     /** @return the WAV path the caller should delete, if any. */
     fun deleteSession(id: String): String? {
         val session = db.sessionDao().byId(id)
+        val dayKey = session?.let {
+            Instant.ofEpochMilli(it.startedAtMs)
+                .atZone(ZoneId.systemDefault())
+                .toLocalDate()
+                .toString()
+        }
         db.runInTransaction {
             index.deleteBySession(id)
             db.auditDao().deleteForSession(id)
             db.commandDao().deleteForSession(id)
             db.noteDao().deleteForSession(id)
+            db.meetingCardDao().deleteForSession(id)
+            db.taskDao().deleteAllForSession(id)
+            db.memoryDao().deleteAllForSession(id)
+            dayKey?.let { db.dailyDigestDao().delete(it) }
             db.syncStateDao().delete(id)
             db.sessionDao().delete(id)
         }
         return session?.audioPath
+    }
+
+    /**
+     * Persists one analysed recording. The transaction re-checks that the
+     * source still exists, preserves DONE/DISMISSED tasks by text, updates
+     * matching suggested memories in place, and never duplicates a saved
+     * memory. Suggested memories are not searchable until the user saves them.
+     */
+    fun saveAnalysis(
+        card: MeetingCardEntity,
+        tasks: List<TaskEntity>,
+        memories: List<MemoryEntity>,
+    ): Boolean {
+        val cardRef = "${card.sessionId}:card"
+        var saved = false
+        db.runInTransaction {
+            if (db.sessionDao().byId(card.sessionId) == null) return@runInTransaction
+
+            val existingTasks = db.taskDao().forSession(card.sessionId)
+            val doneByText = existingTasks
+                .filter { it.source == "analysis" && it.status != "OPEN" }
+                .associateBy { normalize(it.text) }
+            val incomingTasks = tasks.map { draft ->
+                val preserved = doneByText[normalize(draft.text)]
+                if (preserved != null) {
+                    draft.copy(id = preserved.id, status = preserved.status)
+                } else {
+                    draft
+                }
+            }
+
+            existingTasks
+                .filter { it.source == "analysis" && it.status == "OPEN" }
+                .forEach {
+                    index.deleteByRef(ArchiveSql.KIND_TASK, it.id)
+                    db.taskDao().delete(it.id)
+                }
+            incomingTasks.forEach {
+                db.taskDao().upsert(it)
+                index.deleteByRef(ArchiveSql.KIND_TASK, it.id)
+                index.insert(ArchiveSql.KIND_TASK, it.id, it.sessionId, it.text)
+            }
+
+            val existingMemories = db.memoryDao().forSession(card.sessionId)
+            val memoryByText = existingMemories.associateBy { normalize(it.text) }
+            val incomingMemoryTexts = mutableSetOf<String>()
+            memories.forEach { draft ->
+                val key = normalize(draft.text)
+                incomingMemoryTexts += key
+                val existing = memoryByText[key]
+                when {
+                    existing == null -> {
+                        db.memoryDao().upsert(draft)
+                    }
+                    existing.status == "SUGGESTED" -> {
+                        val updated = draft.copy(id = existing.id, status = "SUGGESTED")
+                        db.memoryDao().upsert(updated)
+                        index.deleteByRef(ArchiveSql.KIND_MEMORY, existing.id)
+                    }
+                    // A saved or archived memory is never duplicated or reopened.
+                    else -> Unit
+                }
+            }
+            existingMemories
+                .filter {
+                    it.status == "SUGGESTED" && normalize(it.text) !in incomingMemoryTexts
+                }
+                .forEach {
+                    index.deleteByRef(ArchiveSql.KIND_MEMORY, it.id)
+                    db.memoryDao().delete(it.id)
+                }
+
+            db.meetingCardDao().upsert(card)
+            index.deleteByRef(ArchiveSql.KIND_CARD, cardRef)
+            index.insert(
+                ArchiveSql.KIND_CARD,
+                cardRef,
+                card.sessionId,
+                "${card.title}\n${card.tldr}",
+            )
+            saved = true
+        }
+        return saved
+    }
+
+    fun saveTask(task: TaskEntity) {
+        db.runInTransaction {
+            db.taskDao().upsert(task)
+            index.deleteByRef(ArchiveSql.KIND_TASK, task.id)
+            index.insert(ArchiveSql.KIND_TASK, task.id, task.sessionId, task.text)
+        }
+    }
+
+    fun saveMemory(memory: MemoryEntity) {
+        db.runInTransaction {
+            db.memoryDao().upsert(memory)
+            index.deleteByRef(ArchiveSql.KIND_MEMORY, memory.id)
+            if (memory.status == "SAVED") {
+                index.insert(
+                    ArchiveSql.KIND_MEMORY,
+                    memory.id,
+                    memory.sourceSessionId,
+                    memory.text,
+                )
+            }
+        }
+    }
+
+    fun setMemoryStatus(id: String, status: String): MemoryEntity? {
+        val memory = db.memoryDao().byId(id) ?: return null
+        val updated = memory.copy(status = status)
+        saveMemory(updated)
+        return updated
+    }
+
+    fun deleteMemory(id: String): MemoryEntity? {
+        val memory = db.memoryDao().byId(id)
+        db.runInTransaction {
+            index.deleteByRef(ArchiveSql.KIND_MEMORY, id)
+            db.memoryDao().delete(id)
+        }
+        return memory
+    }
+
+    fun saveDigest(digest: DailyDigestEntity) {
+        db.dailyDigestDao().upsert(digest)
+    }
+
+    fun saveChatMessage(message: ChatMessageEntity) {
+        db.runInTransaction {
+            db.chatMessageDao().upsert(message)
+            index.deleteByRef(ArchiveSql.KIND_CHAT, message.id)
+            index.insert(
+                ArchiveSql.KIND_CHAT,
+                message.id,
+                null,
+                message.text,
+            )
+        }
+    }
+
+    fun clearChat() {
+        db.runInTransaction {
+            index.deleteByKind(ArchiveSql.KIND_CHAT)
+            db.chatMessageDao().clear()
+        }
+    }
+
+    fun recordMcpCall(call: McpCallEntity) {
+        db.mcpCallDao().insert(call)
+        db.mcpCallDao().prune(500)
+    }
+
+    fun pruneMcpCalls(keep: Int = 500) {
+        db.mcpCallDao().prune(keep)
+    }
+
+    fun clearMcpCalls() {
+        db.mcpCallDao().clear()
     }
 
     fun search(question: String, limit: Int = 20): List<ArchiveHit> {
@@ -114,4 +348,7 @@ class ArchiveRepository(private val db: OpenPinDatabase) {
     }
 
     fun commandDao(): CommandDao = db.commandDao()
+
+    private fun normalize(text: String): String =
+        text.trim().lowercase(Locale.ROOT).replace(Regex("\\s+"), " ")
 }
