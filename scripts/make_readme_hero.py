@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compose handbook/brand/hero-blender.png from the Blender dark product shot.
+"""Compose handbook/brand/hero-product.png from the Blender dark product shot.
 
 The pin is rendered by renders/blender/render_pin.py on a dark studio sweep:
     blender --background --factory-startup \
@@ -13,7 +13,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "renders" / "blender" / "out" / "pin_dark_hero.png"
-OUT = ROOT / "handbook" / "brand" / "hero-blender.png"
+OUT = ROOT / "handbook" / "brand" / "hero-product.png"
 FONTS = ROOT / "app-v2" / "ui" / "src" / "main" / "res" / "font"
 F_BOLD = FONTS / "commissioner_bold.ttf"
 F_SEMI = FONTS / "commissioner_semibold.ttf"

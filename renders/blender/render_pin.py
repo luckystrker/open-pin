@@ -466,6 +466,47 @@ def project_points(scene, cam, points, res):
     return out
 
 
+def center_pin_in_frame(scene, cam, objs, target=(0.75, 0.5)):
+    """Centre the pin's projected bounding box in the right half of the wide
+    README hero. Uses the camera lens shift, so the lighting and the product
+    itself do not move."""
+    def bbox_center():
+        xs, ys = [], []
+        for o in objs:
+            if o.type != "MESH":
+                continue
+            for corner in o.bound_box:
+                co = world_to_camera_view(scene, cam,
+                                          o.matrix_world @ Vector(corner))
+                xs.append(co.x)
+                ys.append(co.y)
+        return (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
+
+    bpy.context.view_layer.update()
+    cx0, cy0 = bbox_center()
+    cam.data.shift_x += 0.01
+    bpy.context.view_layer.update()
+    cx1, _ = bbox_center()
+    cam.data.shift_x -= 0.01
+    cam.data.shift_y += 0.01
+    bpy.context.view_layer.update()
+    _, cy1 = bbox_center()
+    cam.data.shift_y -= 0.01
+    bpy.context.view_layer.update()
+    sx = (cx1 - cx0) / 0.01
+    sy = (cy1 - cy0) / 0.01
+
+    for _ in range(6):
+        cx, cy = bbox_center()
+        if abs(cx - target[0]) < 1e-4 and abs(cy - target[1]) < 1e-4:
+            break
+        if abs(sx) > 1e-9:
+            cam.data.shift_x += (target[0] - cx) / sx
+        if abs(sy) > 1e-9:
+            cam.data.shift_y += (target[1] - cy) / sy
+        bpy.context.view_layer.update()
+
+
 def scene_paper(dark=False):
     scene = reset_scene()
     add_world(dark)
@@ -560,11 +601,13 @@ def view_colorways(preview=False):
 
 def view_dark_hero(preview=False):
     scene = scene_paper(True)
-    build_pin("studio")
+    objs = build_pin("studio")
     add_led_light()
     res = (1200, 600) if preview else (2400, 1200)
-    add_camera((0.11, -0.20, 0.13), (-0.005, 0.016, 0.010),
-               lens=55, res=res, fstop=8.0)
+    cam = add_camera((0.24, -0.31, 0.23), (-0.005, 0.016, 0.010),
+                     lens=85, res=res, fstop=11.0, dof=False)
+    # centre the pin in the 1200..2400 px right half, on both axes
+    center_pin_in_frame(scene, cam, objs, target=(0.75, 0.5))
     render_to(scene, os.path.join(OUT, "pin_dark_hero.png"),
               samples=24 if preview else 128)
 

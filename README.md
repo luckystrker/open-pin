@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="handbook/brand/hero-blender.png" alt="open-pin — a cream clip-on AI secretary with a red record button" width="100%" />
+  <img src="handbook/brand/hero-product.png" alt="open-pin — a cream clip-on AI secretary with a red record button" width="100%" />
 </div>
 
 <div align="center">
