@@ -353,7 +353,7 @@ static int rig_open(uint32_t sectors, uint32_t now_ms)
     g.phy_2m = true;
 
     op2_core_init(&g.core, &tp, &au, &led, &sp, &g.hook, &st, rnd,
-                  "open-pin-sim", "xiao", 2, 7, now_ms);
+                  "open-pin-sim", "xiao", 2, 7, 0, now_ms);
     g.core_ready = true;
     return 0;
 }

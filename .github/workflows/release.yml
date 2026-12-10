@@ -192,7 +192,7 @@ jobs:
           - **open-pin-firmware-${VERSION}.zip** — merged images, individual
             images, flash notes and a manifest.
           - **open-pin-firmware-${VERSION}-xiao_i2s-merged.bin** — primary
-            hardware image; write it at offset `0x0`.
+            hardware image; write it at offset 0x0.
           - **open-pin-firmware-${VERSION}-xiao_mock-merged.bin** — synthetic
             audio build for a board without the microphone.
           - **SHA256SUMS** — verify every asset before flashing or installing.
