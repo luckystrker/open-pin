@@ -47,7 +47,9 @@ are decrypted in `LaunchedEffect`/IO, not during composition.
 `OPENPIN_KEYSTORE_PASSWORD`, `OPENPIN_KEY_ALIAS` and `OPENPIN_KEY_PASSWORD`
 produces a signed `app-release.apk` (12.8 MB). The release manifest contains
 only `com.openpin.ui.MainActivity` plus the service/receiver components; no
-debug preview activity is present. The version is `0.3.0` (versionCode 3).
+debug preview activity is present. The version is `0.3.0` (versionCode 3 in
+this pre-CI verification build; the shared release scheme in
+[releases](../handbook/releases.md) now derives versionCode 300 for `0.3.0`).
 
 | Release run | TotalTime |
 |---|---|

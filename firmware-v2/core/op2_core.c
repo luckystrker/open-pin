@@ -438,7 +438,8 @@ void op2_core_init(op2_core_t *c, const op2_transport_t *tp, const op2_audio_if_
                    const op2_led_if_t *led, const op2_speech_t *speech,
                    const op2_offline_t *offline, const op2_store_t *store,
                    op2_random_t rnd, const char *device_name, const char *board,
-                   uint8_t fw_major, uint8_t fw_minor, uint32_t now_ms)
+                   uint8_t fw_major, uint8_t fw_minor, uint8_t fw_patch,
+                   uint32_t now_ms)
 {
     if (!c) {
         return;
@@ -464,7 +465,7 @@ void op2_core_init(op2_core_t *c, const op2_transport_t *tp, const op2_audio_if_
     c->link.dle_octets = OP2_DLE_OCTETS;
     snprintf(c->board, sizeof(c->board), "%s", board ? board : "xiao_s3");
     snprintf(c->fw_str, sizeof(c->fw_str), "%u.%u.%u", (unsigned)fw_major,
-             (unsigned)fw_minor, 0u);
+             (unsigned)fw_minor, (unsigned)fw_patch);
     if (c->offline && c->offline->can_fit) {
         c->sm.buffer_ok = c->offline->can_fit(c->offline->ctx);
     }

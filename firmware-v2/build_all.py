@@ -9,6 +9,9 @@ Every variant gets its own -DSDKCONFIG so the generated configuration cannot
 leak between them, and the stale generated file is deleted before each run
 because SDKCONFIG_DEFAULTS does not override an existing sdkconfig.
 
+The script works on Windows (call export.bat) and on POSIX (source export.sh,
+or use the `espressif/idf` image where idf.py is already on PATH).
+
 Usage: python firmware-v2/build_all.py [variant ...]   (default: all)
 """
 import os
@@ -16,9 +19,10 @@ import shutil
 import subprocess
 import sys
 
-os.environ.pop("MSYSTEM", None)
-os.environ.pop("MSYS", None)
-IDF = os.environ.get("IDF_PATH", r"C:\Espressif\esp-idf")
+IDF = os.environ.get(
+    "IDF_PATH",
+    r"C:\Espressif\esp-idf" if os.name == "nt" else "/opt/esp/idf",
+)
 FW = os.path.dirname(os.path.abspath(__file__))
 
 VARIANTS = {
@@ -28,7 +32,19 @@ VARIANTS = {
 }
 
 
-def build(name):
+def idf_args(name: str, defaults: str) -> list[str]:
+    build_dir = os.path.join(FW, f"build_{name}")
+    return [
+        "idf.py",
+        "-B",
+        f"build_{name}",
+        f'-DSDKCONFIG={build_dir}{os.sep}sdkconfig',
+        f'-DSDKCONFIG_DEFAULTS={defaults}',
+        "build",
+    ]
+
+
+def build(name: str) -> int:
     defaults = VARIANTS[name]
     build_dir = os.path.join(FW, f"build_{name}")
     # Generated defaults never override an existing file, so start clean.
@@ -37,22 +53,42 @@ def build(name):
         if os.path.exists(path):
             os.remove(path)
 
-    inner = (f'call "{IDF}\\export.bat" >nul && cd /d "{FW}" && '
-             f'idf.py -B build_{name} -DSDKCONFIG="{build_dir}\\sdkconfig" '
-             f'-DSDKCONFIG_DEFAULTS="{defaults}" build')
     print(f"=== {name} ===", flush=True)
-    r = subprocess.call(inner, shell=True)
+    if os.name == "nt":
+        # export.bat needs a shell; quote every argument that may contain spaces.
+        quoted = " ".join(f'"{arg}"' if " " in arg or ";" in arg else arg for arg in idf_args(name, defaults))
+        inner = f'call "{IDF}\\export.bat" >nul && cd /d "{FW}" && {quoted}'
+        r = subprocess.call(inner, shell=True)
+    elif shutil.which("idf.py"):
+        r = subprocess.call(idf_args(name, defaults), cwd=FW)
+    else:
+        export = os.path.join(IDF, "export.sh")
+        if not os.path.isfile(export):
+            sys.exit(
+                f"idf.py is not on PATH and {export} does not exist; "
+                "source the ESP-IDF export script or set IDF_PATH"
+            )
+        quoted = " ".join(shlex_quote(arg) for arg in idf_args(name, defaults))
+        r = subprocess.call(
+            ["bash", "-lc", f'. "{export}" >/dev/null && cd "{FW}" && {quoted}']
+        )
     print(f"=== {name}: {'PASS' if r == 0 else 'FAIL'} (exit {r}) ===", flush=True)
     return r
 
 
-def clean(name):
+def shlex_quote(value: str) -> str:
+    if all(ch.isalnum() or ch in "._-/:=@" for ch in value):
+        return value
+    return "'" + value.replace("'", "'\\''") + "'"
+
+
+def clean(name: str) -> None:
     build_dir = os.path.join(FW, f"build_{name}")
     if os.path.isdir(build_dir):
         shutil.rmtree(build_dir, ignore_errors=True)
 
 
-def main():
+def main() -> int:
     args = sys.argv[1:]
     if args and args[0] == "--clean":
         for n in (args[1:] or list(VARIANTS)):

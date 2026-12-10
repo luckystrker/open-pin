@@ -24,7 +24,7 @@ class McpProtocolException(val code: Int, message: String) : Exception(message)
 
 class McpServerCore(
     private val serverName: String = "open-pin",
-    private val serverVersion: String = "0.3.0",
+    private val serverVersion: String = OPEN_PIN_VERSION,
     private val tools: List<McpTool>,
     private val handler: McpToolHandler,
 ) {

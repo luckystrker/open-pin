@@ -196,7 +196,7 @@ class McpHttpServer(
                             output,
                             200,
                             "application/json",
-                            """{"ok":true,"name":"open-pin","version":"0.3.0"}""",
+                            """{"ok":true,"name":"open-pin","version":"$OPEN_PIN_VERSION"}""",
                         )
                         status = "health"
                     }

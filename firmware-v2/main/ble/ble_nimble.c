@@ -35,6 +35,7 @@
 #include "ble.h"
 #include "platform.h"
 
+#include "esp_app_desc.h"
 #include "esp_log.h"
 #include "nimble/ble.h"
 #include "nimble/nimble_port.h"
@@ -816,9 +817,11 @@ int ble_init(const char *device_name)
     ble_svc_gap_device_appearance_set(0x0000);
 
     ble_svc_dis_data.model_number = "open-pin";
-    ble_svc_dis_data.firmware_revision = "2.0.0";
+    /* The app descriptor is generated from the repository VERSION file, so the
+     * Pin screen shows the same version as the release tag and the APK. */
+    ble_svc_dis_data.firmware_revision = esp_app_get_description()->version;
     ble_svc_dis_data.hardware_revision = "v2";
-    ble_svc_dis_data.software_revision = "2.0.0";
+    ble_svc_dis_data.software_revision = esp_app_get_description()->version;
     ble_svc_dis_data.manufacturer_name = "open-pin project";
     ble_svc_dis_init();
 

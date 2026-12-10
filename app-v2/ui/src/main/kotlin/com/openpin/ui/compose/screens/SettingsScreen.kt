@@ -313,7 +313,7 @@ fun SettingsScreen(
                 Column(Modifier.padding(horizontal = BSpacing.screen)) {
                     BSectionHeader(title = stringResource(R.string.settings_about))
                     Text(
-                        stringResource(R.string.settings_about_version, versionName.ifBlank { "0.3.0" }),
+                        stringResource(R.string.settings_about_version, versionName.ifBlank { "unknown" }),
                         style = BType.caption,
                         color = colors.muted,
                     )

@@ -3,6 +3,18 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
+// One product version for the app, the firmware and the release tag.
+val openPinVersionFile = rootProject.file("../VERSION")
+val openPinVersion = openPinVersionFile.readText().trim()
+require(Regex("""\d+\.\d+\.\d+""").matches(openPinVersion)) {
+    "VERSION must contain a plain X.Y.Z version, found '$openPinVersion'"
+}
+val openPinVersionCode = openPinVersion
+    .split(".")
+    .let { (major, minor, patch) ->
+        major.toInt() * 10_000 + minor.toInt() * 100 + patch.toInt()
+    }
+
 android {
     namespace = "com.openpin.app"
     compileSdk = 34
@@ -11,8 +23,8 @@ android {
         applicationId = "com.openpin.app"
         minSdk = 26
         targetSdk = 34
-        versionCode = 3
-        versionName = "0.3.0"
+        versionCode = openPinVersionCode
+        versionName = openPinVersion
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

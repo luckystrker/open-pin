@@ -26,13 +26,11 @@
 #include "esp_log.h"
 #include "esp_random.h"
 #include "esp_system.h"
+#include "esp_app_desc.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 
 static const char *TAG = "main";
-
-#define OP2_FW_MAJOR 2
-#define OP2_FW_MINOR 0
 
 #define OP2_BATTERY_PERIOD_MS 5000u
 #define OP2_LOOP_IDLE_MS      5u
@@ -135,9 +133,16 @@ void app_main(void)
 
     op2_random_t rnd = { .ctx = NULL, .bytes = rnd_bytes };
 
+    /* The status struct carries major.minor only; the full version comes from
+     * the same app descriptor the DIS service publishes. */
+    const char *fw_version = esp_app_get_description()->version;
+    unsigned fw_major = 0, fw_minor = 0, fw_patch = 0;
+    (void)sscanf(fw_version, "%u.%u.%u", &fw_major, &fw_minor, &fw_patch);
+
     op2_core_init(&s_core, ble_transport(), audio, led_if(), speech_if(),
                   flash_ring_offline(), nvs_store_if(), rnd, name, BOARD_NAME,
-                  OP2_FW_MAJOR, OP2_FW_MINOR, platform_now_ms());
+                  (uint8_t)fw_major, (uint8_t)fw_minor, (uint8_t)fw_patch,
+                  platform_now_ms());
 
     /* Build-time defaults; the app can override them over AA07 provisioning. */
     s_core.sm.max_session_ms = CONFIG_OPENPIN_MAX_SESSION_MS;
@@ -161,8 +166,8 @@ void app_main(void)
 #else
         "mock";
 #endif
-    ESP_LOGI(TAG, "open-pin v%d.%d on %s (audio: %s, BLE: %s)", OP2_FW_MAJOR,
-             OP2_FW_MINOR, BOARD_NAME, audio_kind,
+    ESP_LOGI(TAG, "open-pin v%s on %s (audio: %s, BLE: %s)", fw_version,
+             BOARD_NAME, audio_kind,
              ble_is_mock() ? "mock (no radio)" : "nimble");
 
     xTaskCreate(device_loop, "op2_loop", 6144, NULL, 5, NULL);

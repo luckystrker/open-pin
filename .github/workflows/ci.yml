@@ -6,6 +6,18 @@ on:
   pull_request:
 
 jobs:
+  # VERSION is shared by the Android build, the firmware app descriptor and
+  # the release tag. Catch drift before anything else runs.
+  version:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check the shared version and build wiring
+        run: python scripts/version.py --check
+
   enclosure:
     runs-on: ubuntu-latest
     steps:
@@ -76,6 +88,29 @@ jobs:
         env:
           OPENPIN_CC: python -m ziglang cc
         run: python firmware-v2/host_tests/run_host_tests.py
+
+  # Build the actual ESP32-S3 image in the pinned ESP-IDF container and check
+  # that the app descriptor carries VERSION. This is the compile gate that the
+  # host tests cannot provide.
+  firmware-target:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Cross-build and package the primary firmware
+        run: |
+          docker run --rm \
+            -v "$PWD":/project \
+            -w /project \
+            espressif/idf:v5.3.2 \
+            bash -lc '
+              git config --global --add safe.directory /project &&
+              PY=python; command -v python >/dev/null 2>&1 || PY=python3;
+              $PY firmware-v2/build_all.py xiao_i2s &&
+              $PY firmware-v2/make_release.py --out /tmp/open-pin-dist xiao_i2s
+            '
 
   # The loopback harness drives the firmware core and the app protocol layer
   # from one scenario set. It builds the protocol jar, the Kotlin driver and

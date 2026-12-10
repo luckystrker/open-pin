@@ -2019,7 +2019,8 @@ static void rig_init(rig_t *r, bool with_offline)
 
     op2_core_init(&r->core, &r->tp_if, &r->audio_if, &r->led_if, &r->speech_if,
                   with_offline ? &r->offline_if : op2_offline_stub(),
-                  &r->store_if, rnd, "open-pin-test", "xiao_s3", 2, 0, r->now);
+                  &r->store_if, rnd, "open-pin-test", "xiao_s3", 2, 0, 0,
+                  r->now);
     op2_core_on_link(&r->core, true, true, true, r->now);
     r->now += 10;
 }
@@ -2437,7 +2438,7 @@ static void rig_init_ring(rig_t *r, ring_rig_t *g, bool link_up)
     op2_random_t rnd = { .ctx = &r->rnd_seed, .bytes = fr_bytes };
     op2_core_init(&r->core, &r->tp_if, &r->audio_if, &r->led_if, &r->speech_if,
                   &r->offline_if, &r->store_if, rnd, "open-pin-test", "xiao_s3",
-                  2, 0, r->now);
+                  2, 0, 0, r->now);
     if (!link_up) {
         r->tp.connected = false;
         r->tp.bonded = false;

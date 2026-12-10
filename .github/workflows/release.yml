@@ -1,0 +1,231 @@
+name: release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  actions: write
+
+env:
+  ANDROID_PLATFORM: "34"
+  ANDROID_BUILD_TOOLS: "34.0.0"
+  IDF_IMAGE: "espressif/idf:v5.3.2"
+
+jobs:
+  # The tag is the release trigger; VERSION is the single source of truth for
+  # the app and the firmware. Refuse to publish if they disagree.
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      version_code: ${{ steps.version.outputs.version_code }}
+      tag: ${{ steps.version.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check VERSION against the release tag
+        id: version
+        env:
+          GITHUB_REF_NAME: ${{ github.ref_name }}
+        run: python scripts/version.py --check --check-tag "$GITHUB_REF_NAME" --github-output
+
+  # Android release. Signing secrets are optional so a fresh fork can still cut
+  # a release; the artifact is then named -unsigned.apk and the release notes
+  # say so.
+  app:
+    needs: version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: "platform-tools"
+      - name: Install the SDK components the build needs
+        run: |
+          yes | sdkmanager --licenses > /dev/null
+          sdkmanager "platforms;android-${{ env.ANDROID_PLATFORM }}" "build-tools;${{ env.ANDROID_BUILD_TOOLS }}"
+      - name: Prepare the release keystore
+        id: keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.OPENPIN_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            path="$RUNNER_TEMP/openpin-release.jks"
+            printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$path"
+            echo "path=$path" >> "$GITHUB_OUTPUT"
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "path=" >> "$GITHUB_OUTPUT"
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::OPENPIN_KEYSTORE_BASE64 is not configured; building an unsigned APK"
+          fi
+      - name: Unit tests and release build
+        working-directory: app-v2
+        env:
+          OPENPIN_KEYSTORE: ${{ steps.keystore.outputs.path }}
+          OPENPIN_KEYSTORE_PASSWORD: ${{ secrets.OPENPIN_KEYSTORE_PASSWORD }}
+          OPENPIN_KEY_ALIAS: ${{ secrets.OPENPIN_KEY_ALIAS }}
+          OPENPIN_KEY_PASSWORD: ${{ secrets.OPENPIN_KEY_PASSWORD }}
+        run: |
+          ./gradlew test assembleRelease --console=plain
+          mkdir -p ../dist
+          if [ -f app/build/outputs/apk/release/app-release.apk ]; then
+            cp app/build/outputs/apk/release/app-release.apk \
+              "../dist/open-pin-app-${{ needs.version.outputs.version }}-release.apk"
+            apksigner="${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools/$ANDROID_BUILD_TOOLS/apksigner"
+            "$apksigner" verify --print-certs \
+              "../dist/open-pin-app-${{ needs.version.outputs.version }}-release.apk"
+          else
+            cp app/build/outputs/apk/release/app-release-unsigned.apk \
+              "../dist/open-pin-app-${{ needs.version.outputs.version }}-unsigned.apk"
+          fi
+          aapt="${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools/$ANDROID_BUILD_TOOLS/aapt"
+          apk=$(ls ../dist/open-pin-app-*.apk | head -n 1)
+          version_name=$("$aapt" dump badging "$apk" | sed -n "s/.*versionName='\\([^']*\\)'.*/\\1/p" | head -n 1)
+          if [ "$version_name" != "${{ needs.version.outputs.version }}" ]; then
+            echo "APK versionName '$version_name' does not match VERSION '${{ needs.version.outputs.version }}'" >&2
+            exit 1
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-release
+          path: dist/*
+          if-no-files-found: error
+
+  # Target firmware build with the ESP-IDF version the project documents. The
+  # host tests run on the runner; the cross build and image packaging run in the
+  # pinned container so the release is not sensitive to the runner toolchain.
+  firmware:
+    needs: version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Firmware host tests
+        run: python firmware-v2/host_tests/run_host_tests.py
+      - name: Build and package the target firmware
+        run: |
+          mkdir -p dist
+          docker run --rm \
+            -v "$PWD":/project \
+            -w /project \
+            "$IDF_IMAGE" \
+            bash -lc '
+              git config --global --add safe.directory /project &&
+              PY=python; command -v python >/dev/null 2>&1 || PY=python3;
+              $PY firmware-v2/build_all.py xiao_i2s xiao_mock &&
+              $PY firmware-v2/make_release.py --out /project/dist
+            '
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firmware-release
+          path: dist/*
+          if-no-files-found: error
+
+  # Assemble the all-in-one hardware bundle only after the APK and firmware are
+  # real files, then publish everything as one immutable release.
+  publish:
+    needs: [version, app, firmware]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Verify the enclosure geometry
+        run: |
+          python -m pip install numpy-stl numpy
+          python scripts/check_enclosure.py
+      - name: Build the all-in-one hardware bundle
+        env:
+          OPENPIN_VERSION: ${{ needs.version.outputs.version }}
+        run: python scripts/package_hardware.py --dist dist --out dist --require-artifacts
+      - name: Generate checksums
+        run: |
+          cd dist
+          find . -maxdepth 1 -type f ! -name SHA256SUMS -printf '%f\n' \
+            | sort \
+            | xargs -r sha256sum > SHA256SUMS
+      - name: Compose release notes
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+          VERSION_CODE: ${{ needs.version.outputs.version_code }}
+        run: |
+          if ls dist/open-pin-app-*-release.apk >/dev/null 2>&1; then
+            app_line="Signed Android APK, versionCode ${VERSION_CODE}"
+          else
+            app_line="Unsigned Android APK, versionCode ${VERSION_CODE} (the signing secrets were not configured)"
+          fi
+          cat > release-notes.md <<EOF
+          ## open-pin ${VERSION}
+
+          App and firmware share version **${VERSION}**. The firmware reports it over
+          the Device Information Service, so the app's Pin screen shows the same
+          version as this tag.
+
+          ### What is attached
+
+          - **open-pin-hardware-${VERSION}.zip** — the complete build bundle:
+            print projects and CAD, build/assembly/soldering docs, wiring diagram,
+            BOM, bench checklist, flashable firmware and the APK.
+          - **open-pin-app-${VERSION}-release.apk** or **-unsigned.apk** —
+            ${app_line}.
+          - **open-pin-firmware-${VERSION}.zip** — merged images, individual
+            images, flash notes and a manifest.
+          - **open-pin-firmware-${VERSION}-xiao_i2s-merged.bin** — primary
+            hardware image; write it at offset `0x0`.
+          - **open-pin-firmware-${VERSION}-xiao_mock-merged.bin** — synthetic
+            audio build for a board without the microphone.
+          - **SHA256SUMS** — verify every asset before flashing or installing.
+
+          ### Flash the pin
+
+          \`\`\`bash
+          esptool.py --chip esp32s3 -p /dev/ttyACM0 -b 460800 \\
+            write_flash 0x0 open-pin-firmware-${VERSION}-xiao_i2s-merged.bin
+          \`\`\`
+
+          Then follow [handbook/build-guide.md](https://github.com/luckystrker/open-pin/blob/main/handbook/build-guide.md),
+          [handbook/assembly.md](https://github.com/luckystrker/open-pin/blob/main/handbook/assembly.md)
+          and [handbook/bench-test.md](https://github.com/luckystrker/open-pin/blob/main/handbook/bench-test.md).
+          The hardware bench items remain open; this release does not claim a
+          finished physical device.
+          EOF
+          cat release-notes.md
+      - name: Publish the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.version.outputs.tag }}
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            # A rerun after a partial upload: replace the assets and publish a
+            # draft that an earlier attempt may have left behind.
+            gh release upload "$TAG" dist/* --clobber
+            gh release edit "$TAG" --draft=false
+          else
+            gh release create "$TAG" dist/* \
+              --verify-tag \
+              --title "open-pin ${VERSION}" \
+              --notes "$(cat release-notes.md)" \
+              --generate-notes
+          fi

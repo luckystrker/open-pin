@@ -45,6 +45,28 @@ python firmware-v2/build_all.py xiao_i2s   # one variant
 python firmware-v2/build_all.py --clean    # drop the build directories
 ```
 
+The script works on Windows (it calls `export.bat`) and on Linux/macOS
+(source ESP-IDF's `export.sh` first, or use the `espressif/idf` container where
+`idf.py` is already on `PATH`).
+
+The product version comes from the repository root `VERSION` file: CMake sets
+the ESP-IDF `PROJECT_VER` before `project()`, so the app descriptor and the BLE
+Device Information Service report exactly the released version (for example
+`0.3.0`). There is no separate firmware version string.
+
+After a target build, `make_release.py` packages the flashable images:
+
+```
+python firmware-v2/make_release.py --out dist
+```
+
+It reads each `build_<variant>/flasher_args.json`, merges the bootloader,
+partition table and application into one image at `0x0`, verifies the version
+embedded in the app descriptor and writes the zip, per-variant `FLASH.md` and a
+manifest with SHA-256 hashes. The release workflow runs this in the pinned
+`espressif/idf:v5.3.2` container. See
+[releases and CI/CD](../handbook/releases.md) for the tag flow.
+
 | Variant | Audio | BLE | Notes |
 |---|---|---|---|
 | `xiao_i2s` | I2S (INMP441 + MAX98357A) | NimBLE | primary hardware build |

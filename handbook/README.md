@@ -12,6 +12,7 @@ to build, flash, pair and use the device.
 | [Bill of materials](bill-of-materials.md) | The parts list with estimated prices in USD |
 | [BLE protocol reference](ble-protocol.md) | The wire format the firmware and the app actually speak |
 | [App setup](app-setup.md) | Building the app, pairing, screens, provider, language, troubleshooting |
+| [Releases and CI/CD](releases.md) | The shared version, tag flow, release assets, signing secrets |
 | [AI access over MCP](mcp.md) | Local server, token, client setup, tools, limits and security |
 | [Privacy and threat model](privacy-and-threat-model.md) | What is protected, what is not, and the honest limits |
 | [Product renders](../renders/blender/README.md) | Blender scene, materials, commands and the final pin images |

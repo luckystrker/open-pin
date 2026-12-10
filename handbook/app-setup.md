@@ -28,6 +28,11 @@ export OPENPIN_KEY_PASSWORD=...
 ./gradlew assembleRelease
 ```
 
+The app version comes from the repository root `VERSION` file; the release
+workflow builds the same value into the firmware. Prebuilt APKs are attached to
+[GitHub releases](https://github.com/luckystrker/open-pin/releases), and the
+tag/release process is documented in [releases and CI/CD](releases.md).
+
 The JVM suite covers the
 protocol, MCP core, smart parser, archive, chat context, reminders, gateway
 safety and formatting. The Android suite covers the Room migration and cascade,

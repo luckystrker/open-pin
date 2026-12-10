@@ -22,6 +22,7 @@ idf_component_register(
         bt
         driver
         esp_adc
+        esp_app_format
         esp_driver_usb_serial_jtag
         esp_partition
         esp_timer

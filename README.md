@@ -13,6 +13,7 @@
   <br/><br/>
 
   <a href="https://github.com/luckystrker/open-pin/actions/workflows/ci.yml"><img src="https://github.com/luckystrker/open-pin/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <a href="https://github.com/luckystrker/open-pin/releases/latest"><img src="https://img.shields.io/github/v/release/luckystrker/open-pin?style=flat-square" alt="Latest release" /></a>
   <img src="https://img.shields.io/github/last-commit/luckystrker/open-pin?style=flat-square" alt="Last commit" />
   <img src="https://img.shields.io/badge/Android-10%2B-3DDC84?style=flat-square&logo=android&logoColor=white" alt="Android 10+" />
   <img src="https://img.shields.io/badge/Kotlin-1.9-7F52FF?style=flat-square&logo=kotlin&logoColor=white" alt="Kotlin 1.9" />
@@ -222,6 +223,12 @@ read-only in v1.
 | **4. Flash & pair** | [App setup](handbook/app-setup.md) — flash the firmware, scan, pair, provision the token. |
 | **5. Bring-up** | [Bench checklist](handbook/bench-test.md) — radio, audio, battery, offline buffer, acceptance. |
 
+Prebuilt APKs (signed when the release keystore is configured), flashable
+firmware images and the complete print-and-build bundle are attached to every
+[release](https://github.com/luckystrker/open-pin/releases). The app and the
+firmware share the version in [`VERSION`](VERSION); see
+[releases and CI/CD](handbook/releases.md).
+
 ### Build the app
 
 ```bash
@@ -236,8 +243,9 @@ The debug build contains the scripted pin and STT transports; the release build
 does not. The emulator screenshot harness is `python scripts/capture_app.py`.
 
 The instrumented suite is 39 tests across `:archive`, `:ble`, `:app` and `:ui`
-on an API 34 emulator. A signed `assembleRelease` build is `0.3.0` (versionCode
-3, 12.8 MB); see [verification-v3](docs/verification-v3.md).
+on an API 34 emulator. An `assembleRelease` build is `0.3.0` (12.8 MB); the
+shared CI scheme assigns versionCode 300 (the first local verification used 3).
+See [verification-v3](docs/verification-v3.md).
 
 ### Verify the firmware and the loopback
 
@@ -293,9 +301,10 @@ are in [renders/blender/README.md](renders/blender/README.md).
 | ☁️ **Real provider** | ⏳ Local OpenAI-compatible stub only |
 | 🔗 **MCP client** | ✅ Official SDK against the server core; routed on-device client pending |
 
-Release details: `0.3.0`, versionCode 3; debug APK 20.0 MB; signed release
-12.8 MB; release cold start 1.43 / 1.02 s on the API 34 emulator; UI strings
-576 / 576 in English and Russian; root lint 0 errors.
+Release details: `0.3.0`, versionCode 300 (the pre-CI verification build used
+3); debug APK 20.0 MB; signed release 12.8 MB; release cold start 1.43 / 1.02 s
+on the API 34 emulator; UI strings 576 / 576 in English and Russian; root lint
+0 errors.
 
 > The firmware host tests and the loopback harness prove the protocol and state
 > machine. They do **not** prove RF range, throughput, microphone acoustics,
@@ -367,6 +376,7 @@ Read the full [privacy and threat model](handbook/privacy-and-threat-model.md).
 </p>
 
 - [App v3 verification](docs/verification-v3.md) — gates, test counts, release numbers, known follow-ups
+- [Releases and CI/CD](handbook/releases.md) — shared version, tag flow, release assets, signing secrets
 - [App v3 decomposition](docs/app-v3-decomposition.md) — the implementation contract and milestone log
 - [Design system](DESIGN.md) — the shipped Compose “On air” language, tokens and components
 - [Blender renders](renders/blender/README.md) — scene, materials, commands and honesty notes

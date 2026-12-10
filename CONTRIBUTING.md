@@ -30,6 +30,15 @@ Thanks for considering a contribution! This project aims to be a genuinely usabl
 
 Imperative mood, scoped prefix: `firmware: …`, `android: …`, `enclosure: …`, `docs: …`, `ci: …`.
 
+## Releases
+
+`VERSION` at the repository root is the single version for the app, the
+firmware and the release tag. Bump it in a normal pull request; do not edit
+version strings in individual modules. Maintainers tag `vX.Y.Z` only after
+`main` is green — the release workflow validates the tag and publishes the
+APK, firmware, checksums and the all-in-one hardware bundle. See
+[handbook/releases.md](handbook/releases.md).
+
 ## Licensing
 
 By contributing you agree your contributions are licensed under the MIT license of this repository.

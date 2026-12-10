@@ -199,7 +199,8 @@ void op2_core_init(op2_core_t *c, const op2_transport_t *tp, const op2_audio_if_
                    const op2_led_if_t *led, const op2_speech_t *speech,
                    const op2_offline_t *offline, const op2_store_t *store,
                    op2_random_t rnd, const char *device_name, const char *board,
-                   uint8_t fw_major, uint8_t fw_minor, uint32_t now_ms);
+                   uint8_t fw_major, uint8_t fw_minor, uint8_t fw_patch,
+                   uint32_t now_ms);
 
 /* Feed a state-machine event (button, fault, link, ...) and run the actions. */
 void op2_core_event(op2_core_t *c, op2_sm_event_t ev, uint32_t now_ms);

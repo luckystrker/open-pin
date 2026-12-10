@@ -90,7 +90,10 @@ The full instruction with a check after every step is in
 6. **Build the battery divider** on the switched battery rail and connect the
    midpoint to GPIO 1.
 7. **Flash the firmware** over USB before the board goes into the case; the
-   USB connector stays reachable through the case opening.
+   USB connector stays reachable through the case opening. Use the merged
+   image from the [latest release](releases.md) or build it with
+   `python firmware-v2/build_all.py xiao_i2s`; flash the merged image at
+   offset `0x0`.
 8. **Seat the modules.** The cell sits on the floor between two printed ribs,
    the microphone board sits on the cell with its sound port facing up under
    the lid port, the amplifier sits at the opposite end, and the board rides

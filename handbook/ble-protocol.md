@@ -21,7 +21,9 @@ Service `F000AA00-0451-4000-B000-000000000000`:
 | `F000AA07-...` | write | phone to pin | provisioning JSON |
 
 The standard Device Information Service (`0x180A`) and Battery Service
-(`0x180F`) are also present. Every notify characteristic carries a client
+(`0x180F`) are also present. The DIS firmware revision is the product `VERSION`
+of the release (`0.3.0`, for example), so the app's Pin screen and the release
+tag cannot disagree. Every notify characteristic carries a client
 characteristic configuration descriptor; the pin only notifies a peer that has
 enabled it.
 
