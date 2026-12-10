@@ -87,6 +87,9 @@ class ArchiveRepository(private val db: OpenPinDatabase) {
     fun memoriesByStatus(status: String, limit: Int = 200): List<MemoryEntity> =
         db.memoryDao().byStatus(status, limit)
 
+    fun upcomingReminders(nowMs: Long): List<MemoryEntity> =
+        db.memoryDao().upcomingReminders(nowMs)
+
     fun digest(dayKey: String): DailyDigestEntity? =
         db.dailyDigestDao().byDay(dayKey)
 
@@ -243,6 +246,34 @@ class ArchiveRepository(private val db: OpenPinDatabase) {
         }
     }
 
+    /**
+     * Updates a memory only when it still exists, inside one transaction. This
+     * prevents a status/reminder edit that raced a delete from resurrecting the
+     * row. Returns the stored row, or null when the memory is gone.
+     */
+    fun updateMemory(
+        id: String,
+        transform: (MemoryEntity) -> MemoryEntity,
+    ): MemoryEntity? {
+        var result: MemoryEntity? = null
+        db.runInTransaction {
+            val existing = db.memoryDao().byId(id) ?: return@runInTransaction
+            val next = transform(existing)
+            db.memoryDao().upsert(next)
+            index.deleteByRef(ArchiveSql.KIND_MEMORY, id)
+            if (next.status == "SAVED") {
+                index.insert(
+                    ArchiveSql.KIND_MEMORY,
+                    id,
+                    next.sourceSessionId,
+                    next.text,
+                )
+            }
+            result = next
+        }
+        return result
+    }
+
     fun setMemoryStatus(id: String, status: String): MemoryEntity? {
         val memory = db.memoryDao().byId(id) ?: return null
         val updated = memory.copy(status = status)
@@ -296,9 +327,9 @@ class ArchiveRepository(private val db: OpenPinDatabase) {
         db.mcpCallDao().clear()
     }
 
-    fun search(question: String, limit: Int = 20): List<ArchiveHit> {
+    fun search(question: String, limit: Int = 20, excludeChat: Boolean = false): List<ArchiveHit> {
         val match = ArchiveQuery.matchExpression(question) ?: return emptyList()
-        return index.search(match, limit)
+        return index.search(match, limit, excludeChat)
     }
 
     fun saveSummary(sessionId: String, text: String, model: String): SummaryEntity {

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ble_stt_error">Speech recognition failed.</string>
+    <string name="ble_audio_save_failed">Could not save the audio: %1$s</string>
+    <string name="ble_command_no_endpoints">Command recognized, but no endpoint is configured.</string>
+    <string name="ble_command_no_provider">Command recognized, but the AI provider is not configured.</string>
+    <string name="ble_command_parse_failed">Could not parse the command.</string>
+    <string name="ble_transcribe_failed">Could not transcribe the recording: %1$s</string>
+    <string name="ble_summary_failed">Could not build the summary.</string>
+    <string name="ble_tts_unavailable">Speech is unavailable: configure the AI provider.</string>
+    <string name="ble_tts_failed">Speech failed: %1$s</string>
+    <string name="ble_confirm_failed">Could not confirm the command.</string>
+    <string name="ble_cancel_failed">Could not cancel the command.</string>
+    <string name="ble_retry_failed">Could not retry the command.</string>
+    <string name="ble_sync_corrupt">Session %1$s is corrupt.</string>
+    <string name="ble_offline_transcribe_failed">The offline recording was saved, but transcription failed: %1$s</string>
+    <string name="ble_summary_prompt">Summarize this recording in the app language: 3–5 bullets, only facts from the text.</string>
+    <string name="ble_unknown_error">unknown error</string>
+
+    <string name="analysis_provider_missing">AI provider is not configured.</string>
+    <string name="analysis_no_transcript">This recording has no transcript yet.</string>
+    <string name="analysis_deleted">The recording was deleted before analysis finished.</string>
+    <string name="analysis_failed">Could not analyze this recording: %1$s</string>
+    <string name="analysis_default_title">Recording</string>
+    <string name="analysis_no_recordings">No recordings on this day.</string>
+    <string name="analysis_no_day_text">The day has no text to recap yet.</string>
+    <string name="analysis_digest_failed">Could not build the day recap: %1$s</string>
+    <string name="analysis_day_recap">Day recap</string>
+
+    <string name="chat_no_matches">Nothing in the archive matches that question yet.</string>
+    <string name="chat_empty_answer">The provider returned an empty answer. Try asking again.</string>
+    <string name="chat_provider_error">Could not reach the provider: %1$s</string>
+    <string name="chat_provider_failed">I could not answer that. Check the AI provider in Settings, then ask again.</string>
+
+    <string name="mcp_wifi_required">AI access requires Wi-Fi.</string>
+    <string name="mcp_no_ipv4">No Wi-Fi IPv4 address.</string>
+    <string name="mcp_token_unavailable">MCP token is unavailable.</string>
+    <string name="mcp_start_failed">Could not start the MCP server.</string>
+    <string name="mcp_wifi_lost">Wi-Fi lost. AI access stopped.</string>
+
+    <string name="qa_system_prompt">You are the assistant for the open-pin personal archive. Answer briefly and only from the supplied context. If the context does not contain the answer, say so. At the end, list the session ids you used as [session=...]. Do not invent ids.</string>
+    <string name="qa_no_hits">The archive has no recordings matching that question.</string>
+    <string name="qa_empty_reason">the model returned an empty answer</string>
+    <string name="qa_provider_missing">the AI provider is not configured</string>
+    <string name="qa_failure">Could not get an answer from the model (%1$s). Here are the matching fragments:\n%2$s</string>
+</resources>

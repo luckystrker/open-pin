@@ -5,12 +5,15 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ArrayAdapter
+import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.os.LocaleListCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.openpin.ble.AppPrefs
 import com.openpin.ui.databinding.FragmentSettingsBinding
 import kotlinx.coroutines.launch
 
@@ -34,6 +37,10 @@ class SettingsFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         loadCloud()
         renderToken()
+        renderLanguage()
+
+        binding.buttonLangEn.setOnClickListener { switchLanguage("en") }
+        binding.buttonLangRu.setOnClickListener { switchLanguage("ru") }
 
         val modes = listOf(
             getString(R.string.stt_streaming),
@@ -144,8 +151,26 @@ class SettingsFragment : Fragment() {
         binding.layoutApiKey.helperText = if (settings.maskedKey.isBlank()) {
             getString(R.string.cloud_key_hint)
         } else {
-            "Сохранён: ${settings.maskedKey}"
+            getString(R.string.cloud_key_saved, settings.maskedKey)
         }
+    }
+
+    private fun renderLanguage() {
+        val language = AppPrefs(requireContext()).language
+        binding.textLanguageStatus.text = getString(
+            R.string.language_current,
+            getString(
+                if (language == "ru") R.string.language_russian else R.string.language_english
+            ),
+        )
+        binding.buttonLangEn.isEnabled = language != "en"
+        binding.buttonLangRu.isEnabled = language != "ru"
+    }
+
+    /** Persists the choice, then lets AppCompat recreate the activity in place. */
+    private fun switchLanguage(tag: String) {
+        AppPrefs(requireContext()).setLanguage(tag)
+        AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tag))
     }
 
     private fun renderToken() {

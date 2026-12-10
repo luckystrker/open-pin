@@ -38,6 +38,11 @@ class SmartAnalysisService(
     private val cloud: CloudClient,
     private val config: CloudConfigStore,
     private val scope: CoroutineScope,
+    private val strings: BleStrings,
+    /** App language tag (`en`/`ru`); existing cards keep their language. */
+    private val language: () -> String = {
+        if (Locale.getDefault().language == "ru") "ru" else "en"
+    },
 ) {
 
     private val _cards = MutableStateFlow<List<MeetingCardEntity>>(emptyList())
@@ -86,13 +91,13 @@ class SmartAnalysisService(
      */
     suspend fun analyze(sessionId: String, force: Boolean = false): MeetingAnalysis? {
         if (!config.isConfigured) {
-            _errors.tryEmit("AI provider is not configured.")
+            _errors.tryEmit(strings.get(R.string.analysis_provider_missing))
             return null
         }
         val session = withContext(Dispatchers.IO) { archive.session(sessionId) } ?: return null
         val transcript = session.transcript?.trim().orEmpty()
         if (transcript.isBlank()) {
-            _errors.tryEmit("This recording has no transcript yet.")
+            _errors.tryEmit(strings.get(R.string.analysis_no_transcript))
             return null
         }
         if (!inFlight.add(sessionId)) return null
@@ -110,8 +115,7 @@ class SmartAnalysisService(
             val analysis = MeetingAnalysisParser.parse(raw)
             val now = System.currentTimeMillis()
             val title = analysis.title.ifBlank {
-                val prefix = if (language == "Russian") "Запись" else "Recording"
-                "$prefix " + formatDate(session.startedAtMs)
+                strings.get(R.string.analysis_default_title) + " " + formatDate(session.startedAtMs)
             }
             val tldr = analysis.tldr.ifBlank {
                 analysis.keyPoints.firstOrNull().orEmpty()
@@ -156,15 +160,17 @@ class SmartAnalysisService(
                 archive.saveAnalysis(card, tasks, memories)
             }
             if (!persisted) {
-                _errors.tryEmit("The recording was deleted before analysis finished.")
+                _errors.tryEmit(strings.get(R.string.analysis_deleted))
                 return null
             }
             refresh()
             return analysis
         } catch (e: Exception) {
             _errors.tryEmit(
-                "Could not analyze this recording: " +
-                    (e.message ?: "provider error")
+                strings.get(
+                    R.string.analysis_failed,
+                    e.message ?: strings.get(R.string.ble_unknown_error),
+                )
             )
             return null
         } finally {
@@ -176,12 +182,12 @@ class SmartAnalysisService(
     /** Builds and stores one day recap from the day's cards/transcripts. */
     suspend fun generateDigest(dayKey: String, startMs: Long, endMs: Long): String? {
         if (!config.isConfigured) {
-            _errors.tryEmit("AI provider is not configured.")
+            _errors.tryEmit(strings.get(R.string.analysis_provider_missing))
             return null
         }
         val sessions = withContext(Dispatchers.IO) { archive.sessionsBetween(startMs, endMs) }
         if (sessions.isEmpty()) {
-            _errors.tryEmit("No recordings on this day.")
+            _errors.tryEmit(strings.get(R.string.analysis_no_recordings))
             return null
         }
         val cards = withContext(Dispatchers.IO) {
@@ -203,7 +209,7 @@ class SmartAnalysisService(
             }
         }.trim()
         if (material.isBlank()) {
-            _errors.tryEmit("The day has no text to recap yet.")
+            _errors.tryEmit(strings.get(R.string.analysis_no_day_text))
             return null
         }
         return try {
@@ -217,7 +223,9 @@ class SmartAnalysisService(
                 archive.saveDigest(
                     DailyDigestEntity(
                         dayKey = dayKey,
-                        headline = digest.headline.ifBlank { "Day recap" },
+                        headline = digest.headline.ifBlank {
+                            strings.get(R.string.analysis_day_recap)
+                        },
                         summary = digest.summary,
                         highlightsJson = jsonArray(digest.highlights),
                         openTasksJson = jsonArray(digest.openTasks),
@@ -229,7 +237,9 @@ class SmartAnalysisService(
             refresh()
             digest.summary
         } catch (e: Exception) {
-            _errors.tryEmit("Could not build the day recap: " + (e.message ?: "provider error"))
+            _errors.tryEmit(
+                strings.get(R.string.analysis_digest_failed, e.message ?: strings.get(R.string.ble_unknown_error))
+            )
             null
         }
     }
@@ -242,33 +252,8 @@ class SmartAnalysisService(
         }
     }
 
-    fun setMemoryStatus(id: String, status: String) {
-        scope.launch(Dispatchers.IO) {
-            archive.setMemoryStatus(id, status)
-            refresh()
-        }
-    }
-
-    fun deleteMemory(id: String) {
-        scope.launch(Dispatchers.IO) {
-            archive.deleteMemory(id)
-            refresh()
-        }
-    }
-
-    fun saveManualMemory(memory: MemoryEntity) {
-        scope.launch(Dispatchers.IO) {
-            archive.saveMemory(memory)
-            refresh()
-        }
-    }
-
-    fun refreshTaskAndMemoryFlows() {
-        refresh()
-    }
-
     private fun outputLanguage(): String =
-        if (Locale.getDefault().language == "ru") "Russian" else "English"
+        if (language() == "ru") "Russian" else "English"
 
     private fun jsonArray(values: List<String>): String =
         Json.write(JsonValue.Arr(values.map { JsonValue.Str(it) }))

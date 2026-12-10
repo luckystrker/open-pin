@@ -34,6 +34,15 @@ object ArchiveSql {
         LIMIT 1000
     """
 
+    /** Assistant retrieval never lets chat rows crowd out real archive rows. */
+    const val SEARCH_WITHOUT_CHAT = """
+        SELECT kind, ref_id, session_id, text,
+               matchinfo(archive_fts, 'pcxn') AS mi
+        FROM archive_fts
+        WHERE archive_fts MATCH ? AND kind <> 'chat'
+        LIMIT 1000
+    """
+
     const val COUNT = "SELECT count(*) FROM archive_fts"
 
     /** Kinds that are indexed. */

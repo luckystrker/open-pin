@@ -33,10 +33,11 @@ class ArchiveIndex(private val db: OpenPinDatabase) {
         )
     }
 
-    fun search(match: String, limit: Int = 20): List<ArchiveHit> {
+    fun search(match: String, limit: Int = 20, excludeChat: Boolean = false): List<ArchiveHit> {
         val out = ArrayList<ArchiveHit>()
         db.openHelper.readableDatabase.query(
-            ArchiveSql.SEARCH, arrayOf<Any?>(match)
+            if (excludeChat) ArchiveSql.SEARCH_WITHOUT_CHAT else ArchiveSql.SEARCH,
+            arrayOf<Any?>(match),
         ).use { c ->
             while (c.moveToNext()) {
                 out += ArchiveHit(

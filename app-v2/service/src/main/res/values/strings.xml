@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="pin_link_channel">Связь с пином</string>
+    <string name="pin_link_channel">Pin connection</string>
     <string name="pin_link_title">open-pin</string>
-    <string name="pin_link_connecting">Подключаемся…</string>
-    <string name="pin_link_ready">На связи · MTU %1$d</string>
-    <string name="pin_link_degraded">Слабый канал: запись идёт в офлайн-буфер</string>
-    <string name="pin_link_disconnected">Пин отключён</string>
-    <string name="pin_link_failed">Ошибка связи с пином</string>
+    <string name="pin_link_connecting">Connecting…</string>
+    <string name="pin_link_ready">Connected · MTU %1$d</string>
+    <string name="pin_link_degraded">Weak link: capture is buffered on the pin</string>
+    <string name="pin_link_disconnected">Pin disconnected</string>
+    <string name="pin_link_failed">Pin connection failed</string>
 
     <string name="mcp_channel">AI access</string>
     <string name="mcp_title">AI access</string>
@@ -15,4 +15,8 @@
     <string name="mcp_stopped">Off</string>
     <string name="mcp_error">Error: %1$s</string>
     <string name="mcp_stop">Stop</string>
+
+    <string name="reminder_channel">Reminders</string>
+    <string name="reminder_title">open-pin reminder</string>
+    <string name="reminder_generic">A memory you asked to revisit.</string>
 </resources>

@@ -1,8 +1,10 @@
 package com.openpin.ble
 
+import android.app.NotificationManager
 import android.content.Context
 import com.openpin.archive.ArchiveRepository
 import com.openpin.archive.CommandEntity
+import com.openpin.archive.MemoryEntity
 import com.openpin.archive.OpenPinDatabase
 import com.openpin.archive.RoomGatewayStore
 import com.openpin.archive.RoomSyncStore
@@ -12,8 +14,10 @@ import com.openpin.protocol.HttpClient
 import com.openpin.protocol.Op2Envelope
 import com.openpin.protocol.PcmSink
 import com.openpin.protocol.archive.ArchiveAnswer
+import com.openpin.protocol.archive.ArchiveAnswerStrings
 import com.openpin.protocol.archive.ArchiveAnswerer
 import com.openpin.protocol.audio.Adpcm
+import com.openpin.protocol.reminder.ReminderRules
 import com.openpin.protocol.cloud.CloudClient
 import com.openpin.protocol.cloud.TtsDownlink
 import com.openpin.protocol.cloud.TtsLink
@@ -74,7 +78,9 @@ class HubServices(private val context: Context) {
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     val cloudConfig by lazy { CloudConfigStore(context) }
+    val appPrefs by lazy { AppPrefs(context) }
     val mcpConfig by lazy { McpConfigStore(context, cloudConfig) }
+    private val strings by lazy { BleStrings(context) }
     val http: HttpClient by lazy { DemoMode.httpClient() ?: OkHttpHttpClient() }
     private val db by lazy { OpenPinDatabase.get(context) }
     private val endpointStore by lazy { EndpointStore(context) }
@@ -90,7 +96,27 @@ class HubServices(private val context: Context) {
     }
 
     val smart: SmartAnalysisService by lazy {
-        SmartAnalysisService(archive, cloud, cloudConfig, scope)
+        SmartAnalysisService(
+            archive,
+            cloud,
+            cloudConfig,
+            scope,
+            strings,
+            language = { appPrefs.language },
+        )
+    }
+
+    val reminders: ReminderScheduler by lazy { ReminderScheduler(context, archive) }
+
+    val chat: ArchiveChatService by lazy {
+        ArchiveChatService(
+            archive = archive,
+            cloud = cloud,
+            config = cloudConfig,
+            language = { appPrefs.language },
+            strings = strings,
+            scope = scope,
+        )
     }
 
     val meetingCards get() = smart.cards
@@ -99,9 +125,12 @@ class HubServices(private val context: Context) {
     val dailyDigests get() = smart.digests
     val analyzing get() = smart.analyzing
     val smartErrors get() = smart.errors
+    val chatMessages get() = chat.messages
+    val chatTyping get() = chat.typing
+    val chatErrors get() = chat.errors
 
     val mcpController by lazy {
-        McpController(archive, mcpConfig, AndroidNetworkPolicy(context), scope)
+        McpController(archive, mcpConfig, AndroidNetworkPolicy(context), scope, strings)
     }
     val mcpState get() = mcpController.state
     val mcpCalls get() = mcpController.calls
@@ -113,6 +142,34 @@ class HubServices(private val context: Context) {
     fun setMcpPort(port: Int) = mcpConfig.setPort(port)
     fun mcpPort(): Int = mcpConfig.port
     fun maskedMcpToken(): String = mcpConfig.maskedToken()
+
+    /**
+     * The real setup snippet for the clipboard. The token is read here and
+     * never exposed to a screen; the UI only shows [maskedMcpToken].
+     */
+    fun mcpSetupJson(): String? {
+        val state = mcpState.value
+        val host = state.host ?: return null
+        val port = state.port
+        val token = mcpConfig.token()
+        if (token.isBlank()) return null
+        return buildString {
+            appendLine("{")
+            appendLine("  \"mcpServers\": {")
+            appendLine("    \"open-pin\": {")
+            appendLine("      \"url\": \"http://$host:$port/mcp\",")
+            appendLine("      \"headers\": { \"Authorization\": \"Bearer $token\" }")
+            appendLine("    }")
+            appendLine("  }")
+            append('}')
+        }
+    }
+
+    fun mcpEndpointUrl(): String? {
+        val state = mcpState.value
+        val host = state.host ?: return null
+        return "http://$host:${state.port}/mcp"
+    }
 
     // ------------------------------------------------------------- speech
     @Volatile
@@ -151,7 +208,7 @@ class HubServices(private val context: Context) {
             scope = scope,
             onTranscript = { result -> handleTranscript(result) },
             onError = { error ->
-                _speechErrors.tryEmit(error.message ?: "Ошибка распознавания речи")
+                _speechErrors.tryEmit(error.message ?: strings.get(R.string.ble_stt_error))
             },
             onCaptureStarted = { id, mode, trigger, startedAt ->
                 _capture.value = CaptureState(id, mode, trigger, startedAt)
@@ -167,7 +224,7 @@ class HubServices(private val context: Context) {
             },
             onError = { error ->
                 _speechErrors.tryEmit(
-                    "Не удалось сохранить аудио: " + (error.message ?: "ошибка файла")
+                    strings.get(R.string.ble_audio_save_failed, error.message ?: strings.get(R.string.ble_unknown_error))
                 )
             },
         )
@@ -253,6 +310,7 @@ class HubServices(private val context: Context) {
     private fun maybeAutoAnalyze(sessionId: String, mode: String) {
         if (mode == "command") return
         if (!cloudConfig.isConfigured || !cloudConfig.autoAnalyze) return
+        if (!appPrefs.analysisConsent) return
         scope.launch { smart.analyze(sessionId) }
     }
 
@@ -266,9 +324,109 @@ class HubServices(private val context: Context) {
 
     fun toggleTask(id: String, done: Boolean) = smart.toggleTask(id, done)
 
-    fun setMemoryStatus(id: String, status: String) = smart.setMemoryStatus(id, status)
+    /**
+     * The single place that keeps Room and AlarmManager in agreement. A saved
+     * memory with a future time is armed; every other state clears the alarm,
+     * any posted notification and the stale timestamp.
+     */
+    fun setMemoryStatus(id: String, status: String) {
+        scope.launch(Dispatchers.IO) {
+            val changed = memoryMutex.withLock {
+                val now = System.currentTimeMillis()
+                val updated = archive.updateMemory(id) { memory ->
+                    if (status == "SAVED") {
+                        memory.copy(
+                            status = status,
+                            remindAtMs = ReminderRules.normalize(memory.remindAtMs, now),
+                        )
+                    } else {
+                        memory.copy(status = status, remindAtMs = null)
+                    }
+                }
+                if (updated != null) {
+                    reconcileAlarm(updated)
+                }
+                updated != null
+            }
+            if (changed) smart.refresh()
+        }
+    }
 
-    fun deleteMemory(id: String) = smart.deleteMemory(id)
+    fun deleteMemory(id: String) {
+        scope.launch(Dispatchers.IO) {
+            memoryMutex.withLock {
+                reminders.clear(id)
+                cancelReminderNotification(id)
+                archive.deleteMemory(id)
+            }
+            smart.refresh()
+        }
+    }
+
+    /** Saves a memory and (for a future time) arms the inexact alarm. */
+    fun setMemoryReminder(id: String, atMs: Long?) {
+        scope.launch(Dispatchers.IO) {
+            val changed = memoryMutex.withLock {
+                val now = System.currentTimeMillis()
+                val remindAt = ReminderRules.normalize(atMs, now)
+                val updated = archive.updateMemory(id) { memory ->
+                    val status = if (memory.status == "SUGGESTED" && remindAt != null) {
+                        "SAVED"
+                    } else {
+                        memory.status
+                    }
+                    memory.copy(
+                        status = status,
+                        remindAtMs = remindAt.takeIf { status == "SAVED" },
+                    )
+                }
+                if (updated != null) {
+                    reconcileAlarm(updated)
+                }
+                updated != null
+            }
+            if (changed) smart.refresh()
+        }
+    }
+
+    /** Arms or clears both the alarm and any posted notification for one row. */
+    private fun reconcileAlarm(memory: MemoryEntity) {
+        if (memory.status == "SAVED" && memory.remindAtMs != null) {
+            reminders.schedule(memory)
+        } else {
+            reminders.clear(memory.id)
+            cancelReminderNotification(memory.id)
+        }
+    }
+
+    fun addMemory(text: String, kind: String): Boolean {
+        val clean = text.trim()
+        if (clean.isEmpty()) return false
+        val memory = MemoryEntity(
+            id = UUID.randomUUID().toString(),
+            text = clean.take(500),
+            kind = if (kind in MEMORY_KINDS) kind else "fact",
+            sourceSessionId = null,
+            sourceQuote = null,
+            status = "SAVED",
+            remindAtMs = null,
+            createdAtMs = System.currentTimeMillis(),
+        )
+        scope.launch(Dispatchers.IO) {
+            archive.saveMemory(memory)
+            smart.refresh()
+        }
+        return true
+    }
+
+    fun rescheduleReminders() {
+        scope.launch(Dispatchers.IO) { reminders.rescheduleAll() }
+    }
+
+    fun cancelReminderNotification(memoryId: String) {
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        manager.cancel(ReminderRules.requestCode(memoryId))
+    }
 
     fun refreshSmart() = smart.refresh()
 
@@ -278,10 +436,40 @@ class HubServices(private val context: Context) {
 
     fun autoAnalyze(): Boolean = cloudConfig.autoAnalyze
 
+    fun analysisConsent(): Boolean = appPrefs.analysisConsent
+
+    fun analysisConsentAsked(): Boolean = appPrefs.analysisConsentAsked
+
+    fun setAnalysisConsent(granted: Boolean) {
+        appPrefs.analysisConsent = granted
+        appPrefs.analysisConsentAsked = true
+        cloudConfig.setAutoAnalyze(granted)
+    }
+
+    fun dismissAnalysisConsent() {
+        appPrefs.analysisConsentAsked = true
+    }
+
+    fun setAppLanguage(tag: String) {
+        appPrefs.setLanguage(tag)
+    }
+
+    fun setAppTheme(value: String) {
+        appPrefs.setTheme(value)
+    }
+
+    fun sendChat(question: String) {
+        scope.launch { chat.send(question) }
+    }
+
+    fun clearChat() = chat.clear()
+
+    fun refreshChat() = chat.refresh()
+
     private suspend fun routeCommand(result: PcmTranscript) {
         val endpoints = _endpoints.value.filter { it.enabled }
         if (endpoints.isEmpty()) {
-            _speechErrors.emit("Команда распознана, но endpoint'ы не настроены")
+            _speechErrors.emit(strings.get(R.string.ble_command_no_endpoints))
             return
         }
         try {
@@ -306,8 +494,8 @@ class HubServices(private val context: Context) {
             val raw = e.message.orEmpty()
             val message = when {
                 raw.contains("no API key", ignoreCase = true) ->
-                    "Команда распознана, но облачный провайдер не настроен"
-                else -> raw.ifBlank { "Не удалось разобрать команду" }
+                    strings.get(R.string.ble_command_no_provider)
+                else -> raw.ifBlank { strings.get(R.string.ble_command_parse_failed) }
             }
             _speechErrors.emit(message)
         }
@@ -335,15 +523,37 @@ class HubServices(private val context: Context) {
 
     /** Q&A over the local archive; optionally spoken on the pin. */
     suspend fun askArchive(question: String, speak: Boolean = true): ArchiveAnswer {
-        val hits = withContext(Dispatchers.IO) { archive.search(question) }
-        val answer = ArchiveAnswerer.answer(question, hits) { system, user ->
-            cloud.chatCompletion(system, user)
+        val hits = withContext(Dispatchers.IO) {
+            archive.search(question, excludeChat = true)
         }
+        val answer = ArchiveAnswerer.answer(
+            question = question,
+            hits = hits,
+            strings = answerStrings(),
+            chat = { system, user -> cloud.chatCompletion(system, user) },
+        )
         _answers.value = answer
         if (speak && answer.text.isNotBlank() && cloudConfig.isConfigured) {
             speakText(answer.text, "answer")
         }
         return answer
+    }
+
+    private fun answerStrings(): ArchiveAnswerStrings {
+        val missing = strings.get(R.string.qa_provider_missing)
+        return ArchiveAnswerStrings(
+            systemPrompt = strings.get(R.string.qa_system_prompt),
+            noHits = strings.get(R.string.qa_no_hits),
+            emptyAnswerReason = strings.get(R.string.qa_empty_reason),
+            failure = { reason, excerpt ->
+                val friendly = when {
+                    reason.contains("no API key", ignoreCase = true) ||
+                        reason.contains("NO_API_KEY", ignoreCase = true) -> missing
+                    else -> reason
+                }
+                strings.get(R.string.qa_failure, friendly, excerpt)
+            },
+        )
     }
 
     /**
@@ -359,7 +569,7 @@ class HubServices(private val context: Context) {
         if (wav.size <= 44) return@withContext null
         try {
             val text = OkHttpSttTransport(cloudConfig, http)
-                .transcribeBatch(wav, "ru")
+                .transcribeBatch(wav, appPrefs.language)
                 .trim()
             if (text.isEmpty()) return@withContext null
             archive.saveTranscript(sessionId, text, session.startedAtMs)
@@ -369,7 +579,7 @@ class HubServices(private val context: Context) {
             text
         } catch (e: Exception) {
             _speechErrors.tryEmit(
-                "Не удалось распознать запись: " + (e.message ?: "провайдер недоступен")
+                strings.get(R.string.ble_transcribe_failed, e.message ?: strings.get(R.string.ble_unknown_error))
             )
             null
         }
@@ -380,26 +590,27 @@ class HubServices(private val context: Context) {
         val transcript = session.transcript?.takeIf { it.isNotBlank() } ?: return@withContext null
         try {
             val summary = cloud.chatCompletion(
-                "Сделай краткое резюме записи по-русски: 3–5 пунктов, только факты из текста.",
+                strings.get(R.string.ble_summary_prompt),
                 transcript.take(12_000),
             ).trim()
             if (summary.isEmpty()) return@withContext null
             archive.saveSummary(sessionId, summary, cloudConfig.chatModel)
             summary
         } catch (e: Exception) {
-            _speechErrors.tryEmit(e.message ?: "Не удалось получить резюме")
+            _speechErrors.tryEmit(e.message ?: strings.get(R.string.ble_summary_failed))
             null
         }
     }
 
     // ---------------------------------------------------------------- tts
     private val ttsMutex = Mutex()
+    private val memoryMutex = Mutex()
 
     private fun speakText(text: String, reason: String): Boolean {
         val clean = text.trim().take(300)
         if (clean.isEmpty()) return false
         if (!cloudConfig.isConfigured) {
-            _speechErrors.tryEmit("Озвучка недоступна: настройте облачный провайдер")
+            _speechErrors.tryEmit(strings.get(R.string.ble_tts_unavailable))
             return false
         }
         scope.launch {
@@ -409,7 +620,7 @@ class HubServices(private val context: Context) {
                     tts.play(UUID.randomUUID().toString(), pcm, reason)
                 } catch (e: Exception) {
                     _speechErrors.tryEmit(
-                        "Озвучка не удалась: " + (e.message ?: "провайдер недоступен")
+                        strings.get(R.string.ble_tts_failed, e.message ?: strings.get(R.string.ble_unknown_error))
                     )
                 }
             }
@@ -441,10 +652,19 @@ class HubServices(private val context: Context) {
     }
 
     suspend fun deleteSession(id: String): Boolean = withContext(Dispatchers.IO) {
-        val path = archive.deleteSession(id)
+        val path = memoryMutex.withLock {
+            val reminderIds = archive.memories(id).map { it.id }
+            val deleted = archive.deleteSession(id)
+            reminderIds.forEach {
+                reminders.clear(it)
+                cancelReminderNotification(it)
+            }
+            deleted
+        }
         path?.let { runCatching { File(it).delete() } }
         runCatching { File(syncPayloadDir, "$id.adpcm").delete() }
         _sessions.value = archive.recentSessions()
+        smart.refresh()
         true
     }
 
@@ -573,7 +793,7 @@ class HubServices(private val context: Context) {
                 noteCommand(command)
                 gateway.pump()
             } catch (e: Exception) {
-                _speechErrors.tryEmit(e.message ?: "Не удалось подтвердить команду")
+                _speechErrors.tryEmit(e.message ?: strings.get(R.string.ble_confirm_failed))
             }
         }
     }
@@ -583,7 +803,7 @@ class HubServices(private val context: Context) {
             try {
                 noteCommand(gateway.appCancel(id))
             } catch (e: Exception) {
-                _speechErrors.tryEmit(e.message ?: "Не удалось отменить команду")
+                _speechErrors.tryEmit(e.message ?: strings.get(R.string.ble_cancel_failed))
             }
         }
     }
@@ -595,7 +815,7 @@ class HubServices(private val context: Context) {
                 noteCommand(command)
                 gateway.pump()
             } catch (e: Exception) {
-                _speechErrors.tryEmit(e.message ?: "Не удалось повторить команду")
+                _speechErrors.tryEmit(e.message ?: strings.get(R.string.ble_retry_failed))
             }
         }
     }
@@ -663,7 +883,9 @@ class HubServices(private val context: Context) {
                     _syncSessions.value = _syncSessions.value.map {
                         if (it.sessionId == sessionId) it.copy(corrupt = true) else it
                     }
-                    scope.launch { _syncAlerts.emit("Сессия $sessionId повреждена") }
+                    scope.launch {
+                        _syncAlerts.emit(strings.get(R.string.ble_sync_corrupt, sessionId))
+                    }
                 }
 
                 override fun onError(code: String, message: String) {
@@ -716,7 +938,7 @@ class HubServices(private val context: Context) {
         scope.launch {
             try {
                 val text = OkHttpSttTransport(cloudConfig, http)
-                    .transcribeBatch(wav, "ru")
+                    .transcribeBatch(wav, appPrefs.language)
                     .trim()
                 if (text.isNotEmpty()) {
                     withContext(Dispatchers.IO) {
@@ -728,8 +950,10 @@ class HubServices(private val context: Context) {
                 }
             } catch (e: Exception) {
                 _speechErrors.tryEmit(
-                    "Офлайн-запись сохранена, но распознать её не удалось: " +
-                        (e.message ?: "ошибка провайдера")
+                    strings.get(
+                        R.string.ble_offline_transcribe_failed,
+                        e.message ?: strings.get(R.string.ble_unknown_error),
+                    )
                 )
             }
         }
@@ -738,11 +962,18 @@ class HubServices(private val context: Context) {
     // ---------------------------------------------------------------- init
     init {
         _cloudConfigured.value = cloudConfig.isConfigured
+        if (!appPrefs.analysisConsent && cloudConfig.autoAnalyze) {
+            cloudConfig.setAutoAnalyze(false)
+        }
         val stored = endpointStore.load()
         gateway.setEndpoints(stored)
         _endpoints.value = stored
         refreshSessions()
         refreshCommands()
+        scope.launch {
+            // Recover alarms lost to a force-stop or an OEM task cleaner.
+            withContext(Dispatchers.IO) { reminders.rescheduleAll() }
+        }
         scope.launch {
             while (isActive) {
                 delay(1_000)
@@ -753,5 +984,9 @@ class HubServices(private val context: Context) {
 
     fun close() {
         scope.cancel()
+    }
+
+    companion object {
+        val MEMORY_KINDS = setOf("fact", "promise", "decision", "idea", "contact", "date")
     }
 }

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ble_stt_error">Ошибка распознавания речи.</string>
+    <string name="ble_audio_save_failed">Не удалось сохранить аудио: %1$s</string>
+    <string name="ble_command_no_endpoints">Команда распознана, но endpoint\'ы не настроены.</string>
+    <string name="ble_command_no_provider">Команда распознана, но AI-провайдер не настроен.</string>
+    <string name="ble_command_parse_failed">Не удалось разобрать команду.</string>
+    <string name="ble_transcribe_failed">Не удалось распознать запись: %1$s</string>
+    <string name="ble_summary_failed">Не удалось получить резюме.</string>
+    <string name="ble_tts_unavailable">Озвучка недоступна: настройте AI-провайдера.</string>
+    <string name="ble_tts_failed">Озвучка не удалась: %1$s</string>
+    <string name="ble_confirm_failed">Не удалось подтвердить команду.</string>
+    <string name="ble_cancel_failed">Не удалось отменить команду.</string>
+    <string name="ble_retry_failed">Не удалось повторить команду.</string>
+    <string name="ble_sync_corrupt">Сессия %1$s повреждена.</string>
+    <string name="ble_offline_transcribe_failed">Офлайн-запись сохранена, но распознать её не удалось: %1$s</string>
+    <string name="ble_summary_prompt">Сделай краткое резюме записи на языке приложения: 3–5 пунктов, только факты из текста.</string>
+    <string name="ble_unknown_error">неизвестная ошибка</string>
+
+    <string name="analysis_provider_missing">AI-провайдер не настроен.</string>
+    <string name="analysis_no_transcript">У этой записи ещё нет транскрипта.</string>
+    <string name="analysis_deleted">Запись удалена до завершения анализа.</string>
+    <string name="analysis_failed">Не удалось проанализировать запись: %1$s</string>
+    <string name="analysis_default_title">Запись</string>
+    <string name="analysis_no_recordings">В этот день нет записей.</string>
+    <string name="analysis_no_day_text">В этот день пока нечего пересказывать.</string>
+    <string name="analysis_digest_failed">Не удалось собрать итог дня: %1$s</string>
+    <string name="analysis_day_recap">Итог дня</string>
+
+    <string name="chat_no_matches">В архиве пока нет записей по этому вопросу.</string>
+    <string name="chat_empty_answer">Провайдер вернул пустой ответ. Попробуйте спросить ещё раз.</string>
+    <string name="chat_provider_error">Не удалось получить ответ: %1$s</string>
+    <string name="chat_provider_failed">Не удалось ответить. Проверьте AI-провайдера в настройках и спросите снова.</string>
+
+    <string name="mcp_wifi_required">Для AI access нужен Wi-Fi.</string>
+    <string name="mcp_no_ipv4">Нет IPv4-адреса Wi-Fi.</string>
+    <string name="mcp_token_unavailable">MCP-токен недоступен.</string>
+    <string name="mcp_start_failed">Не удалось запустить MCP-сервер.</string>
+    <string name="mcp_wifi_lost">Wi-Fi потерян. AI access остановлен.</string>
+
+    <string name="qa_system_prompt">Ты — ассистент личного архива open-pin. Отвечай кратко и только по предоставленному контексту. Если в контексте нет ответа, так и скажи. В конце перечисли id сессий, на которые опирался, в формате [session=...]. Не придумывай id.</string>
+    <string name="qa_no_hits">В архиве нет записей по этому вопросу.</string>
+    <string name="qa_empty_reason">модель вернула пустой ответ</string>
+    <string name="qa_provider_missing">AI-провайдер не настроен</string>
+    <string name="qa_failure">Не удалось получить ответ от модели (%1$s). Вот найденные фрагменты:\n%2$s</string>
+</resources>

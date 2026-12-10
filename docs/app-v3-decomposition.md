@@ -10,17 +10,19 @@ Product: [`PRODUCT.md`](../PRODUCT.md) · UI direction: **B · On air (refined)*
 | M0 — Compose shell, B tokens, Commissioner, preview Home | ✅ done | Debug preview runs on emulator; screenshot compared with `refined-b.html` |
 | M1 — data v3, smart parser, analysis service, MCP data source | ✅ backend done | DB v3 migration, `SmartAnalysisService`, parser tests; Compose screens next |
 | M3 — MCP core, HTTP server, Android foreground service, token, audit | ✅ backend done | JVM tests; device `initialize`, `tools/list`, `tools/call`, health, 401 auth verified over adb |
-| M2/M4/M5 — Memory UI, Assistant UI, Pin/Settings/Agents, cutover, localization | ⏳ next | — |
+| M2 — Memory UI, Assistant UI, reminders, archive chat | ✅ done | Compose Memory/Assistant/Pin/Settings/Pairing/Sync; chat + reminder tests; 3-round gate below |
+| M4 — Welcome, Agents & commands, Pin/Settings links, feature parity | ⏳ next | — |
+| M5 — Compose cutover, accessibility, motion, screenshots, docs | ⏳ next | — |
 
-### Review log (3-round gate)
+### M2 review log (3-round gate)
 
 | Round | Verdict | Result |
 |---|---|---|
-| 1 | CHANGES REQUESTED | 6 P1 fixed: Wi-Fi-only MCP, release debug preview, done-task preservation, memory dedupe, delete/analyze race, migration test |
-| 2 | CHANGES REQUESTED | New P1 fixed: auth-first per-token vs per-IP rate limits, no health audit, audit pruning; IP-change, bounded date query, per-IP client attribution, accept-thread join |
-| 3 | **APPROVED FOR STAGE** | No P0/P1. Tests: protocol, 17 MCP, 15 archive, 7 BLE; debug/release/lint green; release manifest has no debug preview |
+| 1 | CHANGES REQUESTED | P0 plural crash fixed; reminder reconciliation, notification cancel, chat retrieval/clear, consent gate, SAVED counts, localization moved to resources, tests added |
+| 2 | APPROVED WITH FOLLOW-UPS | SQL-side chat exclusion for chat + voice Q&A, atomic memory updates + mutex, past-reminder normalization, localized voice answers; all fixed and tested |
+| 3 | **APPROVED FOR STAGE** | No P0/P1; 290 JVM tests; 18 archive, 9 BLE, 3 app, 1 Compose instrumented; emulator smoke; EN/RU parity (UI 511, BLE 39, service 17) |
 
-Remaining P2/P3 follow-ups for the next hardening pass: per-IP limiter for 404/405/slow-header paths, Wi-Fi handoff generation/race, per-session audit client identity, controller/service/token-rotation instrumentation tests, Android 15 `dataSync` timeout and notification-permission flow, FTS ranking beyond the documented 1,000-match cap, and full Compose UI/localization.
+Remaining P2/P3 follow-ups for the next hardening pass: per-IP limiter for 404/405/slow-header paths, Wi-Fi handoff generation/race, per-session audit client identity, controller/service/token-rotation instrumentation tests, Android 15 `dataSync` timeout and notification-permission flow, and FTS ranking beyond the documented 1,000-match cap.
 
 This document turns the approved direction into work packages. It is the contract for the build: scope, dependencies, data model, MCP contract, screens, localization, tests and order of execution.
 

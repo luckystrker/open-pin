@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pin_link_channel">Связь с пином</string>
+    <string name="pin_link_title">open-pin</string>
+    <string name="pin_link_connecting">Подключаемся…</string>
+    <string name="pin_link_ready">На связи · MTU %1$d</string>
+    <string name="pin_link_degraded">Слабый канал: запись идёт в офлайн-буфер</string>
+    <string name="pin_link_disconnected">Пин отключён</string>
+    <string name="pin_link_failed">Ошибка связи с пином</string>
+
+    <string name="mcp_channel">AI access</string>
+    <string name="mcp_title">AI access</string>
+    <string name="mcp_starting">Запускаем локальный сервер…</string>
+    <string name="mcp_running">Включён · порт %1$d</string>
+    <string name="mcp_stopped">Выключен</string>
+    <string name="mcp_error">Ошибка: %1$s</string>
+    <string name="mcp_stop">Остановить</string>
+
+    <string name="reminder_channel">Напоминания</string>
+    <string name="reminder_title">Напоминание open-pin</string>
+    <string name="reminder_generic">Память, к которой вы хотели вернуться.</string>
+</resources>

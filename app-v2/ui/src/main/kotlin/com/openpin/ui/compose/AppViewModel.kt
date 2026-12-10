@@ -1,0 +1,523 @@
+package com.openpin.ui.compose
+
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import com.openpin.archive.ChatMessageEntity
+import com.openpin.archive.CommandDetail
+import com.openpin.archive.DailyDigestEntity
+import com.openpin.archive.MeetingCardEntity
+import com.openpin.archive.MemoryEntity
+import com.openpin.archive.SessionDetail
+import com.openpin.archive.SessionEntity
+import com.openpin.archive.TaskEntity
+import com.openpin.ble.AppPrefs
+import com.openpin.ble.CaptureState
+import com.openpin.ble.ChatEntry
+import com.openpin.ble.DiscoveredPin
+import com.openpin.ble.HubServices
+import com.openpin.ble.McpRuntimeState
+import com.openpin.ble.PinLinkManager
+import com.openpin.ble.PinScanner
+import com.openpin.protocol.Op2Status
+import com.openpin.protocol.PinGattClient
+import com.openpin.protocol.gateway.Command
+import com.openpin.protocol.gateway.Endpoint
+import com.openpin.protocol.sync.SyncSession
+import com.openpin.service.McpService
+import com.openpin.ui.R
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.sample
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+/** Provider fields the Settings screen edits. The key itself is never read back. */
+data class ProviderSettings(
+    val baseUrl: String,
+    val chatModel: String,
+    val ttsModel: String,
+    val ttsVoice: String,
+    val sttModel: String,
+    val sttCapability: String,
+    val maskedKey: String,
+    val configured: Boolean,
+)
+
+/**
+ * The single state holder for the Compose app. It projects the process-wide
+ * link and hub flows and wraps every mutation; screens never touch the radio,
+ * Room or the provider directly.
+ */
+class AppViewModel(app: Application) : AndroidViewModel(app) {
+
+    init {
+        PinLinkManager.init(app)
+    }
+
+    private val scanner = PinScanner(app)
+    private val hub: HubServices? get() = PinLinkManager.hub
+    private val prefs = AppPrefs(app)
+
+    private val _messages = MutableSharedFlow<UiNotice>(extraBufferCapacity = 32)
+    val messages: SharedFlow<UiNotice> = _messages.asSharedFlow()
+
+    private val _language = MutableStateFlow(prefs.language)
+    val language: StateFlow<String> = _language.asStateFlow()
+
+    private val _theme = MutableStateFlow(prefs.theme)
+    val theme: StateFlow<String> = _theme.asStateFlow()
+
+    // ------------------------------------------------------------- link state
+    val snapshot: StateFlow<PinGattClient.Snapshot> = PinLinkManager.snapshot.sample(250)
+        .stateIn(
+            viewModelScope,
+            SharingStarted.Eagerly,
+            PinLinkManager.snapshot.value,
+        )
+
+    val status: StateFlow<Op2Status.Status?> = PinLinkManager.status
+    val deviceInfo = PinLinkManager.deviceInfo
+    val battery: StateFlow<Int> = PinLinkManager.battery
+
+    private val _pins = MutableStateFlow<List<DiscoveredPin>>(emptyList())
+    val pins: StateFlow<List<DiscoveredPin>> = _pins.asStateFlow()
+
+    private val _scanning = MutableStateFlow(false)
+    val scanning: StateFlow<Boolean> = _scanning.asStateFlow()
+
+    // ------------------------------------------------------------- archive
+    val sessions: StateFlow<List<SessionEntity>> =
+        hub?.sessions ?: MutableStateFlow(emptyList())
+    val cards: StateFlow<List<MeetingCardEntity>> =
+        hub?.meetingCards ?: MutableStateFlow(emptyList())
+    val tasks: StateFlow<List<TaskEntity>> =
+        hub?.smartTasks ?: MutableStateFlow(emptyList())
+    val memories: StateFlow<List<MemoryEntity>> =
+        hub?.smartMemories ?: MutableStateFlow(emptyList())
+    val digests: StateFlow<List<DailyDigestEntity>> =
+        hub?.dailyDigests ?: MutableStateFlow(emptyList())
+    val analyzing: StateFlow<Set<String>> =
+        hub?.analyzing ?: MutableStateFlow(emptySet())
+    val capture: StateFlow<CaptureState?> =
+        hub?.capture ?: MutableStateFlow(null)
+    val cloudConfigured: StateFlow<Boolean> =
+        hub?.cloudConfigured ?: MutableStateFlow(false)
+
+    private val _partial = MutableStateFlow("")
+    val partial: StateFlow<String> = _partial.asStateFlow()
+
+    private val _finalTranscript = MutableStateFlow("")
+    val finalTranscript: StateFlow<String> = _finalTranscript.asStateFlow()
+
+    // ------------------------------------------------------------- assistant
+    val chatMessages: StateFlow<List<ChatEntry>> =
+        hub?.chatMessages ?: MutableStateFlow(emptyList())
+    val chatTyping: StateFlow<Boolean> =
+        hub?.chatTyping ?: MutableStateFlow(false)
+
+    // ------------------------------------------------------------- gateway
+    val endpoints: StateFlow<List<Endpoint>> =
+        hub?.endpoints ?: MutableStateFlow(emptyList())
+    val commands: StateFlow<List<Command>> =
+        hub?.commands ?: MutableStateFlow(emptyList())
+    val pendingConfirm: StateFlow<Command?> =
+        hub?.pendingConfirm ?: MutableStateFlow(null)
+    val dryRun: StateFlow<Boolean> =
+        hub?.dryRun ?: MutableStateFlow(false)
+
+    // ------------------------------------------------------------- sync
+    val syncSessions: StateFlow<List<SyncSession>> =
+        hub?.syncSessions ?: MutableStateFlow(emptyList())
+    val syncProgress: StateFlow<Triple<String, Long, Long>?> =
+        hub?.syncProgress ?: MutableStateFlow(null)
+
+    // ------------------------------------------------------------- MCP
+    val mcpState: StateFlow<McpRuntimeState> =
+        hub?.mcpState ?: MutableStateFlow(McpRuntimeState())
+    val mcpCalls = hub?.mcpCalls ?: MutableStateFlow(emptyList())
+
+    private val _asking = MutableStateFlow(false)
+    val asking: StateFlow<Boolean> = _asking.asStateFlow()
+
+    init {
+        viewModelScope.launch {
+            PinLinkManager.errors.collect { (code, message) ->
+                _messages.emit(UiNotice("$code: $message", error = true))
+            }
+        }
+        viewModelScope.launch {
+            hub?.stt?.events?.collect { event ->
+                when (event) {
+                    is com.openpin.protocol.stt.SttEvent.Partial -> _partial.value = event.text
+                    is com.openpin.protocol.stt.SttEvent.Final -> {
+                        _finalTranscript.value = event.text
+                        _partial.value = ""
+                    }
+                    is com.openpin.protocol.stt.SttEvent.Error ->
+                        _messages.emit(UiNotice("STT: ${event.code}", error = true))
+                    else -> Unit
+                }
+            }
+        }
+        viewModelScope.launch {
+            hub?.transcripts?.collect {
+                _finalTranscript.value = it
+                _partial.value = ""
+            }
+        }
+        viewModelScope.launch {
+            hub?.speechErrors?.collect { _messages.emit(UiNotice(it, error = true)) }
+        }
+        viewModelScope.launch {
+            hub?.syncAlerts?.collect { _messages.emit(UiNotice(it, error = true)) }
+        }
+        viewModelScope.launch {
+            hub?.smartErrors?.collect { _messages.emit(UiNotice(it, error = true)) }
+        }
+        viewModelScope.launch {
+            hub?.chatErrors?.collect { _messages.emit(UiNotice(it, error = true)) }
+        }
+        hub?.refreshSessions()
+        hub?.refreshSmart()
+        hub?.refreshChat()
+    }
+
+    // ------------------------------------------------------------- navigation
+    fun isWelcomeSeen(): Boolean = prefs.welcomeSeen
+
+    fun completeWelcome() {
+        prefs.welcomeSeen = true
+    }
+
+    fun hasToken(): Boolean = PinLinkManager.hasToken()
+
+    // ------------------------------------------------------------- scanning
+    fun startScan() {
+        if (_scanning.value) return
+        _pins.value = emptyList()
+        _scanning.value = true
+        scanner.start(            onResult = { pin ->
+                val current = _pins.value
+                if (current.none { it.address == pin.address }) {
+                    _pins.value = current + pin
+                }
+            },
+            onError = { code ->
+                _scanning.value = false
+                _messages.tryEmit(UiNotice("SCAN: $code", error = true))
+            },
+        )
+    }
+
+    fun stopScan() {
+        scanner.stop()
+        _scanning.value = false
+    }
+
+    fun bluetoothEnabled(): Boolean = scanner.isBluetoothEnabled
+
+    fun connect(address: String) {
+        stopScan()
+        com.openpin.service.PinLinkService.connect(getApplication(), address)
+    }
+
+    fun disconnect() {
+        com.openpin.service.PinLinkService.disconnect(getApplication())
+        PinLinkManager.disconnect()
+    }
+
+    fun provisionToken() {
+        val token = PinLinkManager.provisionToken()
+        _messages.tryEmit(
+            if (token == null) {
+                UiNotice(getString(R.string.notice_token_failed), error = true)
+            } else {
+                UiNotice(getString(R.string.notice_token_provisioned))
+            }
+        )
+    }
+
+    fun forgetToken() {
+        PinLinkManager.clearToken()
+        _messages.tryEmit(UiNotice(getString(R.string.notice_token_forgotten)))
+    }
+
+    // ------------------------------------------------------------- archive
+    suspend fun sessionDetail(id: String): SessionDetail? = withContext(Dispatchers.IO) {
+        hub?.archive?.detail(id)
+    }
+
+    suspend fun memory(id: String): MemoryEntity? = withContext(Dispatchers.IO) {
+        hub?.archive?.memory(id)
+    }
+
+    suspend fun commandDetail(id: String): CommandDetail? = withContext(Dispatchers.IO) {
+        hub?.archive?.commandDetail(id)
+    }
+
+    suspend fun searchSessionIds(query: String): Set<String>? = withContext(Dispatchers.IO) {
+        if (query.isBlank()) return@withContext null
+        hub?.archive?.search(query, limit = 100)
+            ?.mapNotNull { it.sessionId }
+            ?.toSet()
+    }
+
+    fun analyze(sessionId: String, force: Boolean = false) {
+        viewModelScope.launch {
+            try {
+                hub?.analyzeSession(sessionId, force)
+            } catch (e: Exception) {
+                _messages.emit(UiNotice(e.message ?: getString(R.string.notice_analysis_failed), error = true))
+            }
+        }
+    }
+
+    fun transcribe(sessionId: String) {
+        viewModelScope.launch {
+            val text = hub?.transcribeSession(sessionId)
+            if (text == null) {
+                _messages.emit(UiNotice(getString(R.string.notice_transcribe_failed), error = true))
+            }
+        }
+    }
+
+    fun deleteSession(id: String, onDeleted: () -> Unit) {
+        viewModelScope.launch {
+            try {
+                hub?.deleteSession(id)
+                _messages.emit(UiNotice(getString(R.string.notice_recording_deleted)))
+                onDeleted()
+            } catch (e: Exception) {
+                _messages.emit(UiNotice(e.message ?: getString(R.string.notice_delete_failed), error = true))
+            }
+        }
+    }
+
+    fun toggleTask(id: String, done: Boolean) {
+        hub?.toggleTask(id, done)
+    }
+
+    fun setMemoryStatus(id: String, status: String) {
+        hub?.setMemoryStatus(id, status)
+    }
+
+    fun deleteMemory(id: String, onDeleted: () -> Unit) {
+        viewModelScope.launch {
+            hub?.deleteMemory(id)
+            onDeleted()
+        }
+    }
+
+    fun addMemory(text: String, kind: String, onSaved: () -> Unit) {
+        if (hub?.addMemory(text, kind) == true) onSaved()
+    }
+
+    fun setMemoryReminder(id: String, atMs: Long?) {
+        hub?.setMemoryReminder(id, atMs)
+    }
+
+    fun generateRecap(dayKey: String, startMs: Long, endMs: Long) {
+        viewModelScope.launch {
+            hub?.generateDayRecap(dayKey, startMs, endMs)
+        }
+    }
+
+    fun requestNotificationsPermissionHint() {
+        _messages.tryEmit(UiNotice(getString(R.string.notice_reminder_permission)))
+    }
+
+    // ------------------------------------------------------------- provider
+    fun providerSettings(): ProviderSettings {
+        val store = hub?.cloudConfig
+        return ProviderSettings(
+            baseUrl = store?.baseUrl.orEmpty(),
+            chatModel = store?.chatModel ?: "gpt-4o-mini",
+            ttsModel = store?.ttsModel ?: "tts-1",
+            ttsVoice = store?.ttsVoice ?: "alloy",
+            sttModel = store?.sttModel ?: "whisper-1",
+            sttCapability = store?.sttCapability ?: "batch",
+            maskedKey = store?.maskedKey().orEmpty(),
+            configured = store?.isConfigured == true,
+        )
+    }
+
+    fun saveProvider(
+        baseUrl: String,
+        apiKey: String,
+        chatModel: String,
+        ttsModel: String,
+        ttsVoice: String,
+        sttModel: String,
+        sttCapability: String,
+    ) {
+        hub?.saveCloudSettings(
+            baseUrl.trim(),
+            apiKey,
+            chatModel.trim(),
+            ttsModel.trim(),
+            ttsVoice.trim(),
+            sttModel.trim(),
+            sttCapability,
+        )
+        _messages.tryEmit(UiNotice(getString(R.string.notice_provider_saved)))
+    }
+
+    fun forgetProviderKey() {
+        hub?.forgetCloudKey()
+        _messages.tryEmit(UiNotice(getString(R.string.notice_provider_key_removed)))
+    }
+
+    fun autoAnalyze(): Boolean = hub?.autoAnalyze() == true
+
+    fun setAutoAnalyze(enabled: Boolean) {
+        hub?.setAutoAnalyze(enabled)
+    }
+
+    fun analysisConsent(): Boolean = hub?.analysisConsent() == true
+
+    fun analysisConsentAsked(): Boolean = hub?.analysisConsentAsked() == true
+
+    fun setAnalysisConsent(granted: Boolean) {
+        hub?.setAnalysisConsent(granted)
+    }
+
+    fun dismissAnalysisConsent() {
+        hub?.dismissAnalysisConsent()
+    }
+
+    // ------------------------------------------------------------- language
+    fun setLanguage(tag: String) {
+        prefs.setLanguage(tag)
+        _language.value = prefs.language
+        hub?.setAppLanguage(prefs.language)
+    }
+
+    fun setTheme(value: String) {
+        prefs.setTheme(value)
+        _theme.value = prefs.theme
+        hub?.setAppTheme(prefs.theme)
+    }
+
+    // ------------------------------------------------------------- assistant
+    fun sendChat(text: String) {
+        if (text.isBlank()) return
+        hub?.sendChat(text)
+    }
+
+    fun clearChat() {
+        hub?.clearChat()
+    }
+
+    fun askArchive(question: String) {
+        if (question.isBlank()) return
+        _asking.value = true
+        viewModelScope.launch {
+            try {
+                hub?.askArchive(question)
+            } catch (e: Exception) {
+                _messages.emit(UiNotice(e.message ?: getString(R.string.notice_archive_error), error = true))
+            } finally {
+                _asking.value = false
+            }
+        }
+    }
+
+    // ------------------------------------------------------------- MCP
+    fun startMcp() {
+        McpService.start(getApplication())
+    }
+
+    fun stopMcp() {
+        McpService.stop(getApplication())
+    }
+
+    fun rotateMcpToken() {
+        hub?.rotateMcpToken()
+        _messages.tryEmit(UiNotice(getString(R.string.notice_mcp_token_rotated)))
+    }
+
+    fun refreshMcpCalls() {
+        hub?.refreshMcpCalls()
+    }
+
+    fun mcpEndpointUrl(): String? = hub?.mcpEndpointUrl()
+
+    fun mcpSetupJson(): String? = hub?.mcpSetupJson()
+
+    fun maskedMcpToken(): String = hub?.maskedMcpToken().orEmpty()
+
+    // ------------------------------------------------------------- gateway
+    fun saveEndpoint(endpoint: Endpoint, secret: String?, password: String?) {
+        hub?.saveEndpoint(endpoint, secret, password)
+        _messages.tryEmit(UiNotice(getString(R.string.notice_endpoint_saved)))
+    }
+
+    fun deleteEndpoint(id: String) {
+        hub?.deleteEndpoint(id)
+        _messages.tryEmit(UiNotice(getString(R.string.notice_endpoint_deleted)))
+    }
+
+    fun setEndpointEnabled(id: String, enabled: Boolean) {
+        hub?.setEndpointEnabled(id, enabled)
+    }
+
+    fun maskedEndpointSecret(endpoint: Endpoint): String =
+        hub?.maskedEndpointSecret(endpoint).orEmpty()
+
+    fun endpoint(id: String?): Endpoint? = endpoints.value.firstOrNull { it.id == id }
+
+    fun setDryRun(enabled: Boolean) {
+        hub?.setDryRun(enabled)
+    }
+
+    fun confirmPending() {
+        pendingConfirm.value?.let { hub?.confirmCommand(it.id) }
+    }
+
+    fun cancelPending() {
+        pendingConfirm.value?.let { hub?.cancelCommand(it.id) }
+    }
+
+    fun retryCommand(id: String) {
+        hub?.retryCommand(id)
+    }
+
+    fun refreshCommands() {
+        hub?.refreshCommands()
+    }
+
+    // ------------------------------------------------------------- sync
+    fun requestOfflineList() {
+        hub?.requestOfflineList()
+    }
+
+    fun startSync(sessionId: String) {
+        if (hub?.startSync(sessionId) != true) {
+            _messages.tryEmit(UiNotice(getString(R.string.notice_sync_failed), error = true))
+        }
+    }
+
+    // ------------------------------------------------------------- misc
+    fun showMessage(text: String) {
+        _messages.tryEmit(UiNotice(text))
+    }
+
+    fun message(id: Int): String = getString(id)
+
+    private fun getString(id: Int): String = getApplication<Application>().getString(id)
+
+    override fun onCleared() {
+        scanner.stop()
+        super.onCleared()
+    }
+}
+
+data class UiNotice(val text: String, val error: Boolean = false)

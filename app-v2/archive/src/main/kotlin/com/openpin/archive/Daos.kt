@@ -200,6 +200,12 @@ interface MemoryDao {
     @Query("SELECT * FROM memories WHERE sourceSessionId = :sessionId ORDER BY createdAtMs")
     fun forSession(sessionId: String): List<MemoryEntity>
 
+    @Query(
+        "SELECT * FROM memories WHERE status = 'SAVED' AND remindAtMs IS NOT NULL " +
+            "AND remindAtMs > :now ORDER BY remindAtMs"
+    )
+    fun upcomingReminders(now: Long): List<MemoryEntity>
+
     @Query("DELETE FROM memories WHERE sourceSessionId = :sessionId AND status = 'SUGGESTED'")
     fun deleteSuggestedForSession(sessionId: String)
 

@@ -36,6 +36,7 @@ class McpController(
     private val config: McpConfigStore,
     private val networkPolicy: NetworkPolicy,
     private val scope: CoroutineScope,
+    private val strings: BleStrings,
 ) {
 
     private val _state = MutableStateFlow(
@@ -64,7 +65,7 @@ class McpController(
         if (!networkPolicy.isLocalWifi()) {
             _state.value = _state.value.copy(
                 running = false,
-                error = "AI access requires Wi-Fi.",
+                error = strings.get(R.string.mcp_wifi_required),
             )
             return false
         }
@@ -72,13 +73,16 @@ class McpController(
         if (host.isNullOrBlank()) {
             _state.value = _state.value.copy(
                 running = false,
-                error = "No Wi-Fi IPv4 address.",
+                error = strings.get(R.string.mcp_no_ipv4),
             )
             return false
         }
         val token = config.token()
         if (token.isBlank()) {
-            _state.value = _state.value.copy(error = "MCP token is unavailable", running = false)
+            _state.value = _state.value.copy(
+                error = strings.get(R.string.mcp_token_unavailable),
+                running = false,
+            )
             return false
         }
         val dataSource = McpDataSourceImpl(archive)
@@ -100,7 +104,7 @@ class McpController(
         val started = next.start()
         if (!started) {
             val error = (next.state.value as? McpServerState.Error)?.message
-                ?: "Could not start MCP server"
+                ?: strings.get(R.string.mcp_start_failed)
             _state.value = _state.value.copy(
                 running = false,
                 error = error,
@@ -133,7 +137,7 @@ class McpController(
                         _state.value = _state.value.copy(
                             enabled = false,
                             running = false,
-                            error = "Wi-Fi lost. AI access stopped.",
+                            error = strings.get(R.string.mcp_wifi_lost),
                         )
                     }
                     currentHost != host -> {

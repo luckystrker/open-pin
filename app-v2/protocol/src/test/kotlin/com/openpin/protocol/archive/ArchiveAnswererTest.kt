@@ -62,4 +62,25 @@ class ArchiveAnswererTest {
         assertFalse(answer.grounded)
         assertTrue(answer.text.contains("перенести созвон"))
     }
+
+    @Test
+    fun callerStringsDriveTheVoiceAnswerLanguage() = runBlocking {
+        var system = ""
+        val strings = ArchiveAnswerStrings(
+            systemPrompt = "EN SYSTEM",
+            noHits = "no hits",
+            emptyAnswerReason = "empty",
+            failure = { reason, excerpt -> "failed: $reason\n$excerpt" },
+        )
+        val answer = ArchiveAnswerer.answer("when?", hits, strings) { s, _ ->
+            system = s
+            "Friday [session=s1]"
+        }
+        assertEquals("EN SYSTEM", system)
+        assertTrue(answer.grounded)
+        assertEquals(listOf("s1", "s2"), answer.citations)
+
+        val empty = ArchiveAnswerer.answer("when?", emptyList(), strings) { _, _ -> "x" }
+        assertEquals("no hits", empty.text)
+    }
 }

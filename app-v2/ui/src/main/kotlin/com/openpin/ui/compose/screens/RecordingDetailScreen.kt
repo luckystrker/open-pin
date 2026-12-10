@@ -1,0 +1,648 @@
+package com.openpin.ui.compose.screens
+
+import android.content.Context
+import android.content.Intent
+import android.media.AudioAttributes
+import android.media.AudioFocusRequest
+import android.media.AudioManager
+import android.media.MediaPlayer
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.ErrorOutline
+import androidx.compose.material.icons.outlined.MoreVert
+import androidx.compose.material.icons.outlined.Pause
+import androidx.compose.material.icons.outlined.PlayArrow
+import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material.icons.outlined.Transcribe
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.openpin.archive.MeetingCardEntity
+import com.openpin.archive.SessionDetail
+import com.openpin.protocol.Json
+import com.openpin.protocol.JsonValue
+import com.openpin.ui.R
+import com.openpin.ui.compose.AppViewModel
+import com.openpin.ui.compose.Format
+import com.openpin.ui.compose.MemoryListItem
+import com.openpin.ui.compose.TaskListItem
+import com.openpin.ui.compose.design.BBadge
+import com.openpin.ui.compose.design.BBadgeTone
+import com.openpin.ui.compose.design.BCollapsible
+import com.openpin.ui.compose.design.BConfirmDialog
+import com.openpin.ui.compose.design.BDivider
+import com.openpin.ui.compose.design.BEmptyState
+import com.openpin.ui.compose.design.BSecondaryButton
+import com.openpin.ui.compose.design.BSkeleton
+import com.openpin.ui.compose.design.BSpacing
+import com.openpin.ui.compose.design.BTopBar
+import com.openpin.ui.compose.design.BType
+import com.openpin.ui.compose.design.LocalBColors
+import kotlinx.coroutines.delay
+import java.io.File
+
+@Composable
+fun RecordingDetailScreen(
+    vm: AppViewModel,
+    sessionId: String,
+    onBack: () -> Unit,
+    onOpenMemory: (String) -> Unit,
+) {
+    val colors = LocalBColors.current
+    val context = LocalContext.current
+    val analyzing by vm.analyzing.collectAsStateWithLifecycle()
+    var detail by remember { mutableStateOf<SessionDetail?>(null) }
+    var loading by remember { mutableStateOf(true) }
+    var refresh by remember { mutableIntStateOf(0) }
+    var transcriptOpen by remember { mutableStateOf(false) }
+    var menuOpen by remember { mutableStateOf(false) }
+    var confirmDelete by remember { mutableStateOf(false) }
+    var localTasks by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
+
+    LaunchedEffect(sessionId, refresh, analyzing) {
+        loading = detail == null
+        val loaded = vm.sessionDetail(sessionId)
+        detail = loaded
+        localTasks = emptyMap()
+        loading = false
+    }
+
+    val card = detail?.card
+    val title = card?.title ?: stringResource(R.string.common_untitled)
+    val audioPath = detail?.session?.audioPath
+    val hasAudio = audioPath != null && File(audioPath).exists()
+
+    Column(
+        Modifier
+            .fillMaxSize()
+            .background(colors.paper)
+            .statusBarsPadding(),
+    ) {
+        BTopBar(
+            title = stringResource(R.string.detail_title),
+            onBack = onBack,
+            actions = {
+                IconButton(onClick = { menuOpen = true }) {
+                    Icon(
+                        Icons.Outlined.MoreVert,
+                        contentDescription = stringResource(R.string.action_more),
+                        tint = colors.ink,
+                        modifier = Modifier.size(20.dp),
+                    )
+                }
+                DropdownMenu(
+                    expanded = menuOpen,
+                    onDismissRequest = { menuOpen = false },
+                ) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.detail_share), style = BType.small) },
+                        leadingIcon = { Icon(Icons.Outlined.Share, null, Modifier.size(18.dp)) },
+                        onClick = {
+                            menuOpen = false
+                            share(context, detail)
+                        },
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.detail_reanalyze), style = BType.small) },
+                        onClick = {
+                            menuOpen = false
+                            vm.analyze(sessionId, force = true)
+                        },
+                        enabled = detail?.session?.transcript?.isNotBlank() == true,
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.detail_transcribe), style = BType.small) },
+                        leadingIcon = { Icon(Icons.Outlined.Transcribe, null, Modifier.size(18.dp)) },
+                        onClick = {
+                            menuOpen = false
+                            vm.transcribe(sessionId)
+                        },
+                        enabled = hasAudio && detail?.session?.transcript.isNullOrBlank(),
+                    )
+                    DropdownMenuItem(
+                        text = {
+                            Text(
+                                stringResource(R.string.detail_delete),
+                                style = BType.small,
+                                color = colors.red,
+                            )
+                        },
+                        leadingIcon = {
+                            Icon(Icons.Outlined.Delete, null, Modifier.size(18.dp), tint = colors.red)
+                        },
+                        onClick = {
+                            menuOpen = false
+                            confirmDelete = true
+                        },
+                    )
+                }
+            },
+        )
+        if (loading) {
+            Column(Modifier.padding(BSpacing.screen)) {
+                BSkeleton(lines = 6)
+            }
+            return@Column
+        }
+        val loaded = detail
+        if (loaded == null) {
+            BEmptyState(
+                title = stringResource(R.string.detail_missing_title),
+                body = stringResource(R.string.detail_missing_body),
+                action = stringResource(R.string.action_back),
+                onAction = onBack,
+            )
+            return@Column
+        }
+
+        LazyColumn(
+            modifier = Modifier.weight(1f),
+            contentPadding = PaddingValues(bottom = BSpacing.xxl),
+        ) {
+            item {
+                RecordingBand(
+                    title = title,
+                    startedAtMs = loaded.session.startedAtMs,
+                    durationMs = loaded.session.durationMs,
+                )
+            }
+            if (sessionId in analyzing) {
+                item {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = BSpacing.screen, vertical = BSpacing.md),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        BBadge(stringResource(R.string.common_analyzing), BBadgeTone.LIVE)
+                        Spacer(Modifier.width(BSpacing.sm))
+                        Text(
+                            stringResource(R.string.detail_analyzing_body),
+                            style = BType.caption,
+                            color = colors.muted,
+                        )
+                    }
+                }
+            }
+            if (hasAudio) {
+                item {
+                    AudioPlayer(
+                        path = audioPath!!,
+                        context = context,
+                    )
+                }
+            }
+            if (card != null) {
+                item {
+                    CardBody(card)
+                }
+            } else if (loaded.session.transcript.isNullOrBlank()) {
+                item {
+                    BEmptyState(
+                        title = stringResource(R.string.detail_no_card_title),
+                        body = if (hasAudio) {
+                            stringResource(R.string.detail_no_card_audio)
+                        } else {
+                            stringResource(R.string.detail_no_card_body)
+                        },
+                        action = if (hasAudio) stringResource(R.string.detail_transcribe) else null,
+                        onAction = if (hasAudio) {
+                            { vm.transcribe(sessionId) }
+                        } else {
+                            null
+                        },
+                    )
+                }
+            } else {
+                item {
+                    Column(Modifier.padding(horizontal = BSpacing.screen, vertical = BSpacing.md)) {
+                        Text(
+                            stringResource(R.string.detail_no_card_title),
+                            style = BType.title.copy(fontSize = 16.sp),
+                            color = colors.ink,
+                        )
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            stringResource(R.string.detail_no_card_body),
+                            style = BType.caption,
+                            color = colors.muted,
+                        )
+                        Spacer(Modifier.height(BSpacing.md))
+                        BSecondaryButton(
+                            text = stringResource(R.string.detail_analyze),
+                            onClick = { vm.analyze(sessionId) },
+                        )
+                    }
+                }
+            }
+
+            val tasks = loaded.tasks
+            if (tasks.isNotEmpty()) {
+                item {
+                    SectionLabel(stringResource(R.string.detail_tasks))
+                }
+                item {
+                    Column(Modifier.padding(horizontal = BSpacing.screen)) {
+                        tasks.forEach { task ->
+                            val status = localTasks[task.id] ?: task.status
+                            TaskListItem(
+                                task = task.copy(status = status),
+                                onToggle = { done ->
+                                    localTasks = localTasks + (task.id to if (done) "DONE" else "OPEN")
+                                    vm.toggleTask(task.id, done)
+                                },
+                            )
+                        }
+                    }
+                }
+            }
+
+            val memories = loaded.memories
+            if (memories.isNotEmpty()) {
+                item {
+                    SectionLabel(stringResource(R.string.detail_memories))
+                }
+                item {
+                    Column(Modifier.padding(horizontal = BSpacing.screen)) {
+                        memories.forEach { memory ->
+                            MemoryListItem(memory) { onOpenMemory(memory.id) }
+                        }
+                    }
+                }
+            }
+
+            item {
+                Column(Modifier.padding(horizontal = BSpacing.screen)) {
+                    BCollapsible(
+                        title = stringResource(R.string.detail_transcript),
+                        expanded = transcriptOpen,
+                        onToggle = { transcriptOpen = !transcriptOpen },
+                    ) {
+                        val text = loaded.session.transcript?.takeIf { it.isNotBlank() }
+                            ?: loaded.segments.joinToString("\n") { it.text }.ifBlank { null }
+                        Text(
+                            text ?: stringResource(R.string.detail_transcript_empty),
+                            style = BType.body.copy(fontSize = 14.sp, lineHeight = 21.sp),
+                            color = if (text == null) colors.muted else colors.ink,
+                        )
+                        if (text == null && hasAudio) {
+                            Spacer(Modifier.height(BSpacing.md))
+                            BSecondaryButton(
+                                text = stringResource(R.string.detail_transcribe),
+                                onClick = { vm.transcribe(sessionId) },
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    if (confirmDelete) {
+        BConfirmDialog(
+            title = stringResource(R.string.detail_delete_title),
+            message = stringResource(R.string.detail_delete_body),
+            confirm = stringResource(R.string.action_delete),
+            dismiss = stringResource(R.string.action_cancel),
+            destructive = true,
+            onConfirm = {
+                confirmDelete = false
+                vm.deleteSession(sessionId) { onBack() }
+            },
+            onDismiss = { confirmDelete = false },
+        )
+    }
+}
+
+@Composable
+private fun RecordingBand(title: String, startedAtMs: Long, durationMs: Long) {
+    val colors = LocalBColors.current
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .background(colors.ink)
+            .padding(horizontal = BSpacing.screen, vertical = BSpacing.lg),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(6.dp).background(colors.red, CircleShape))
+            Spacer(Modifier.width(6.dp))
+            Text(
+                stringResource(R.string.detail_recorded),
+                style = BType.micro.copy(fontWeight = FontWeight.SemiBold),
+                color = colors.red,
+            )
+            Spacer(Modifier.weight(1f))
+            Text(
+                "${Format.clock(startedAtMs)} · ${Format.duration(durationMs)}",
+                style = BType.mono,
+                color = colors.muted,
+            )
+        }
+        Spacer(Modifier.height(BSpacing.sm))
+        Text(
+            title,
+            style = BType.h1.copy(fontSize = 28.sp, lineHeight = 30.sp),
+            color = colors.onInk,
+        )
+        Spacer(Modifier.height(4.dp))
+        Text(
+            Format.fullDate(startedAtMs),
+            style = BType.caption,
+            color = colors.muted,
+        )
+    }
+}
+
+@Composable
+private fun CardBody(card: MeetingCardEntity) {
+    val colors = LocalBColors.current
+    val keyPoints = jsonList(card.keyPointsJson)
+    val decisions = jsonList(card.decisionsJson)
+    val questions = jsonList(card.questionsJson)
+    Column(Modifier.padding(horizontal = BSpacing.screen)) {
+        if (card.tldr.isNotBlank()) {
+            itemSpacer()
+            Text(
+                card.tldr,
+                style = BType.body.copy(fontSize = 15.sp, lineHeight = 22.sp),
+                color = colors.ink,
+            )
+        }
+        if (keyPoints.isNotEmpty()) {
+            SectionLabel(stringResource(R.string.detail_key_points))
+            Bullets(keyPoints)
+        }
+        if (decisions.isNotEmpty()) {
+            SectionLabel(stringResource(R.string.detail_decisions))
+            Bullets(decisions, accent = colors.red)
+        }
+        if (questions.isNotEmpty()) {
+            SectionLabel(stringResource(R.string.detail_open_questions))
+            Bullets(questions, accent = colors.muted)
+        }
+        itemSpacer()
+        BDivider()
+    }
+}
+
+@Composable
+private fun Bullets(items: List<String>, accent: androidx.compose.ui.graphics.Color? = null) {
+    val colors = LocalBColors.current
+    Column(Modifier.padding(vertical = 2.dp)) {
+        items.forEach { text ->
+            Row(Modifier.padding(vertical = 3.dp)) {
+                Box(
+                    Modifier
+                        .padding(top = 7.dp)
+                        .size(4.dp)
+                        .background(accent ?: colors.ink)
+                )
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    text,
+                    style = BType.body.copy(fontSize = 13.sp, lineHeight = 19.sp),
+                    color = colors.ink,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun SectionLabel(text: String) {
+    val colors = LocalBColors.current
+    Text(
+        text.uppercase(),
+        style = BType.micro.copy(fontWeight = FontWeight.SemiBold, letterSpacing = 0.6.sp),
+        color = colors.muted,
+        modifier = Modifier.padding(top = BSpacing.lg, bottom = 2.dp),
+    )
+}
+
+@Composable
+private fun itemSpacer() {
+    Spacer(Modifier.height(BSpacing.md))
+}
+
+@Composable
+private fun AudioPlayer(path: String, context: Context) {
+    val colors = LocalBColors.current
+    val audioManager = remember {
+        context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+    }
+    val attributes = remember {
+        AudioAttributes.Builder()
+            .setUsage(AudioAttributes.USAGE_MEDIA)
+            .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+            .build()
+    }
+    var player by remember { mutableStateOf<MediaPlayer?>(null) }
+    var playing by remember { mutableStateOf(false) }
+    var durationMs by remember { mutableIntStateOf(0) }
+    var positionMs by remember { mutableIntStateOf(0) }
+    var seeking by remember { mutableStateOf(false) }
+    var failed by remember { mutableStateOf(false) }
+    val focusRequest = remember {
+        AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
+            .setAudioAttributes(attributes)
+            .setOnAudioFocusChangeListener { change ->
+                if (change <= 0) {
+                    player?.pause()
+                    playing = false
+                }
+            }
+            .build()
+    }
+
+    DisposableEffect(Unit) {
+        onDispose {
+            player?.release()
+            player = null
+            audioManager.abandonAudioFocusRequest(focusRequest)
+        }
+    }
+    LaunchedEffect(playing, seeking) {
+        while (playing && !seeking) {
+            positionMs = player?.currentPosition ?: 0
+            delay(400)
+        }
+    }
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = BSpacing.screen, vertical = BSpacing.md),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            Modifier
+                .size(40.dp)
+                .background(colors.ink, CircleShape)
+                .clickable {
+                    if (failed) return@clickable
+                    val existing = player
+                    if (existing == null) {
+                        try {
+                            val next = MediaPlayer()
+                            next.setAudioAttributes(attributes)
+                            next.setDataSource(path)
+                            next.setOnPreparedListener {
+                                durationMs = it.duration.coerceAtLeast(0)
+                                it.start()
+                                playing = true
+                            }
+                            next.setOnCompletionListener {
+                                playing = false
+                                positionMs = 0
+                            }
+                            next.prepareAsync()
+                            player = next
+                            audioManager.requestAudioFocus(focusRequest)
+                        } catch (e: Exception) {
+                            failed = true
+                            playing = false
+                        }
+                    } else if (existing.isPlaying) {
+                        existing.pause()
+                        playing = false
+                    } else {
+                        if (existing.currentPosition >= existing.duration - 500) {
+                            existing.seekTo(0)
+                        }
+                        existing.start()
+                        playing = true
+                        audioManager.requestAudioFocus(focusRequest)
+                    }
+                },
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                if (failed) Icons.Outlined.ErrorOutline else if (playing) {
+                    Icons.Outlined.Pause
+                } else {
+                    Icons.Outlined.PlayArrow
+                },
+                contentDescription = null,
+                tint = colors.onInk,
+                modifier = Modifier.size(20.dp),
+            )
+        }
+        Spacer(Modifier.width(BSpacing.md))
+        Column(Modifier.weight(1f)) {
+            if (failed) {
+                Text(
+                    stringResource(R.string.detail_audio_failed),
+                    style = BType.caption,
+                    color = colors.red,
+                )
+            } else {
+                Slider(
+                    value = if (durationMs > 0) {
+                        (positionMs.toFloat() / durationMs).coerceIn(0f, 1f)
+                    } else {
+                        0f
+                    },
+                    onValueChange = {
+                        seeking = true
+                        positionMs = (it * durationMs).toInt()
+                    },
+                    onValueChangeFinished = {
+                        player?.seekTo(positionMs)
+                        seeking = false
+                    },
+                    colors = SliderDefaults.colors(
+                        thumbColor = colors.red,
+                        activeTrackColor = colors.red,
+                        inactiveTrackColor = colors.line,
+                    ),
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Text(Format.duration(positionMs.toLong()), style = BType.time, color = colors.muted)
+                    Text(Format.duration(durationMs.toLong()), style = BType.time, color = colors.muted)
+                }
+            }
+        }
+    }
+}
+
+private fun jsonList(raw: String?): List<String> {
+    if (raw.isNullOrBlank()) return emptyList()
+    return try {
+        (Json.parse(raw).asArrayOrNull()?.items ?: emptyList())
+            .mapNotNull { (it as? JsonValue.Str)?.value }
+    } catch (e: Exception) {
+        emptyList()
+    }
+}
+
+private fun share(context: Context, detail: SessionDetail?) {
+    val loaded = detail ?: return
+    val card = loaded.card
+    val text = buildString {
+        appendLine(card?.title ?: context.getString(R.string.share_recording))
+        appendLine(Format.dateTime(loaded.session.startedAtMs))
+        card?.tldr?.let { appendLine().appendLine(it) }
+        if (loaded.tasks.isNotEmpty()) {
+            appendLine()
+            appendLine(context.getString(R.string.share_tasks))
+            loaded.tasks.forEach { appendLine("- ${it.text}") }
+        }
+        if (loaded.memories.isNotEmpty()) {
+            appendLine()
+            appendLine(context.getString(R.string.share_memory))
+            loaded.memories.forEach { appendLine("- ${it.text}") }
+        }
+        loaded.session.transcript?.let {
+            appendLine()
+            appendLine(context.getString(R.string.share_transcript))
+            appendLine(it)
+        }
+    }.trim()
+    val intent = Intent(Intent.ACTION_SEND).apply {
+        type = "text/plain"
+        putExtra(Intent.EXTRA_TEXT, text)
+    }
+    context.startActivity(Intent.createChooser(intent, null))
+}

@@ -167,6 +167,48 @@ class ArchiveRepositoryInstrumentedTest {
     }
 
     @Test
+    fun upcomingRemindersContainOnlySavedMemories() {
+        val now = System.currentTimeMillis()
+        repo.saveMemory(memory("m1", "s1", "saved future", "SAVED").copy(remindAtMs = now + 60_000))
+        repo.saveMemory(memory("m2", "s1", "suggested future", "SUGGESTED").copy(remindAtMs = now + 60_000))
+        repo.saveMemory(memory("m3", "s1", "archived future", "ARCHIVED").copy(remindAtMs = now + 60_000))
+        repo.saveMemory(memory("m4", "s1", "saved past", "SAVED").copy(remindAtMs = now - 60_000))
+
+        assertEquals(listOf("m1"), repo.upcomingReminders(now).map { it.id })
+    }
+
+    @Test
+    fun assistantRetrievalExcludesChatBeforeTheLimit() {
+        seedSession("s1", "the launch is Friday")
+        repeat(12) { index ->
+            repo.saveChatMessage(
+                ChatMessageEntity(
+                    id = "chat-$index",
+                    role = "user",
+                    text = "launch chat message $index",
+                    citationsJson = "[]",
+                    createdAtMs = 10L + index,
+                )
+            )
+        }
+
+        assertTrue(repo.search("launch", limit = 20).any { it.kind == ArchiveSql.KIND_CHAT })
+
+        val assistantHits = repo.search("launch", limit = 1, excludeChat = true)
+        assertEquals(1, assistantHits.size)
+        assertEquals(ArchiveSql.KIND_TRANSCRIPT, assistantHits.single().kind)
+    }
+
+    @Test
+    fun memoryUpdateDoesNotResurrectADeletedRow() {
+        repo.saveMemory(memory("m1", "s1", "delete me", "SAVED"))
+        repo.deleteMemory("m1")
+
+        assertNull(repo.updateMemory("m1") { it.copy(status = "ARCHIVED") })
+        assertNull(repo.memory("m1"))
+    }
+
+    @Test
     fun deletingASessionAlsoRemovesItsTextCommandsAndAudit() {
         seedSession("s1", "secret conversation")
         db.commandDao().upsert(
