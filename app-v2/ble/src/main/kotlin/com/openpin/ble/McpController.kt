@@ -43,7 +43,8 @@ class McpController(
         McpRuntimeState(
             enabled = config.enabled,
             port = config.port,
-            tokenMasked = config.maskedToken(),
+            // The Keystore mask is filled asynchronously below.
+            tokenMasked = "",
         )
     )
     val state: StateFlow<McpRuntimeState> = _state.asStateFlow()
@@ -57,6 +58,10 @@ class McpController(
 
     init {
         refreshCalls()
+        scope.launch {
+            val mask = withContext(Dispatchers.IO) { config.maskedToken() }
+            _state.value = _state.value.copy(tokenMasked = mask)
+        }
     }
 
     @Synchronized
@@ -188,7 +193,7 @@ class McpController(
             enabled = false,
             running = false,
             port = config.port,
-            tokenMasked = config.maskedToken(),
+            tokenMasked = _state.value.tokenMasked,
         )
     }
 

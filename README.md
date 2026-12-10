@@ -7,7 +7,7 @@
 
   <img src="https://img.shields.io/badge/STATUS-SOFTWARE%20COMPLETE-0F766E?style=for-the-badge" alt="Software complete" />
   <img src="https://img.shields.io/badge/HARDWARE-BENCH%20PENDING-B45309?style=for-the-badge" alt="Hardware bench pending" />
-  <img src="https://img.shields.io/badge/TESTS-292%20JVM%20%C2%B7%2039%20ANDROID-15803D?style=for-the-badge" alt="292 JVM tests and 39 Android tests" />
+  <img src="https://img.shields.io/badge/TESTS-264%20JVM%20%C2%B7%2039%20ANDROID-15803D?style=for-the-badge" alt="264 JVM tests and 39 Android tests" />
   <img src="https://img.shields.io/badge/LICENSE-MIT-1D4ED8?style=for-the-badge" alt="MIT license" />
 
   <br/><br/>
@@ -37,9 +37,9 @@ questions with citations, and routes voice commands to **your own** agents and
 automations. No account, no vendor lock-in, no cloud of ours: you bring the
 keys, you pick the providers, you own the archive.
 
-> The software stage is complete and tested on an emulator. The Bluetooth
-> radio, microphone, battery, enclosure and real cloud providers still need a
-> physical bench pass — that is the one honest `pending` item.
+> The software stage is complete and tested on an emulator. A physical pin
+> (radio, microphone, battery), a real provider run and a routed on-device MCP
+> client still need an external pass — those are the honest `pending` items.
 
 ---
 
@@ -164,7 +164,7 @@ intent router and the gateway live there.
 ```bash
 cd app-v2
 ./gradlew assembleDebug          # debug APK
-./gradlew test                   # 292 JVM tests
+./gradlew test                   # 264 JVM tests
 ./gradlew :app:lintDebug         # 0 errors
 ```
 
@@ -200,11 +200,12 @@ python sim-v2/run_harness.py                      # 40 loopback checks
 |---|---|
 | 🧊 **Case v2** — 55 × 32 × 18 mm | ✅ Released — STL/STEP and print projects |
 | 🧠 **Firmware** — BLE, offline ring, privacy LED | ✅ Built and host-tested — 831 checks |
-| 📱 **Android app** — UI, archive, gateway, cloud, sync, MCP | ✅ Software complete — 292 JVM + 39 platform tests |
+| 📱 **Android app** — UI, archive, gateway, cloud, sync, MCP | ✅ Software complete — 264 JVM + 39 platform tests |
 | 🔁 **Loopback harness** | ✅ 40 / 40 checks |
 | 🎨 **UI** | ✅ Compose v3, four tabs, EN/RU, light/dark, 16 screenshots |
 | 🔌 **Real radio / mic / battery / print** | ⏳ Physical bench pending |
 | ☁️ **Real provider** | ⏳ Local OpenAI-compatible stub only |
+| 🔗 **MCP client** | ✅ Official SDK against the server core; routed on-device client pending |
 
 > The firmware host tests and the loopback harness prove the protocol and state
 > machine. They do **not** prove RF range, throughput, microphone acoustics,

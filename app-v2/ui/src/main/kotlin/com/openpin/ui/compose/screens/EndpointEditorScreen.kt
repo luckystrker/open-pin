@@ -20,6 +20,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -120,8 +121,9 @@ fun EndpointEditorScreen(
         AuthType.BASIC -> existing?.auth?.passwordRef
         else -> existing?.auth?.tokenRef
     }
-    val maskedSecret = remember(existing?.id, authType, secretRef) {
-        vm.maskedSecret(secretRef)
+    var maskedSecret by remember(existing?.id, authType, secretRef) { mutableStateOf("") }
+    LaunchedEffect(existing?.id, authType, secretRef) {
+        maskedSecret = vm.maskedSecret(secretRef)
     }
 
     val fieldScroll = rememberScrollState()

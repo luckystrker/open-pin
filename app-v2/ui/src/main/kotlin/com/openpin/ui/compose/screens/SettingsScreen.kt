@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -55,6 +56,10 @@ fun SettingsScreen(
     val theme by vm.theme.collectAsStateWithLifecycle()
     val configured by vm.cloudConfigured.collectAsStateWithLifecycle()
     val settings = remember { vm.providerSettings() }
+    var maskedKey by remember { mutableStateOf("") }
+    LaunchedEffect(Unit) {
+        maskedKey = vm.maskedProviderKey()
+    }
 
     var baseUrl by remember { mutableStateOf(settings.baseUrl) }
     var apiKey by remember { mutableStateOf("") }
@@ -127,8 +132,8 @@ fun SettingsScreen(
                         value = apiKey,
                         onValueChange = { apiKey = it },
                         label = stringResource(R.string.settings_api_key),
-                        placeholder = if (settings.maskedKey.isNotBlank()) {
-                            stringResource(R.string.settings_api_key_keep, settings.maskedKey)
+                        placeholder = if (maskedKey.isNotBlank()) {
+                            stringResource(R.string.settings_api_key_keep, maskedKey)
                         } else {
                             "sk-…"
                         },

@@ -74,9 +74,8 @@ object Routes {
 }
 
 /**
- * The Compose application shell. In the M2 milestone the legacy activity is
- * still the release launcher; the debug preview host and the M4 cutover use
- * this same graph, so no screen is ever a dead end.
+ * The Compose application shell used by the shipping activity and the UI
+ * tests, so no screen is ever a dead end.
  */
 @Composable
 fun OpenPinApp(

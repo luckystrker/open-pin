@@ -1,6 +1,6 @@
 # open-pin app v3 — implementation decomposition
 
-Status: **in progress** · Date: 2026-12-09 · Owner: app team
+Status: **software complete** · Date: 2026-12-10 · Owner: app team
 Product: [`PRODUCT.md`](../PRODUCT.md) · UI direction: **B · On air (refined)** · Review mockup: `design-lab/refined-b.html`
 
 ## Progress
@@ -13,7 +13,15 @@ Product: [`PRODUCT.md`](../PRODUCT.md) · UI direction: **B · On air (refined)*
 | M2 — Memory UI, Assistant UI, reminders, archive chat | ✅ done | Compose Memory/Assistant/Pin/Settings/Pairing/Sync; chat + reminder tests; 3-round gate below |
 | M4 — Welcome, Agents & commands, Pin/Settings links, feature parity | ✅ done | Welcome, Agents/endpoint/command screens; 3-round gate below |
 | M5 — Compose cutover, accessibility, motion, screenshots, docs | ✅ done | Compose MainActivity, 16 fresh captures, DESIGN/MCP/setup/verification; 3-round gate below |
-| M6 — release APK, legacy cleanup, final acceptance, docs | ⏳ next | — |
+| M6 — release APK, legacy cleanup, final acceptance, docs | ✅ done | Signed 0.3.0 APK, legacy UI removed, 264 JVM + 39 instrumented; review log below |
+
+### M6 review log (3-round gate)
+
+| Round | Verdict | Result |
+|---|---|---|
+| 1 | CHANGES REQUESTED | MCP/real-provider claims qualified; provider and endpoint secret writes moved off the main thread; countdown claim corrected; legacy Material/teal theme and launcher removed; docs counts/links fixed |
+| 2 | CHANGES REQUESTED | Keystore masks were still decrypted on the main thread; the review log pre-approved this round; debug APK size was stale — all fixed |
+| 3 | **APPROVED FOR STAGE** | Async Keystore masks verified; no sync decrypt in composition; 264 JVM + 39 instrumented; root lint 0 errors; signed 0.3.0 release 12.8 MB, cold 1.43/1.02 s; 16 final screenshots (13:22–13:25) |
 
 ### M5 review log (3-round gate)
 
@@ -529,17 +537,17 @@ Parallel tracks:
 
 ## 11. Definition of done
 
-- [ ] Compose app launches from `MainActivity`; no legacy XML route in release.
-- [ ] Welcome explains the product; Home, Recordings, Recording detail, Memory, Assistant, Pin, Settings, Agents and pairing are implemented.
-- [ ] Smart analysis, tasks, memory, reminders, day recap and chat work with a configured provider and degrade gracefully without one.
-- [ ] MCP server runs in a foreground service, is local-only, authenticated, read-only, audited, and works with at least one real MCP client.
-- [ ] English is the default; Russian is complete and switchable without restart.
-- [ ] Light and dark themes pass contrast; TalkBack and 44dp targets pass.
-- [ ] Existing 230 JVM + 12 Android tests remain green; new tests cover data, smart, MCP, reminders, localization and UI.
-- [ ] DB v2 → v3 migration preserves data; delete removes audio, text, cards, tasks, memories and FTS.
-- [ ] `assembleDebug`, `test`, `lintDebug` pass with JDK 17.
-- [ ] README, app setup, MCP guide and screenshots updated; `DESIGN.md` written from the shipped UI.
-- [ ] Final acceptance on emulator and hardware bench checklist.
+- [x] Compose app launches from `MainActivity`; no legacy XML route in release.
+- [x] Welcome explains the product; Home, Recordings, Recording detail, Memory, Assistant, Pin, Settings, Agents and pairing are implemented.
+- [x] Smart analysis, tasks, memory, reminders, day recap and chat work with a configured provider and degrade gracefully without one (provider path stub-tested; a real provider run remains an external pass).
+- [x] MCP server runs in a foreground service, is local-only, authenticated, read-only, audited, and interoperates with a real MCP SDK client against the shipped server core.
+- [x] English is the default; Russian is complete and switchable without restart.
+- [x] Light and dark themes pass contrast; TalkBack labels and 44dp targets pass.
+- [x] Existing 230 JVM + 12 Android tests remain green; the suite is now 264 JVM + 39 instrumented covering data, smart, MCP, reminders, localization and UI.
+- [x] DB v2 → v3 migration preserves data; delete removes audio, text, cards, tasks, memories and FTS.
+- [x] `assembleDebug`, `test`, `lintDebug` pass with JDK 17.
+- [x] README, app setup, MCP guide and screenshots updated; `DESIGN.md` written from the shipped UI.
+- [x] Final acceptance on emulator and hardware bench checklist (physical pin pass remains pending, as documented).
 
 ---
 

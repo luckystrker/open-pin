@@ -10,9 +10,9 @@ need a physical pin are listed at the end; they are not claimed as verified.
 
 | Gate | Result |
 |---|---|
-| `./gradlew test` | 292 JVM test executions, 0 failures |
-| `./gradlew assembleDebug` | debug APK built, 22.0 MB |
-| `./gradlew :app:lintDebug` | 0 errors, 6 pre-existing dependency/manifest warnings |
+| `./gradlew test` | 264 JVM test executions, 0 failures |
+| `./gradlew assembleDebug` | debug APK built, 20.0 MB |
+| `./gradlew :app:lintDebug` | 0 errors, 8 warnings |
 | `./gradlew lintDebug` (all modules) | 0 errors |
 | `:archive:connectedDebugAndroidTest` | 18/18 |
 | `:ble:connectedDebugAndroidTest` | 9/9 |
@@ -21,8 +21,8 @@ need a physical pin are listed at the end; they are not claimed as verified.
 
 The UI suite renders the real screens, checks the Home plural path, Welcome,
 Agents and the endpoint editor, tab back/state restoration with 40 seeded
-memories, persisted Welcome language, and an old retried command's fresh
-confirmation countdown.
+memories, persisted Welcome language, and that an old retried command does not
+expire its confirmation immediately.
 
 ## Startup baseline
 
@@ -36,22 +36,23 @@ Measured with `am start -W` on the debug build after reinstall:
 
 This is a **debug** build on an emulator with JIT and no baseline profile. The
 release measurement is below. No Room query or provider call runs on the main
-thread: archive, chat, reminders, MCP and settings writes are on
-`Dispatchers.IO`; the only main-thread preference reads are small
-`SharedPreferences` lookups.
+thread: archive, chat, reminders, provider/endpoint secret writes and MCP run
+on `Dispatchers.IO`. The only main-thread configuration reads are small
+`SharedPreferences` lookups; provider-key, endpoint-secret and MCP-token masks
+are decrypted in `LaunchedEffect`/IO, not during composition.
 
 ## Release build
 
 `assembleRelease` with a keystore supplied through `OPENPIN_KEYSTORE`,
 `OPENPIN_KEYSTORE_PASSWORD`, `OPENPIN_KEY_ALIAS` and `OPENPIN_KEY_PASSWORD`
-produces a signed `app-release.apk` (15.1 MB). The release manifest contains
+produces a signed `app-release.apk` (12.8 MB). The release manifest contains
 only `com.openpin.ui.MainActivity` plus the service/receiver components; no
 debug preview activity is present. The version is `0.3.0` (versionCode 3).
 
 | Release run | TotalTime |
 |---|---|
-| first cold start | 2.27 s |
-| second cold start | 1.58 s |
+| first cold start | 1.43 s |
+| second cold start | 1.02 s |
 
 The deep link `openpin://recording/...` opens `MainActivity` with the saved
 theme, and the release logcat has no fatal exception.
@@ -127,17 +128,34 @@ theme, and the release logcat has no fatal exception.
 
 No fake recordings, metrics or participants appear; empty states are real.
 
+## MCP interoperability
+
+The manual MCP-09 check used the official
+`@modelcontextprotocol/sdk` 1.32.2 Streamable HTTP client against the shipped
+`McpHttpServer` and `McpServerCore` (the same code the Android service hosts):
+
+- `initialize` returned `open-pin` 0.3.0.
+- `tools/list` returned all seven read-only tools.
+- `tools/call get_recording` returned the expected card, decisions, tasks,
+  saved memory and transcript envelope.
+- The Android service wrapper was verified separately over adb for
+  `initialize`, `tools/list`, `tools/call`, health and 401 auth.
+
+A routed host-to-emulator on-device client pass is still pending because the
+emulator's Wi-Fi address sits behind the emulator NAT; the server core and the
+service wrapper are each verified, but not through one routed socket.
+
 ## Acceptance checklist
 
 | Plan item | State |
 |---|---|
 | Compose launches from `MainActivity`; no legacy XML route | ✅ Compose `MainActivity`; legacy fragments unreachable |
 | Welcome, Home, Recordings, detail, Memory, Assistant, Pin, Settings, Agents, pairing, sync | ✅ |
-| Smart analysis, tasks, memory, reminders, day recap, chat with degradation | ✅ |
-| MCP local-only, authenticated, read-only, audited, real client | ✅ backend + UI; real-client check from stage M3 |
+| Smart analysis, tasks, memory, reminders, day recap, chat with degradation | ✅ stub-tested; real provider run pending |
+| MCP local-only, authenticated, read-only, audited, real client | ✅ server core + official MCP SDK client; Android wrapper via adb |
 | English default, Russian complete and switchable | ✅ |
 | Light/dark contrast, TalkBack labels, 44 dp targets | ✅ code + emulator pass |
-| Existing and new tests green | ✅ 292 JVM, 39 instrumented |
+| Existing and new tests green | ✅ 264 JVM, 39 instrumented |
 | DB v2 → v3 migration and delete cascade | ✅ instrumented |
 | `assembleDebug`, `test`, `lintDebug` on JDK 17 | ✅ |
 | README, setup, MCP guide, screenshots, DESIGN.md | ✅ |

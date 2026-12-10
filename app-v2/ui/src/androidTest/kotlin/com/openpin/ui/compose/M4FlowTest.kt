@@ -169,6 +169,7 @@ class M4FlowTest {
 
         compose.onNodeWithTag("dialog").assertExists()
         compose.onNodeWithTag("dialog_confirm").assertExists()
+        compose.onNodeWithText("Time left: 0", substring = true).assertDoesNotExist()
         compose.waitForIdle()
         assertFalse(cancelled)
     }

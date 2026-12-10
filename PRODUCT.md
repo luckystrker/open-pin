@@ -37,9 +37,9 @@ Local-first memory with bring-your-own-keys AI. The pin is a BLE peripheral with
 
 ## Capabilities and Constraints
 
-Current: BLE pairing, live/batch transcription, local archive with FTS search and Q&A, voice-command gateway, endpoint allowlist, dry-run, confirmation, offline sync, WAV playback, manual transcription.
+Current: BLE pairing, live/batch transcription, local archive with FTS search and archive chat with citations, structured recording cards, extracted tasks, Memory (facts, promises, decisions) with local reminders, day recap, voice-command gateway with confirmation/dry-run/audit, offline sync, WAV playback, manual transcription, and an on-phone read-only MCP server with bearer-token auth.
 
-Approved first wave: structured recording cards (title, summary, decisions, open questions), extracted tasks, Memory (facts, promises, decisions) with local reminders, day recap, a proper archive chat with citations, and an on-phone MCP server with bearer-token auth.
+Shipped in app v3: the Compose B · On air UI, English default with a complete Russian locale, light/dark themes, Welcome, Home, Recordings, Memory, Assistant, Pin, Settings, Agents and pairing/sync surfaces, plus the archive/reminder/MCP backends above.
 
 UX contract: the first run explains the product in three steps. Home has one primary action, one live recording state, today's recordings, one memory summary, and one "Ask your archive" row. Secondary actions live in overflow. Long content (transcript, tool list, activity) is collapsed by default. Four tabs: Home, Recordings, Memory, Pin. Assistant opens from Home; the recording detail opens from a row. No fake metrics, participants or activity.
 
@@ -53,10 +53,10 @@ The product name is open-pin. The interface is English-first with a Russian loca
 
 ## Evidence on Hand
 
-- `README.md` — product description, principles, screenshots.
+- `README.md` — product description, principles, current screenshots.
 - `docs/spec-v2.md` — architecture, privacy invariants, acceptance criteria.
-- `handbook/` — protocol, threat model, build and bench docs.
-- Existing app screenshots under `handbook/screenshots/` and `docs/screenshots-new/`.
+- `handbook/` — protocol, MCP, threat model, build and bench docs.
+- Current app screenshots under `docs/screenshots-v3/`; the design system is in `DESIGN.md`.
 - Real archive/session fixtures are not available in the repo; mockup content must be labelled as synthetic where it could be mistaken for a real recording.
 
 ## Product Principles

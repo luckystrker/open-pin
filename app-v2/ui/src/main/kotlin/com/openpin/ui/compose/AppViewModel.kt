@@ -47,7 +47,6 @@ data class ProviderSettings(
     val ttsVoice: String,
     val sttModel: String,
     val sttCapability: String,
-    val maskedKey: String,
     val configured: Boolean,
     val apiKeyRef: String,
 )
@@ -352,10 +351,14 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             ttsVoice = store?.ttsVoice ?: "alloy",
             sttModel = store?.sttModel ?: "whisper-1",
             sttCapability = store?.sttCapability ?: "batch",
-            maskedKey = store?.maskedKey().orEmpty(),
             configured = store?.isConfigured == true,
             apiKeyRef = store?.apiKeyRef.orEmpty(),
         )
+    }
+
+    /** Keystore decrypt happens off the main thread. */
+    suspend fun maskedProviderKey(): String = withContext(Dispatchers.IO) {
+        hub?.cloudConfig?.maskedKey().orEmpty()
     }
 
     fun saveProvider(
@@ -367,16 +370,19 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         sttModel: String,
         sttCapability: String,
     ) {
-        hub?.saveCloudSettings(
-            baseUrl.trim(),
-            apiKey,
-            chatModel.trim(),
-            ttsModel.trim(),
-            ttsVoice.trim(),
-            sttModel.trim(),
-            sttCapability,
-        )
-        _messages.tryEmit(UiNotice(getString(R.string.notice_provider_saved)))
+        val notice = getString(R.string.notice_provider_saved)
+        viewModelScope.launch(Dispatchers.IO) {
+            hub?.saveCloudSettings(
+                baseUrl.trim(),
+                apiKey,
+                chatModel.trim(),
+                ttsModel.trim(),
+                ttsVoice.trim(),
+                sttModel.trim(),
+                sttCapability,
+            )
+            _messages.tryEmit(UiNotice(notice))
+        }
     }
 
     fun forgetProviderKey() {
@@ -449,8 +455,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun rotateMcpToken() {
-        hub?.rotateMcpToken()
-        _messages.tryEmit(UiNotice(getString(R.string.notice_mcp_token_rotated)))
+        val notice = getString(R.string.notice_mcp_token_rotated)
+        viewModelScope.launch(Dispatchers.IO) {
+            hub?.rotateMcpToken()
+            _messages.tryEmit(UiNotice(notice))
+        }
     }
 
     fun refreshMcpCalls() {
@@ -459,29 +468,36 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     fun mcpEndpointUrl(): String? = hub?.mcpEndpointUrl()
 
-    fun mcpSetupJson(): String? = hub?.mcpSetupJson()
+    /** Keystore decrypt happens off the main thread. */
+    suspend fun mcpSetupJson(): String? = withContext(Dispatchers.IO) {
+        hub?.mcpSetupJson()
+    }
 
-    fun maskedMcpToken(): String = hub?.maskedMcpToken().orEmpty()
+    /** Keystore decrypt happens off the main thread. */
+    suspend fun maskedSecret(ref: String?): String = withContext(Dispatchers.IO) {
+        hub?.maskedSecret(ref).orEmpty()
+    }
 
     // ------------------------------------------------------------- gateway
     fun saveEndpoint(endpoint: Endpoint, secret: String?, password: String?) {
-        hub?.saveEndpoint(endpoint, secret, password)
-        _messages.tryEmit(UiNotice(getString(R.string.notice_endpoint_saved)))
+        val notice = getString(R.string.notice_endpoint_saved)
+        viewModelScope.launch(Dispatchers.IO) {
+            hub?.saveEndpoint(endpoint, secret, password)
+            _messages.tryEmit(UiNotice(notice))
+        }
     }
 
     fun deleteEndpoint(id: String) {
-        hub?.deleteEndpoint(id)
-        _messages.tryEmit(UiNotice(getString(R.string.notice_endpoint_deleted)))
+        val notice = getString(R.string.notice_endpoint_deleted)
+        viewModelScope.launch(Dispatchers.IO) {
+            hub?.deleteEndpoint(id)
+            _messages.tryEmit(UiNotice(notice))
+        }
     }
 
     fun setEndpointEnabled(id: String, enabled: Boolean) {
         hub?.setEndpointEnabled(id, enabled)
     }
-
-    fun maskedEndpointSecret(endpoint: Endpoint): String =
-        hub?.maskedEndpointSecret(endpoint).orEmpty()
-
-    fun maskedSecret(ref: String?): String = hub?.maskedSecret(ref).orEmpty()
 
     fun endpoint(id: String?): Endpoint? = endpoints.value.firstOrNull { it.id == id }
 

@@ -26,6 +26,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -37,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.openpin.archive.McpCallEntity
+import kotlinx.coroutines.launch
 import com.openpin.protocol.PinGattClient
 import com.openpin.ui.R
 import com.openpin.ui.compose.AppViewModel
@@ -75,6 +77,7 @@ fun PinScreen(
     val calls by vm.mcpCalls.collectAsStateWithLifecycle()
     val tokenPresent by vm.tokenPresent.collectAsStateWithLifecycle()
     val clipboard = LocalClipboardManager.current
+    val scope = rememberCoroutineScope()
     var confirmRotate by remember { mutableStateOf(false) }
     var confirmForgetToken by remember { mutableStateOf(false) }
     val copiedMessage = stringResource(R.string.notice_mcp_setup_copied)
@@ -152,19 +155,21 @@ fun PinScreen(
                         )
                         BCodeRow(
                             label = stringResource(R.string.pin_token),
-                            value = vm.maskedMcpToken().ifBlank { "…" },
+                            value = mcp.tokenMasked.ifBlank { "…" },
                         )
                         Row(horizontalArrangement = Arrangement.spacedBy(BSpacing.sm)) {
                             com.openpin.ui.compose.design.BSecondaryButton(
                                 text = stringResource(R.string.pin_copy_setup),
                                 modifier = Modifier.weight(1f),
                                 onClick = {
-                                    val json = vm.mcpSetupJson()
-                                    if (json != null) {
-                                        clipboard.setText(AnnotatedString(json))
-                                        vm.showMessage(copiedMessage)
-                                    } else {
-                                        vm.showMessage(notRunningMessage)
+                                    scope.launch {
+                                        val json = vm.mcpSetupJson()
+                                        if (json != null) {
+                                            clipboard.setText(AnnotatedString(json))
+                                            vm.showMessage(copiedMessage)
+                                        } else {
+                                            vm.showMessage(notRunningMessage)
+                                        }
                                     }
                                 },
                             )

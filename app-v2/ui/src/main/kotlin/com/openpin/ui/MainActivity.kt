@@ -19,8 +19,8 @@ import com.openpin.ui.compose.AppViewModel
 import com.openpin.ui.compose.OpenPinApp
 
 /**
- * The shipping entry point. The Compose graph owns every screen; the legacy XML
- * fragments remain in the repository only as history and are not reachable.
+ * The shipping entry point. The Compose graph owns every screen; the legacy
+ * XML UI has been removed and is not reachable.
  */
 class MainActivity : AppCompatActivity() {
 

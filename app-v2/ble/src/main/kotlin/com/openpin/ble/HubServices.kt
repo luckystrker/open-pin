@@ -141,7 +141,6 @@ class HubServices(private val context: Context) {
     fun refreshMcpCalls() = mcpController.refreshCalls()
     fun setMcpPort(port: Int) = mcpConfig.setPort(port)
     fun mcpPort(): Int = mcpConfig.port
-    fun maskedMcpToken(): String = mcpConfig.maskedToken()
 
     /**
      * The real setup snippet for the clipboard. The token is read here and
