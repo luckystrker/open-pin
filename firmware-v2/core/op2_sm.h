@@ -60,7 +60,8 @@ typedef enum {
     OP2_EV_LINK_RESTORED,
     OP2_EV_IDENTIFY,
     OP2_EV_RECOVERED,
-    OP2_EV_WATCHDOG
+    OP2_EV_WATCHDOG,
+    OP2_EV_STORAGE_FAULT
 } op2_sm_event_t;
 
 typedef enum {

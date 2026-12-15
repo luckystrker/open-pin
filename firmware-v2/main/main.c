@@ -147,8 +147,13 @@ void app_main(void)
     unsigned fw_major = 0, fw_minor = 0, fw_patch = 0;
     (void)sscanf(fw_version, "%u.%u.%u", &fw_major, &fw_minor, &fw_patch);
 
+    const op2_offline_t *offline = flash_ring_offline();
+#ifdef CONFIG_OPENPIN_DUAL_SD
+    extern const op2_offline_t *card_mount(const op2_offline_t *flash);
+    offline = card_mount(offline);
+#endif
     op2_core_init(&s_core, ble_transport(), audio, led_if(), speech_if(),
-                  flash_ring_offline(), nvs_store_if(), rnd, name, BOARD_NAME,
+                  offline, nvs_store_if(), rnd, name, BOARD_NAME,
                   (uint8_t)fw_major, (uint8_t)fw_minor, (uint8_t)fw_patch,
                   platform_now_ms());
 
@@ -180,5 +185,5 @@ void app_main(void)
              BOARD_NAME, audio_kind,
              ble_is_mock() ? "mock (no radio)" : "nimble");
 
-    xTaskCreate(device_loop, "op2_loop", 6144, NULL, 5, NULL);
+    xTaskCreate(device_loop, "op2_loop", 12288, NULL, 5, NULL);
 }

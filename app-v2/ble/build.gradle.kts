@@ -25,6 +25,8 @@ android {
 
 dependencies {
     api(project(":protocol"))
+    implementation(project(":speech"))
+    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.23.2")
     implementation(project(":archive"))
     implementation(project(":mcp"))
     implementation("androidx.core:core-ktx:1.13.1")

@@ -1,6 +1,8 @@
 idf_component_register(
     SRCS
         "op2_adpcm.c"
+        "op2_voice.c"
+        "op2_card.c"
         "op2_battery.c"
         "op2_bond.c"
         "op2_core.c"

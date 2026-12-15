@@ -27,7 +27,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 REPO = ROOT.parent
 VERSION_FILE = REPO / "VERSION"
-DEFAULT_VARIANTS = ("xiao_i2s", "xiao_mock")
+DEFAULT_VARIANTS = ("xiao_i2s", "xiao_mock", "xiao_dual_sd")
 APP_DESC_OFFSET = 0x20
 APP_DESC_MAGIC = 0xABCD5432
 APP_DESC_VERSION_OFFSET = 0x30
@@ -39,6 +39,10 @@ The merged image contains the bootloader, the partition table and the
 application. It is flashed at offset 0. This overwrites NVS, including bonding
 and settings. Back up recordings first. Use the same app version and follow
 the D7/Q1 indicator wiring in the build guide.
+
+Use `xiao_i2s` for v3. The `xiao_dual_sd` prototype requires the ESP32S3
+Plus and v4 wiring. It uses the first 8 MB of flash. The `xiao_mock` image
+produces synthetic audio.
 
 ## One command
 

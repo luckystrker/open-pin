@@ -9,6 +9,8 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "op2_card.h"
+#include "op2_voice.h"
 #include "op2_adpcm.h"
 #include "op2_battery.h"
 #include "op2_bond.h"
@@ -2827,10 +2829,142 @@ static void test_core_pipeline_fail_and_tts_stall(void)
     CHECK(r.core.sm.state == OP2_SM_IDLE, "a good tts_end returns to idle");
 }
 
+static unsigned magnitude(const uint8_t *pcm)
+{
+    unsigned m=0;
+    for (int i=0; i<OP2_PCM_BYTES; i+=2) {
+        int sample=(int16_t)(pcm[i] | pcm[i+1]<<8);
+        m+=abs(sample);
+    }
+    return m/OP2_CHUNK_SAMPLES;
+}
+
+static void test_voice(void)
+{
+    op2_voice_t state;
+    uint32_t slots[OP2_CHUNK_SAMPLES][2]={{0}};
+    uint8_t pcm[OP2_PCM_BYTES];
+    op2_voice_reset(&state);
+    op2_voice_process(&state,slots,pcm);
+    CHECK(magnitude(pcm)==0,"digital silence");
+    uint32_t seed=97;
+    for (int b=0;b<80;b++) {
+        for (int i=0;i<OP2_CHUNK_SAMPLES;i++) {
+            for (int c=0;c<2;c++) {
+                seed=1664525u*seed+1013904223u;
+                slots[i][c]=((seed>>23)-256u)<<16;
+            }
+        }
+        op2_voice_process(&state,slots,pcm);
+    }
+    printf("Diffuse noise mean absolute output %u (input ~128)\n",magnitude(pcm));
+    CHECK(magnitude(pcm)<35,"diffuse stationary background reduced");
+    for (int c=0;c<2;c++) {
+        op2_voice_reset(&state);
+        memset(slots,0,sizeof(slots));
+        for (int i=0;i<OP2_CHUNK_SAMPLES;i++)
+            slots[i][c]=(uint32_t)(i%40<20 ? 900 : -900)<<16;
+        for (int b=0;b<40;b++) op2_voice_process(&state,slots,pcm);
+        CHECK(magnitude(pcm)>1000,"single live microphone and gain control");
+    }
+    op2_voice_reset(&state);
+    for (int i=0;i<OP2_CHUNK_SAMPLES;i++) {
+        seed=1664525u*seed+1013904223u;
+        slots[i][0]=seed;
+        slots[i][1]=i>=2 ? slots[i-2][0] : 0;
+    }
+    op2_voice_process(&state,slots,pcm);
+    CHECK(state.lag==2,"delayed right channel aligned");
+    CHECK(magnitude(pcm)>8000,"coherent signal retained");
+    for (int i=0;i<OP2_PCM_BYTES;i+=2)
+        CHECK(abs((int16_t)(pcm[i]|pcm[i+1]<<8))<=30000,"transient limiter");
+    for (int i=0;i<OP2_CHUNK_SAMPLES;i++) slots[i][0]=slots[i][1]=0x60000000u;
+    for (int i=0;i<10;i++) op2_voice_process(&state,slots,pcm);
+    CHECK(magnitude(pcm)<5,"DC offset removed");
+}
+
+static int fail_commit(void *ctx,uint32_t chunks,uint32_t ms) { return OP2_OFFLINE_ERR; }
+
+static void test_card(void)
+{
+    static ring_rig_t g;
+    static rig_t r;
+    CHECK(ring_rig_open(&g,32)==0,"flash fallback ready");
+    const char *dir=getenv("OP2_CARD_TEST_DIR");
+    op2_offline_t *s=op2_card_open(dir,&g.hook,8000000,7000000);
+    CHECK(s!=NULL,"temporary card opened");
+    if (!s) return;
+    uint8_t id[16], other[16], pcm[OP2_PCM_BYTES]={0};
+    make_sid(id,12);
+    make_sid(other,23);
+    CHECK(s->begin(s->ctx,id,64)==0,"SD start");
+    for (int i=0;i<40;i++) {
+        pcm[1]=(uint8_t)i;
+        CHECK(s->write(s->ctx,pcm,sizeof(pcm))==0,"SD write");
+    }
+    CHECK(s->end(s->ctx,40,300)==0,"SD commit");
+    CHECK(g.ring.n_slots==0,"card preferred");
+    CHECK(s->delete(s->ctx,id)==OP2_OFFLINE_NOT_SYNCED,"no delete before ack");
+    CHECK(s->begin(s->ctx,other,130)==0,"interrupted recording");
+    CHECK(s->write(s->ctx,pcm,sizeof(pcm))==0,"power cut after write");
+    op2_card_close(s);
+    s=op2_card_open(dir,&g.hook,8000000,200);
+    CHECK(s!=NULL,"rescan");
+    if (!s) return;
+    char page[180];
+    uint32_t next;
+    CHECK(s->list(s->ctx,0,page,sizeof(page),&next)==0 && !next &&
+          strstr(page,"\"bytes\":2400") && strstr(page,"\"duration_ms\":300"),
+          "only committed recordings listed");
+    uint8_t data[2400],frag[218];
+    size_t n,off=0;
+    while (off<sizeof(data)) {
+        int rc=s->frame(s->ctx,id,off,data+off,sizeof(frag),&n);
+        if (rc!=0 || !n) break;
+        off+=n;
+    }
+    char crc[48];
+    snprintf(crc,sizeof(crc),"\"crc32\":%u",(unsigned)op2_crc32(data,off));
+    CHECK(off==2400 && strstr(page,crc),"SD payload matches announced CRC");
+    CHECK(!s->frame(s->ctx,id,53,frag,sizeof(frag),&n) && n==218 &&
+          !memcmp(frag,data+53,n),"resume at nonaligned offset");
+    CHECK(s->frame(s->ctx,id,2500,frag,sizeof(frag),&n)!=0,"reject invalid offset");
+    CHECK(!s->begin(s->ctx,other,300) && !s->write(s->ctx,pcm,sizeof(pcm)) &&
+          !s->end(s->ctx,1,7) && g.ring.n_slots==1,"full card falls back to flash");
+    CHECK(!s->list(s->ctx,0,page,sizeof(page),&next) && next==1,"card then flash");
+    CHECK(!s->list(s->ctx,1,page,sizeof(page),&next) && !next &&
+          strstr(page,"\"bytes\":60"),"last page in flash");
+    CHECK(!s->frame(s->ctx,other,0,frag,sizeof(frag),&n) && n==60,"read flash");
+    CHECK(!s->mark_synced(s->ctx,id,false) &&
+          s->delete(s->ctx,id)==OP2_OFFLINE_NOT_SYNCED,"CRC mismatch blocks deletion");
+    CHECK(!s->mark_synced(s->ctx,id,true),"positive ack");
+    op2_card_close(s);
+    s=op2_card_open(dir,&g.hook,8000000,7000000);
+    CHECK(s && !s->list(s->ctx,0,page,sizeof(page),&next) &&
+          strstr(page,"\"synced\":true"),"ack survives remount");
+    CHECK(s && !s->delete(s->ctx,id),"delete after ack");
+    /* Leave a real card file for the Python WAV interoperability test. */
+    memset(pcm,0,sizeof(pcm));
+    pcm[1]=0x70;
+    CHECK(s && !s->begin(s->ctx,id,64) && !s->write(s->ctx,pcm,sizeof(pcm)) &&
+          !s->end(s->ctx,1,7),"OPC1 fixture for WAV export");
+    op2_card_close(s);
+    rig_init_ring(&r,&g,false);
+    r.offline_if.end=fail_commit;
+    op2_core_event(&r.core,OP2_EV_BTN_SHORT,r.now);
+    op2_core_poll(&r.core,r.now+8);
+    op2_core_event(&r.core,OP2_EV_BTN_SHORT,r.now+16);
+    CHECK(!r.core.capturing && r.core.sm.state==OP2_SM_ERROR &&
+          r.led.pattern==OP2_LED_FAST,"commit error is visible");
+    ring_rig_free(&g);
+}
+
 int main(void)
 {
     setvbuf(stdout, NULL, _IONBF, 0);   /* keep output if a test crashes */
     struct { const char *name; void (*fn)(void); } tests[] = {
+        { "voice", test_voice },
+        { "card", test_card },
         { "frame_layout", test_frame_layout },
         { "frame_sequence", test_frame_sequence },
         { "status_layout", test_status_layout },

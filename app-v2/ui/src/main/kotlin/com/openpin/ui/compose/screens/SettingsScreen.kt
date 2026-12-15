@@ -56,6 +56,7 @@ fun SettingsScreen(
     val theme by vm.theme.collectAsStateWithLifecycle()
     val configured by vm.cloudConfigured.collectAsStateWithLifecycle()
     val capture by vm.capture.collectAsStateWithLifecycle()
+    val phone by vm.phoneSpeech.collectAsStateWithLifecycle()
     val settings = remember { vm.providerSettings() }
     var maskedKey by remember { mutableStateOf("") }
     LaunchedEffect(configured) {
@@ -94,6 +95,7 @@ fun SettingsScreen(
             modifier = Modifier.weight(1f),
             contentPadding = PaddingValues(bottom = BSpacing.xxl),
         ) {
+            item { PhoneSpeechSettings(vm, recording = capture != null) }
             item {
                 Column(Modifier.padding(horizontal = BSpacing.screen)) {
                     BSectionHeader(title = stringResource(R.string.settings_provider))
@@ -149,7 +151,7 @@ fun SettingsScreen(
                                 label = stringResource(R.string.settings_chat_model),
                             )
                         }
-                        Column(Modifier.weight(1f)) {
+                        if (!phone.selected) Column(Modifier.weight(1f)) {
                             BTextField(
                                 value = sttModel,
                                 onValueChange = { sttModel = it },
@@ -157,24 +159,26 @@ fun SettingsScreen(
                             )
                         }
                     }
-                    Spacer(Modifier.height(BSpacing.md))
-                    Text(
-                        stringResource(R.string.settings_stt_mode),
-                        style = BType.caption,
-                        color = colors.muted,
-                    )
-                    Spacer(Modifier.height(BSpacing.sm))
-                    Row(horizontalArrangement = Arrangement.spacedBy(BSpacing.sm)) {
-                        BChip(
-                            stringResource(R.string.settings_stt_batch),
-                            selected = sttCapability == "batch",
-                            onClick = { sttCapability = "batch" },
+                    if (!phone.selected) {
+                        Spacer(Modifier.height(BSpacing.md))
+                        Text(
+                            stringResource(R.string.settings_stt_mode),
+                            style = BType.caption,
+                            color = colors.muted,
                         )
-                        BChip(
-                            stringResource(R.string.settings_stt_streaming),
-                            selected = sttCapability == "streaming",
-                            onClick = { sttCapability = "streaming" },
-                        )
+                        Spacer(Modifier.height(BSpacing.sm))
+                        Row(horizontalArrangement = Arrangement.spacedBy(BSpacing.sm)) {
+                            BChip(
+                                stringResource(R.string.settings_stt_batch),
+                                selected = sttCapability == "batch",
+                                onClick = { sttCapability = "batch" },
+                            )
+                            BChip(
+                                stringResource(R.string.settings_stt_streaming),
+                                selected = sttCapability == "streaming",
+                                onClick = { sttCapability = "streaming" },
+                            )
+                        }
                     }
                     Spacer(Modifier.height(BSpacing.md))
                     Row(horizontalArrangement = Arrangement.spacedBy(BSpacing.sm)) {

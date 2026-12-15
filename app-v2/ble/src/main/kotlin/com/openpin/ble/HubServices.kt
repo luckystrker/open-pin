@@ -31,6 +31,7 @@ import com.openpin.protocol.gateway.TranscriptRouter
 import com.openpin.protocol.stt.OpenAiCompatibleSttAdapter
 import com.openpin.protocol.stt.PcmTranscript
 import com.openpin.protocol.stt.SttAdapter
+import com.openpin.speech.SpeechRouter
 import com.openpin.protocol.stt.SttCapability
 import com.openpin.protocol.stt.SttPcmSink
 import com.openpin.protocol.stt.Wav
@@ -171,16 +172,37 @@ class HubServices(private val context: Context) {
     }
 
     // ------------------------------------------------------------- speech
-    @Volatile
-    private var sttAdapter: SttAdapter? = null
+    private val phoneSpeech = PhoneSpeech(
+        context, scope, preferPhone = !cloudConfig.isConfigured && DemoMode.scenario == null
+    )
+    val phoneSpeechState get() = phoneSpeech.state
+    private val router = SpeechRouter(
+        scope,
+        usePhone = { phoneSpeech.selected },
+        phone = { phoneSpeech.engine },
+        provider = ::buildStt,
+        phoneFile = { wav, _ -> phoneSpeech.engine.transcribe(wav) },
+        providerFile = { wav, lang -> OkHttpSttTransport(cloudConfig, http).transcribeBatch(wav, lang) },
+    )
+    val stt: SttAdapter get() = router
 
-    @Volatile
-    private var speechSink: PcmSink? = null
+    private fun canTranscribe() = if (phoneSpeech.selected) phoneSpeechState.value.installed
+        else cloudConfig.isConfigured || DemoMode.pins() != null
 
-    val stt: SttAdapter
-        get() = sttAdapter ?: synchronized(this) {
-            sttAdapter ?: buildStt().also { sttAdapter = it }
-        }
+    private fun editSpeech(action: () -> Unit) = router.configure {
+        check(_capture.value == null && !PinLinkManager.snapshot.value.recording)
+        action()
+    }
+
+    suspend fun testPhoneSpeech(wav: ByteArray): String {
+        check(phoneSpeechState.value.installed && _capture.value == null)
+        return router.transcribe(wav, appPrefs.language, phoneOnly = true)
+    }
+
+    fun selectPhoneSpeech(enabled: Boolean) = editSpeech { phoneSpeech.select(enabled) }
+    fun installPhoneSpeech() = editSpeech { phoneSpeech.install() }
+    fun cancelPhoneDownload() { phoneSpeech.cancel() }
+    fun removePhoneSpeech() = editSpeech { phoneSpeech.remove() }
 
     private fun buildStt(): SttAdapter {
         val demo = DemoMode.sttTransport()
@@ -196,10 +218,7 @@ class HubServices(private val context: Context) {
         )
     }
 
-    val pcmSink: PcmSink
-        get() = speechSink ?: synchronized(this) {
-            speechSink ?: buildPcmSink().also { speechSink = it }
-        }
+    val pcmSink: PcmSink by lazy { buildPcmSink() }
 
     private fun buildPcmSink(): PcmSink {
         val sttSink = SttPcmSink(
@@ -213,7 +232,7 @@ class HubServices(private val context: Context) {
                 _capture.value = CaptureState(id, mode, trigger, startedAt)
             },
             language = { appPrefs.language },
-            canTranscribe = { cloudConfig.isConfigured || DemoMode.pins() != null },
+            canTranscribe = ::canTranscribe,
             onCommandSkipped = ::finishSilentCommand,
             onCaptureEnded = { _, _ -> _capture.value = null },
         )
@@ -250,17 +269,6 @@ class HubServices(private val context: Context) {
             )
         }
         db.sessionDao().upsert(row)
-    }
-
-    /** Rebuilds the speech path after the cloud settings change. */
-    @Synchronized
-    fun reloadSpeech() {
-        val next = buildStt()
-        sttAdapter = next
-        val sink = buildPcmSink()
-        speechSink = sink
-        PinLinkManager.setPcmSink(sink)
-        _cloudConfigured.value = cloudConfig.isConfigured
     }
 
     private val _capture = MutableStateFlow<CaptureState?>(null)
@@ -514,9 +522,11 @@ class HubServices(private val context: Context) {
         sttModel: String,
         sttCapability: String,
     ) {
-        cloudConfig.save(baseUrl, apiKey, chatModel, ttsModel, ttsVoice, sttModel)
-        cloudConfig.setSttCapability(sttCapability)
-        reloadSpeech()
+        editSpeech {
+            cloudConfig.save(baseUrl, apiKey, chatModel, ttsModel, ttsVoice, sttModel)
+            cloudConfig.setSttCapability(sttCapability)
+            _cloudConfigured.value = cloudConfig.isConfigured
+        }
     }
 
     fun forgetCloudKey() {
@@ -571,8 +581,7 @@ class HubServices(private val context: Context) {
             ?: return@withContext null
         if (wav.size <= 44) return@withContext null
         try {
-            val text = OkHttpSttTransport(cloudConfig, http)
-                .transcribeBatch(wav, appPrefs.language)
+            val text = router.transcribe(wav, appPrefs.language)
                 .trim()
             if (text.isEmpty()) return@withContext null
             if (!archive.saveTranscript(sessionId, text, session.startedAtMs)) return@withContext null
@@ -1015,11 +1024,10 @@ class HubServices(private val context: Context) {
         withContext(Dispatchers.IO) { db.runInTransaction { mergeSession(entity) } }
         refreshSessions()
 
-        if (!cloudConfig.isConfigured) return
+        if (!canTranscribe()) return
         scope.launch {
             try {
-                val text = OkHttpSttTransport(cloudConfig, http)
-                    .transcribeBatch(wav, appPrefs.language)
+                val text = router.transcribe(wav, appPrefs.language)
                     .trim()
                 if (text.isNotEmpty()) {
                     val saved = withContext(Dispatchers.IO) {

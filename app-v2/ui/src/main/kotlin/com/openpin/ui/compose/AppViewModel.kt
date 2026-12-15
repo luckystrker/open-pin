@@ -115,6 +115,44 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     val cloudConfigured: StateFlow<Boolean> =
         hub?.cloudConfigured ?: MutableStateFlow(false)
 
+    val phoneSpeech = hub?.phoneSpeechState ?: MutableStateFlow(com.openpin.ble.PhoneSpeechState())
+
+    private fun changeSpeech(action: (HubServices) -> Unit) {
+        viewModelScope.launch {
+            try {
+                withContext(Dispatchers.IO) { action(checkNotNull(hub)) }
+                _partial.value = ""
+            } catch (e: IllegalStateException) {
+                _messages.emit(UiNotice(getString(R.string.stt_busy), error = true))
+            }
+        }
+    }
+
+    suspend fun testPhoneSpeech(uri: android.net.Uri): String = withContext(Dispatchers.IO) {
+        val app = getApplication<Application>()
+        val wav = checkNotNull(app.contentResolver.openInputStream(uri)).use { input ->
+            val bytes = java.io.ByteArrayOutputStream()
+            val block = ByteArray(16384)
+            while (true) {
+                val n = input.read(block)
+                if (n < 0) break
+                require(bytes.size() + n <= 44 + 60 * 32000)
+                bytes.write(block, 0, n)
+            }
+            bytes.toByteArray()
+        }
+        val start = android.os.SystemClock.elapsedRealtime()
+        val text = checkNotNull(hub).testPhoneSpeech(wav)
+        val elapsed = android.os.SystemClock.elapsedRealtime() - start
+        app.getString(R.string.stt_test_result, (wav.size - 44) / 32000.0, elapsed / 1000.0,
+            text.ifBlank { app.getString(R.string.stt_test_empty) })
+    }
+
+    fun selectPhoneSpeech(enabled: Boolean) = changeSpeech { it.selectPhoneSpeech(enabled) }
+    fun installPhoneSpeech() = changeSpeech { it.installPhoneSpeech() }
+    fun removePhoneSpeech() = changeSpeech { it.removePhoneSpeech() }
+    fun cancelPhoneDownload() { hub?.cancelPhoneDownload() }
+
     private val _partial = MutableStateFlow("")
     val partial: StateFlow<String> = _partial.asStateFlow()
 

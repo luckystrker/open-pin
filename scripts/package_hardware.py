@@ -25,6 +25,9 @@ VERSION_FILE = ROOT / "VERSION"
 SEMVER = re.compile(r"^\d+\.\d+\.\d+$")
 
 DOCS = [
+    "handbook/wiring-v4.png",
+    "handbook/local-stt.md",
+    "enclosure/v4/README.md",
     "handbook/README.md",
     "handbook/build-guide.md",
     "handbook/assembly.md",
@@ -45,7 +48,13 @@ ROOT_FILES = [
 ]
 
 ENCLOSURE_SOURCE_FILES = [
+    "enclosure/v4/build.py",
+    "enclosure/v4/render.py",
+    "scripts/card_to_wav.py",
+    "firmware-v2/main/pinmap_plus.h",
     "enclosure/v3/build.py",
+    "enclosure/v3/check_fit.py",
+    "enclosure/v3/fit.md",
     "enclosure/v3/render.py",
     "enclosure/v3/layout.py",
     "handbook/wiring_diagram.py",
@@ -53,6 +62,11 @@ ENCLOSURE_SOURCE_FILES = [
 ]
 
 ENCLOSURE_FILES = [
+    "enclosure/v4/assembly.step",
+    "enclosure/v4/checks.json",
+    "enclosure/v4/studio.png",
+    *(f"enclosure/v4/{part}.{fmt}" for part in ("shell", "tray", "lid", "key")
+      for fmt in ("step", "stl", "3mf")),
     "enclosure/v3/assembly.step",
     "enclosure/v3/checks.json",
     "enclosure/v3/layout.png",
@@ -61,14 +75,18 @@ ENCLOSURE_FILES = [
       for fmt in ("step", "stl", "3mf")),
 ]
 
-START_HERE = """# open-pin {version} · v3
+START_HERE = """# open-pin {version}
 
-[Начните с инструкции](handbook/build-guide.md). Сборка для стенда.
-Старая схема с катодом LED на GND несовместима. Нужен вход D7 через Q1.
+Choose the matching board, wiring, printed parts and firmware before ordering.
 
-Read [the build guide](handbook/build-guide.md) before ordering. The enclosure
-is a fit prototype. Slice the four v3 parts for your own printer. No G-code.
-Use matching firmware and app versions. Check SHA256SUMS after extraction.
+| Prototype | Controller | Audio and storage | Image |
+|---|---|---|---|
+| [v4 · новый корпус](enclosure/v4/README.md) | XIAO ESP32S3 Plus | Two INMP441s, microSD + flash | `xiao_dual_sd` |
+| [v3 · базовая версия](handbook/build-guide.md) | XIAO ESP32S3 | One INMP441, flash | `xiao_i2s` |
+
+Both are bench prototypes. Verify dimensions, power and the D7/Q1 recording
+indicator before assembly. Slice only the four parts from your chosen version.
+Back up recordings before flashing. Verify SHA256SUMS after extraction.
 If firmware/ or app/ is absent, that binary is not included in this bundle.
 See handbook/app-setup.md for app build instructions.
 """

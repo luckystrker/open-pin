@@ -71,7 +71,9 @@ there is no number to compare. See the
 
 ## 3. Configure the provider
 
-Open **Pin → Settings**. The app talks to an OpenAI-compatible endpoint with
+Open **Pin → Settings → Speech recognition**. For [local GigaAM v4](local-stt.md), choose **On phone** and download the 252 MB model. New installations start in phone mode and save audio without transcription until you download the model. An existing cloud speech setup is preserved on upgrade. Switching from phone to cloud requires confirmation.
+
+Cloud speech and other AI features use an OpenAI-compatible endpoint with
 the common `/chat/completions`, `/audio/transcriptions` and `/audio/speech`
 shapes.
 
@@ -84,10 +86,9 @@ shapes.
 | Speech recognition | **streaming** (live captions) or **after recording** (batch) |
 | TTS model / voice | speech synthesis used for pin playback |
 
-Use the matching 0.4.0 build. Earlier published APKs do not implement this
-handshake. Batch transcription is the default. Streaming requires a compatible
+Use the matching source build for 0.5.0 prototypes. The handshake was introduced in 0.4.0. Cloud transcription defaults to batch. Cloud streaming requires a compatible
 custom WebSocket endpoint at /audio/transcriptions/stream. A standard REST
-endpoint alone does not provide live captions. With credentials configured,
+endpoint alone does not provide live captions. In cloud speech mode with credentials configured,
 recordings are sent for transcription even when auto-analysis is disabled.
 Select HTTPS. Plain HTTP transmits credentials and data without encryption.
 
@@ -172,7 +173,7 @@ blank.
 Press **Offline sync** on Pin to page through what the pin stored. Pick one and
 download. The app resumes from the last offset, verifies the per-frame and
 whole-session checksums, saves a WAV **before** asking the pin to delete its
-copy, then transcribes it if a provider is configured. Three consecutive
+copy, then transcribes it using the selected local model or cloud provider if ready. Three consecutive
 failures mark the session corrupt.
 
 Deleting a recording removes the WAV, transcript, card, tasks, memories, FTS

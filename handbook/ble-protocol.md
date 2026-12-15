@@ -187,7 +187,14 @@ the ASCII string `123456789` is `0xCBF43926`.
 
 ## 8. Stored session header
 
-Each offline session starts with a 64-byte header on its own erase sector:
+On v4 the wire format stays the same. Card files under `OPENPIN` use a
+32-byte OPC1 header followed by continuous IMA-ADPCM. The header holds ASCII
+`OPC1`, 16 binary session ID bytes, payload length, payload CRC-32 and CRC-32
+of the first 28 bytes. The last three fields are little-endian uint32.
+Only payload bytes count for transfer offsets. The [WAV extractor](../scripts/card_to_wav.py)
+validates both checksums. The rest of this section describes internal flash.
+
+Each flash session starts with a 64-byte header on its own erase sector:
 
 | Field | Notes |
 |---|---|

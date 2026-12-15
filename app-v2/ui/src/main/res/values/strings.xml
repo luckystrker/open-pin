@@ -263,7 +263,7 @@
     <!-- settings -->
     <string name="settings_title">Settings</string>
     <string name="settings_provider">AI provider</string>
-    <string name="settings_provider_hint">With a provider configured, recordings are sent for transcription. Automatic analysis is a separate choice.</string>
+    <string name="settings_provider_hint">Chat, summaries and voice replies use this provider. Automatic analysis is optional.</string>
     <string name="settings_base_url">Base URL</string>
     <string name="settings_api_key">API key</string>
     <string name="settings_api_key_keep">Leave blank to keep %1$s</string>
@@ -278,7 +278,7 @@
     <string name="settings_http_warning">HTTP is unencrypted. Use it only on a trusted local network.</string>
     <string name="settings_forget_key">Remove provider key</string>
     <string name="settings_forget_key_title">Remove the key?</string>
-    <string name="settings_forget_key_body">Transcription, answers and speech stop working until a new key is entered. Agent endpoint secrets stay.</string>
+    <string name="settings_forget_key_body">Cloud recognition, answers and voice replies require a new key. Local recognition and agent secrets stay available.</string>
     <string name="settings_auto_analyze">Analyze new recordings automatically</string>
     <string name="settings_auto_analyze_hint">Only after you allow the provider to read transcripts. Manual Analyze always works.</string>
     <string name="settings_auto_analyze_needs_consent">Allow the provider to read transcripts before enabling this.</string>
@@ -295,11 +295,11 @@
     <string name="settings_about">About</string>
     <string name="settings_about_version">Version %1$s</string>
     <string name="settings_about_protocol">open-pin protocol v2 · BLE</string>
-    <string name="settings_about_licenses">Commissioner and IBM Plex Mono are used under the SIL Open Font License.</string>
+    <string name="settings_about_licenses">Commissioner and IBM Plex Mono use the SIL Open Font License. GigaAM v4 and ONNX Runtime licenses are included in the app assets.</string>
 
     <!-- consent and confirmation -->
     <string name="consent_title">Use your provider to summarize recordings?</string>
-    <string name="consent_body">Automatic analysis sends transcripts to your provider for cards, tasks and recaps. Speech recognition sends audio separately, even with automatic analysis off.</string>
+    <string name="consent_body">Automatic analysis sends transcripts to your provider for cards, tasks and recaps. Your speech recognition setting controls audio uploads separately.</string>
     <string name="consent_enable">Enable auto-analysis</string>
     <string name="consent_not_now">Not now</string>
     <string name="confirm_title">Confirm this command?</string>
@@ -500,7 +500,7 @@
     <string name="welcome_step1_title">Tap to record</string>
     <string name="welcome_step1_body">Tap again to stop. For a voice command, hold for 2 seconds and release before speaking.</string>
     <string name="welcome_step2_title">Bring recordings to your phone</string>
-    <string name="welcome_step2_body">Open the Pin tab to download offline recordings. Connect a speech provider for transcripts.</string>
+    <string name="welcome_step2_body">Open the Pin tab to sync offline recordings. Choose on-phone or cloud transcription in Settings.</string>
     <string name="welcome_step3_title">Find a detail</string>
     <string name="welcome_step3_body">Listen again, search transcripts or ask about a conversation.</string>
     <string name="welcome_privacy">Get consent before recording. With cloud features enabled, your provider may receive audio and text.</string>
@@ -570,7 +570,7 @@
     <string name="cloud_key_forgotten">Key removed</string>
     <string name="action_forget_cloud_key">Remove provider key</string>
     <string name="cloud_key_forget_title">Remove the key?</string>
-    <string name="cloud_key_forget_message">The key is removed from Keystore. Recognition, answers and speech stop until a new key is entered. Endpoint secrets stay.</string>
+    <string name="cloud_key_forget_message">Removing the key disables cloud features. Local transcription stays available.</string>
     <string name="cloud_url_invalid">An http(s) URL is required</string>
     <string name="field_stt_mode">Speech recognition</string>
     <string name="field_stt_model">Recognition model</string>
@@ -647,4 +647,23 @@
     <string name="pair_failed">Check Bluetooth permissions and try connecting again.</string>
     <string name="pair_key_mismatch">Wrong pin key. Use the original phone or follow the reset steps in the build guide.</string>
     <string name="action_pause">Pause</string>
+    <string name="stt_phone">On phone</string>
+    <string name="stt_cloud">Cloud</string>
+    <string name="stt_live">On phone · GigaAM v4</string>
+    <string name="stt_local_hint">Live captions and saved recordings are processed on this phone. No audio goes to the speech provider. AI features may still send text to your provider.</string>
+    <string name="stt_cloud_hint">With a provider configured, audio from live and synced recordings is sent for transcription. This also applies when you retry from the archive.</string>
+    <string name="stt_cloud_confirm">Switch to cloud transcription?</string>
+    <string name="stt_busy">Wait for recording or transcription to finish before changing settings.</string>
+    <string name="stt_missing">Until you download the model, recordings are saved as audio only.</string>
+    <string name="stt_failed">Download or verification failed. Check your connection and free space, then retry. Audio stays on the phone.</string>
+    <string name="stt_download">Download model · 252 MB</string>
+    <string name="stt_download_cancel">Cancel download · %1$d%%</string>
+    <string name="stt_remove">Remove GigaAM v4 · 252 MB</string>
+    <string name="stt_remove_hint">Recordings and transcripts will be kept. Removing the model will not change your recognition mode.</string>
+    <string name="stt_test">Test with a WAV file</string>
+    <string name="stt_test_running">Transcribing on phone…</string>
+    <string name="stt_test_hint">Standard PCM WAV, mono, 16 kHz, 16 bit, up to 60 s. Results stay on this screen.</string>
+    <string name="stt_test_result">%1$.1f s of audio in %2$.2f s\n%3$s</string>
+    <string name="stt_test_empty">No speech detected</string>
+    <string name="stt_test_failed">Could not transcribe. Check the model, recording status and WAV format (16 kHz mono PCM, 16 bit, up to 60 s).</string>
 </resources>

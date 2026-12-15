@@ -1,4 +1,6 @@
-# open-pin 0.4.0 · сборка первого экземпляра
+# open-pin 0.5.0 · сборка первого экземпляра
+
+> Для XIAO ESP32S3 Plus, двух микрофонов и microSD используйте [инструкцию v4](../enclosure/v4/README.md) и прошивку `xiao_dual_sd`. Ниже описана версия v3.
 
 ![Корпус v3, рендер](../app-v2/ui/src/main/res/drawable-nodpi/pin_v3.png)
 
@@ -17,7 +19,7 @@
 
 ```bash
 python -m pip install "esptool>=4.7,<5"
-python -m esptool --chip esp32s3 -p /dev/ttyACM0 -b 460800 write_flash 0x0 open-pin-firmware-0.4.0-xiao_i2s-merged.bin
+python -m esptool --chip esp32s3 -p /dev/ttyACM0 -b 460800 write_flash 0x0 open-pin-firmware-0.5.0-xiao_i2s-merged.bin
 ```
 
 Если порт не появился, удерживайте BOOT, кратко нажмите RESET и отпустите BOOT. После прошивки нажмите RESET. Для последующих обновлений при неизменной разметке можно записывать только `openpin_v2.bin` по адресу `0x10000`. Не используйте для этого файл с суффиксом `merged`.

@@ -15,6 +15,10 @@ import numpy as np
 from stl import mesh as stl_mesh
 
 TARGETS = {
+    "v4/shell.stl": (81.5, 54.0, 23.0),
+    "v4/tray.stl": (71.4, 49.2, 6.7),
+    "v4/lid.stl": (76.0, 54.0, 2.0),
+    "v4/key.stl": (12.6, 12.6, 3.6),
     "v3/shell.stl": (75.5, 43.0, 20.0),
     "v3/tray.stl": (65.4, 29.7, 3.7),
     "v3/lid.stl": (70.0, 43.0, 2.0),
@@ -75,7 +79,7 @@ def main() -> int:
             continue
         all_errors += check(p, target)
     scanned = sorted(enc.glob("*.stl")) + sorted(enc.glob("v2/*.stl")) \
-        + sorted(enc.glob("v2/modules/*.stl")) + sorted(enc.glob("v3/*.stl"))
+        + sorted(enc.glob("v2/modules/*.stl")) + sorted(enc.glob("v3/*.stl")) + sorted(enc.glob("v4/*.stl"))
     for p in scanned:
         rel = p.relative_to(enc).as_posix()
         if rel in TARGETS or p.name in SKIP:

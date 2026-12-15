@@ -6,6 +6,11 @@ on-flash offline ring when the link cannot carry live audio.
 
 Target: XIAO ESP32-S3, ESP-IDF v5.3.2.
 
+The [v4 prototype](../enclosure/v4/README.md) adds the `xiao_dual_sd` target
+for XIAO ESP32S3 Plus. The second I²S slot feeds `op2_voice`. The output is
+still 16 kHz mono. `op2_card` stores offline clips on FAT32 with the flash
+ring available when starting a session without writable card space.
+
 ## Layout
 
 ```

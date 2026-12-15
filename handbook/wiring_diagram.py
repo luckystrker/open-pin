@@ -25,7 +25,7 @@ PINMAP = os.path.join(ROOT, "firmware-v2", "main", "pinmap.h")
 # The board's own pin labels for the GPIOs this design uses. The header carries
 # the same mapping in its comments; the script checks the two agree.
 BOARD_LABELS = {1: "D0", 2: "D1", 3: "D2", 4: "D3", 5: "D4", 6: "D5",
-                43: "D6", 44: "D7", 7: "D8", 8: "D9", 9: "D10"}
+                43: "D6", 44: "D7", 7: "D8", 8: "D9", 9: "D10", 38: "D11", 39: "D12", 40: "D13"}
 
 # Net list: (module, module pin, board pin, signal name, colour key)
 # "board pin" is a pinmap.h define, a rail, or None for a module-only net.
@@ -111,6 +111,8 @@ def build_modules() -> list[tuple[str, list[tuple[str, str, str]]]]:
     """(module, [(pin, net, destination)]) in drawing order."""
     order = ["BOARD", "INMP441", "MAX98357A", "SPEAKER", "CELL", "SWITCH",
              "BUTTON", "LED", "R330", "Q1 NPN", "DIVIDER", "JST-PH"]
+    if any(n[0] == "INMP441 R" for n in NETS):
+        order.extend(["INMP441 R", "Adafruit 4682"])
     rows: dict[str, list[tuple[str, str, str]]] = {m: [] for m in order}
     for mod, pin, board, sig, _kind in NETS:
         dest = board
@@ -119,7 +121,8 @@ def build_modules() -> list[tuple[str, list[tuple[str, str, str]]]]:
 
 
 def render(pins: dict[str, tuple[int, str]], out: str) -> None:
-    width, height = 2200, 1680
+    dual = "PIN_SD_CLK" in pins
+    width, height = 2200, 1740 if dual else 1680
     img = Image.new("RGB", (width, height), (250, 250, 250))
     d = ImageDraw.Draw(img)
     try:
@@ -130,10 +133,10 @@ def render(pins: dict[str, tuple[int, str]], out: str) -> None:
     except OSError:
         title = head = body = small = ImageFont.load_default()
 
-    d.text((40, 26), "open-pin wiring - generated from firmware-v2/main/pinmap.h",
+    d.text((40, 26), "open-pin v4  /  XIAO ESP32S3 Plus  /  Dual I2S + microSD" if dual else "open-pin wiring - generated from firmware-v2/main/pinmap.h",
            fill=(20, 20, 20), font=title)
     d.text((40, 74),
-           "XIAO ESP32-S3 primary build. Red = power, blue = signal, grey = "
+           ("Plus only. INMP441 = left. INMP441 R = right. " if dual else "XIAO ESP32-S3 primary build. ") + "Red = power, blue = signal, grey = "
            "ground. Every pin below is asserted against the firmware header.",
            fill=(70, 70, 70), font=body)
 
@@ -168,6 +171,9 @@ def render(pins: dict[str, tuple[int, str]], out: str) -> None:
         ["INMP441", "MAX98357A", "SPEAKER"],
         ["BUTTON", "LED", "R330", "Q1 NPN"],
     ]
+    if dual:
+        columns[1].append("INMP441 R")
+        columns[2].append("Adafruit 4682")
     by_name = dict(modules)
     col_x = [40, 780, 1520]
     row_h = 26
@@ -206,7 +212,7 @@ def render(pins: dict[str, tuple[int, str]], out: str) -> None:
     d.text((40, height - 46),
            "Rails: 3V3 from the board, SW_BAT = cell positive after the slide "
            "switch, AMP_OUT_P/N from the amplifier output. Regenerate with "
-           "python handbook/wiring_diagram.py",
+           "python handbook/wiring_diagram.py" + (" --dual" if dual else ""),
            fill=(70, 70, 70), font=small)
     img.save(out)
     print(f"wrote {out}")
@@ -214,10 +220,29 @@ def render(pins: dict[str, tuple[int, str]], out: str) -> None:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--out", default=os.path.join(HERE, "wiring-diagram.png"))
+    ap.add_argument("--dual", action="store_true")
+    ap.add_argument("--out")
     args = ap.parse_args()
 
     pins = parse_pinmap(PINMAP)
+    if args.dual:
+        pins.update(parse_pinmap(os.path.join(os.path.dirname(PINMAP), "pinmap_plus.h")))
+        NETS.extend([
+            ("INMP441 R", "SCK", "PIN_MIC_SCK", "shared BCLK", "signal"),
+            ("INMP441 R", "WS", "PIN_MIC_WS", "shared WS", "signal"),
+            ("INMP441 R", "SD", "PIN_MIC_SD", "shared data, one 100k", "signal"),
+            ("INMP441 R", "VDD", "3V3", "100nF to GND", "power"),
+            ("INMP441 R", "GND", "GND", "ground", "ground"),
+            ("INMP441 R", "L/R", "3V3", "right slot select", "power"),
+            ("Adafruit 4682", "3V", "3V3", "3.3 V only", "power"),
+            ("Adafruit 4682", "GND", "GND", "ground", "ground"),
+            ("Adafruit 4682", "CLK", "PIN_SD_CLK", "SDMMC clock", "signal"),
+            ("Adafruit 4682", "CMD / SI", "PIN_SD_CMD", "command", "signal"),
+            ("Adafruit 4682", "D0 / SO", "PIN_SD_DAT0", "data", "signal"),
+            ("Adafruit 4682", "D1, D2, D3", "no GPIO", "see pull-ups in v4 guide", "signal"),
+        ])
+    if not args.out:
+        args.out = os.path.join(HERE, "wiring-v4.png" if args.dual else "wiring-diagram.png")
     if not pins:
         print("no PIN_ defines found in pinmap.h", file=sys.stderr)
         return 1

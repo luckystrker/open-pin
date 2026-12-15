@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Build the open-pin v2 firmware variants with ESP-IDF v5.3.
 
+  xiao_dual_sd  XIAO ESP32-S3 Plus, dual INMP441, SDMMC, NimBLE
   xiao_i2s   XIAO ESP32-S3, real I2S audio, NimBLE peripheral  (primary)
   xiao_mock  XIAO ESP32-S3, synthetic audio, NimBLE peripheral
   qemu_mock  radio-less console variant for QEMU (no BT, no PSRAM)
@@ -26,6 +27,7 @@ IDF = os.environ.get(
 FW = os.path.dirname(os.path.abspath(__file__))
 
 VARIANTS = {
+    "xiao_dual_sd": "sdkconfig.defaults;sdkconfig.xiao;sdkconfig.i2s;sdkconfig.nimble;sdkconfig.dual_sd",
     "xiao_i2s": "sdkconfig.defaults;sdkconfig.xiao;sdkconfig.i2s;sdkconfig.nimble",
     "xiao_mock": "sdkconfig.defaults;sdkconfig.xiao;sdkconfig.mock;sdkconfig.nimble",
     "qemu_mock": "sdkconfig.defaults;sdkconfig.qemu",

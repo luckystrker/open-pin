@@ -38,14 +38,27 @@ is not, and where the limits are.
   moment the bond is created. Pair in a place where you trust who is nearby.
 - **A bonded phone is trusted.** Anyone who can unlock the phone can read the
   archive and issue commands.
-- **The audio leaves the device.** Live capture streams to the phone, and the
-  phone sends it to the provider you configured for transcription. The pin
-  itself never talks to a network, but the phone does.
+- **The pin sends audio to the phone.** In [phone mode](local-stt.md) the
+  app runs GigaAM locally. It downloads the model from Hugging Face when
+  requested. No streaming, sync or archive audio is uploaded for recognition.
+  Cloud mode sends audio to the configured provider, independently of consent
+  for automatic analysis. AI tools may send transcripts and commands to
+  configured services in either mode.
 - **Offline audio is not encrypted at rest on the pin.** It sits in a flash
   partition as compressed audio. Someone with physical access to the board
   and a flash reader can recover it.
 
-## 4. The offline buffer, honestly
+- **Removable storage on v4 is also unencrypted.** A card reader and the
+  included WAV tool are enough to recover recordings. A factory reset or
+  flash erase leaves the card intact. Remove it before transferring ownership.
+
+## 4. Offline storage
+
+The [v4 prototype](../enclosure/v4/README.md) prefers microSD for offline
+recordings and falls back to the internal partition at session start. The
+card index holds 4096 files. Interrupted writes can leave temporary files.
+A card failure during recording can lose that session. Back up important clips.
+The following figures cover internal flash on both boards.
 
 The pin records to a 5,242,880-byte flash partition using 4:1 compressed audio
 at 8,000 bytes per second. That is about **10.7 minutes** of audio, not tens

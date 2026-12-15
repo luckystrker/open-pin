@@ -128,7 +128,7 @@ jobs:
             bash -lc '
               git config --global --add safe.directory /project &&
               PY=python; command -v python >/dev/null 2>&1 || PY=python3;
-              $PY firmware-v2/build_all.py xiao_i2s xiao_mock &&
+              $PY firmware-v2/build_all.py xiao_i2s xiao_mock xiao_dual_sd &&
               $PY firmware-v2/make_release.py --out /project/dist
             '
       - uses: actions/upload-artifact@v4
@@ -155,6 +155,7 @@ jobs:
         run: |
           python -m pip install numpy-stl numpy pillow
           python handbook/wiring_diagram.py --out "$RUNNER_TEMP/wiring-check.png"
+          python handbook/wiring_diagram.py --dual --out "$RUNNER_TEMP/wiring-v4-check.png"
           python scripts/check_enclosure.py
       - name: Build the all-in-one hardware bundle
         env:
@@ -167,6 +168,8 @@ jobs:
           sha256sum --check SHA256SUMS
           test -s "firmware/xiao_i2s/open-pin-firmware-$(cat VERSION)-xiao_i2s-merged.bin"
           test -s "enclosure/v3/assembly.step"
+          test -s "enclosure/v4/assembly.step"
+          test -s "firmware/xiao_dual_sd/open-pin-firmware-$(cat VERSION)-xiao_dual_sd-merged.bin"
       - name: Generate checksums
         run: |
           cd dist
@@ -197,7 +200,7 @@ jobs:
           ### What is attached
 
           - **open-pin-hardware-${VERSION}.zip** — the prototype bundle with
-            v3 geometry-only 3MF files and CAD, build/assembly/soldering docs, wiring diagram,
+            v3 and v4 geometry-only 3MF files and CAD, build/assembly/soldering docs, wiring diagram,
             BOM, bench checklist, flashable firmware and the APK.
           - **open-pin-app-${VERSION}-release.apk** or **-unsigned.apk** —
             ${app_line}.
@@ -205,6 +208,8 @@ jobs:
             images, flash notes and a manifest.
           - **open-pin-firmware-${VERSION}-xiao_i2s-merged.bin** — primary
             hardware image; write it at offset 0x0.
+          - **open-pin-firmware-${VERSION}-xiao_dual_sd-merged.bin** — v4 prototype
+            for XIAO ESP32S3 Plus with two INMP441s and microSD. See enclosure/v4/README.md.
           - **open-pin-firmware-${VERSION}-xiao_mock-merged.bin** — synthetic
             audio build for a board without the microphone.
           - **SHA256SUMS** — verify every asset before flashing or installing.

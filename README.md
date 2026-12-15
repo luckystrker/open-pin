@@ -12,7 +12,7 @@
 
 **open-pin** is a pocket voice recorder you can build yourself. Tap the red button to record. Tap again to stop. Without your phone, the pin saves audio until you sync.
 
-The Android app keeps WAV files on your phone. Connect your own AI provider to search transcripts, extract tasks and ask questions about past conversations.
+The Android app keeps WAV files on your phone. Search transcripts locally and connect your own AI provider for summaries, tasks and questions about past conversations.
 
 ## Inside the Android app
 
@@ -29,7 +29,7 @@ The Android app keeps WAV files on your phone. Connect your own AI provider to s
 - **Keep a promise.** Review suggested tasks and decisions, save the ones that matter and set reminders. Each saved item can link back to the conversation.
 - **Run a command.** Hold the button while connected to send a spoken request to your own webhook or agent. Try it in dry-run mode first, then choose which actions need confirmation.
 
-**Where your audio goes.** Recording, sync and playback work without an AI provider. Once you configure transcription, the app sends audio to your chosen endpoint even if automatic analysis is off. [Provider setup](handbook/app-setup.md#3-configure-the-provider) · [Privacy and storage](handbook/privacy-and-threat-model.md) · [Local MCP access](handbook/mcp.md)
+**Where your audio goes.** Recording, sync and playback work without an AI provider. In cloud speech mode the app sends audio to your configured provider even if automatic analysis is off. The 0.5.0 preview adds [local speech recognition](handbook/local-stt.md) for private audio. [Provider setup](handbook/app-setup.md#3-configure-the-provider) · [Privacy and storage](handbook/privacy-and-threat-model.md) · [Local MCP access](handbook/mcp.md)
 
 ## Build the pin
 
@@ -65,6 +65,22 @@ The pin holds roughly ten minutes of audio, less with many short clips. Open **P
 
 </details>
 
+## Dual microphone prototype · v4
+
+![Two views of the v4 enclosure with twin microphone ports and a rear microSD slot](enclosure/v4/studio.png)
+
+Two microphone ports sit **48 mm apart**. The ESP32S3 Plus aligns the channels, reduces background noise and sends a single 16 kHz voice track. Away from the phone, recordings go to microSD with internal flash available as a fallback. [Export a WAV](scripts/card_to_wav.py) directly from the card.
+
+**[Build the v4 prototype →](enclosure/v4/README.md)** &nbsp; [STEP assembly](enclosure/v4/assembly.step) · [Print files](enclosure/v4/) · [Wiring](handbook/wiring-v4.png) · [Fit checks](enclosure/v4/checks.json)
+
+> **In development · 0.5.0** &nbsp; Use the Plus board and `xiao_dual_sd` firmware. The v0.4.0 kit above is for v3. Physical fit and voice quality still need bench testing. The published v0.4.0 APK does not include GigaAM.
+
+### Live captions on your phone
+
+**GigaAM v4 · Russian and English** &nbsp; Choose **On phone** in Speech recognition and download the 252 MB model once. The same recognizer handles live captions, synced sessions and archived WAVs. It works with both hardware versions and never falls back to uploading audio. Optional AI services can still receive text.
+
+[Set up local recognition →](handbook/local-stt.md) · [Kotlin implementation](app-v2/speech/) · [Privacy](handbook/privacy-and-threat-model.md)
+
 ## Develop
 
 | Component | Start here |
@@ -82,7 +98,7 @@ Use Python 3.12, a host C compiler, JDK 17 and the checked-in Gradle wrapper. Ru
 ```bash
 python scripts/version.py --check
 python firmware-v2/host_tests/run_host_tests.py
-(cd app-v2 && ./gradlew -c ci/settings.gradle.kts :protocol:test)
+(cd app-v2 && ./gradlew -c ci/settings.gradle.kts :protocol:test :speech:test)
 python sim-v2/run_harness.py
 python -m pip install numpy-stl pillow
 python scripts/check_enclosure.py
@@ -99,14 +115,16 @@ Install CadQuery 2.8, trimesh, networkx, Pillow and FreeSans. Use Blender 4.5 fo
 ```bash
 python enclosure/v3/build.py
 python enclosure/v3/layout.py
+python enclosure/v4/build.py
+blender -b -t 3 -P enclosure/v4/render.py
 blender -b -t 3 -P enclosure/v3/render.py
 ```
 
 With ESP-IDF 5.3.2 active, build and package the microphone target. A matching APK in `dist/` will be included in the hardware kit.
 
 ```bash
-python firmware-v2/build_all.py xiao_i2s
-python firmware-v2/make_release.py --out dist xiao_i2s
+python firmware-v2/build_all.py xiao_i2s xiao_dual_sd
+python firmware-v2/make_release.py --out dist xiao_i2s xiao_dual_sd
 python scripts/package_hardware.py --out dist --dist dist
 ```
 

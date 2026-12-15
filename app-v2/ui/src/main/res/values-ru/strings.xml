@@ -263,7 +263,7 @@
     <!-- settings -->
     <string name="settings_title">Настройки</string>
     <string name="settings_provider">AI-провайдер</string>
-    <string name="settings_provider_hint">После настройки провайдера звук отправляется ему для расшифровки. Автоанализ включается отдельно.</string>
+    <string name="settings_provider_hint">Этот провайдер используется для чата, сводок и голосовых ответов. Автоанализ включается отдельно.</string>
     <string name="settings_base_url">Base URL</string>
     <string name="settings_api_key">API-ключ</string>
     <string name="settings_api_key_keep">Оставьте пустым, чтобы сохранить %1$s</string>
@@ -278,7 +278,7 @@
     <string name="settings_http_warning">HTTP не шифруется. Используйте только в доверенной локальной сети.</string>
     <string name="settings_forget_key">Удалить ключ провайдера</string>
     <string name="settings_forget_key_title">Удалить ключ?</string>
-    <string name="settings_forget_key_body">Распознавание, ответы и озвучка перестанут работать до ввода нового ключа. Секреты endpoint\'ов останутся.</string>
+    <string name="settings_forget_key_body">Для облачного распознавания, ответов и озвучки потребуется новый ключ. Локальное распознавание и секреты агентов сохранятся.</string>
     <string name="settings_auto_analyze">Автоматически анализировать новые записи</string>
     <string name="settings_auto_analyze_hint">Только после разрешения провайдеру читать транскрипты. Ручной анализ работает всегда.</string>
     <string name="settings_auto_analyze_needs_consent">Сначала разрешите провайдеру читать транскрипты.</string>
@@ -295,11 +295,11 @@
     <string name="settings_about">О приложении</string>
     <string name="settings_about_version">Версия %1$s</string>
     <string name="settings_about_protocol">Протокол open-pin v2 · BLE</string>
-    <string name="settings_about_licenses">Commissioner и IBM Plex Mono используются по лицензии SIL Open Font License.</string>
+    <string name="settings_about_licenses">Commissioner и IBM Plex Mono используются по лицензии SIL Open Font License. Лицензии GigaAM v4 и ONNX Runtime входят в пакет приложения.</string>
 
     <!-- consent and confirmation -->
     <string name="consent_title">Разрешить провайдеру пересказывать записи?</string>
-    <string name="consent_body">Автоанализ отправляет расшифровки провайдеру для создания карточек, задач и итогов дня. Для распознавания речи звук отправляется отдельно, даже если отключить автоанализ.</string>
+    <string name="consent_body">Автоанализ отправляет провайдеру текст для карточек, задач и итогов. Отправка аудио зависит от выбранного режима распознавания речи.</string>
     <string name="consent_enable">Включить автоанализ</string>
     <string name="consent_not_now">Не сейчас</string>
     <string name="confirm_title">Подтвердить команду?</string>
@@ -500,7 +500,7 @@
     <string name="welcome_step1_title">Нажмите для записи</string>
     <string name="welcome_step1_body">Нажмите ещё раз, чтобы остановить запись. Для команды удерживайте кнопку 2 секунды, отпустите и говорите.</string>
     <string name="welcome_step2_title">Перенесите записи на телефон</string>
-    <string name="welcome_step2_body">Скачайте автономные записи во вкладке «Пин». Для расшифровки подключите сервис распознавания речи.</string>
+    <string name="welcome_step2_body">Откройте вкладку «Пин» для синхронизации автономных записей. В настройках выберите расшифровку на телефоне или в облаке.</string>
     <string name="welcome_step3_title">Найдите нужную деталь</string>
     <string name="welcome_step3_body">Переслушайте запись, найдите фразу в тексте или задайте вопрос о разговоре.</string>
     <string name="welcome_privacy">Перед записью получите согласие собеседников. При включённых облачных функциях провайдер может получать звук и текст.</string>
@@ -570,7 +570,7 @@
     <string name="cloud_key_forgotten">Ключ удалён</string>
     <string name="action_forget_cloud_key">Удалить ключ провайдера</string>
     <string name="cloud_key_forget_title">Удалить ключ?</string>
-    <string name="cloud_key_forget_message">Ключ будет удалён из Keystore. Распознавание, ответы и озвучка перестанут работать до ввода нового ключа. Секреты endpoint\'ов останутся.</string>
+    <string name="cloud_key_forget_message">Удаление ключа отключит функции облачного провайдера. Локальное распознавание продолжит работать.</string>
     <string name="cloud_url_invalid">Нужен http(s) URL</string>
     <string name="field_stt_mode">Распознавание речи</string>
     <string name="field_stt_model">Модель распознавания</string>
@@ -657,4 +657,23 @@
     <string name="pair_failed">Проверьте доступ к Bluetooth и повторите подключение.</string>
     <string name="pair_key_mismatch">Ключ пина не совпал. Используйте прежний телефон или выполните сброс по инструкции по сборке.</string>
     <string name="action_pause">Пауза</string>
+    <string name="stt_phone">На телефоне</string>
+    <string name="stt_cloud">Облако</string>
+    <string name="stt_live">На телефоне · GigaAM v4</string>
+    <string name="stt_local_hint">Живые субтитры и записи из архива обрабатываются на телефоне. Звук не отправляется провайдеру распознавания. Функции ИИ могут передавать ему текст.</string>
+    <string name="stt_cloud_hint">Если провайдер настроен, приложение отправляет ему звук во время записи или после неё, при синхронизации и повторной расшифровке из архива.</string>
+    <string name="stt_cloud_confirm">Переключиться на облачную расшифровку?</string>
+    <string name="stt_busy">Дождитесь окончания записи или расшифровки перед сменой настроек.</string>
+    <string name="stt_missing">Пока модель не загружена, записи сохраняются только в виде аудио.</string>
+    <string name="stt_failed">Не удалось загрузить или проверить модель. Проверьте сеть и свободное место и повторите попытку. Аудио останется на телефоне.</string>
+    <string name="stt_download">Скачать модель · 252 МБ</string>
+    <string name="stt_download_cancel">Отменить загрузку · %1$d%%</string>
+    <string name="stt_remove">Удалить GigaAM v4 · 252 МБ</string>
+    <string name="stt_remove_hint">Записи и расшифровки сохранятся. Выбранный режим распознавания останется прежним.</string>
+    <string name="stt_test">Проверить на WAV-файле</string>
+    <string name="stt_test_running">Распознаём на телефоне…</string>
+    <string name="stt_test_hint">Обычный PCM WAV, моно, 16 кГц, 16 бит, до 60 с. Результат останется только на этом экране.</string>
+    <string name="stt_test_result">Аудио длиной %1$.1f с обработано за %2$.2f с\n%3$s</string>
+    <string name="stt_test_empty">Речь не обнаружена</string>
+    <string name="stt_test_failed">Не удалось распознать речь. Проверьте модель, завершите запись и выберите WAV до 60 с (моно PCM, 16 кГц, 16 бит).</string>
 </resources>

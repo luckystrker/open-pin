@@ -43,4 +43,9 @@ menu "open-pin v2"
         default 120000
         range 10000 600000
 
+    config OPENPIN_DUAL_SD
+        bool "XIAO ESP32S3 Plus with two INMP441 microphones and SDMMC"
+        depends on OPENPIN_AUDIO_I2S
+        default n
+
 endmenu

@@ -12,6 +12,9 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -82,6 +85,7 @@ fun HomeScreen(
     val digests by vm.digests.collectAsStateWithLifecycle()
     val analyzing by vm.analyzing.collectAsStateWithLifecycle()
     val capture by vm.capture.collectAsStateWithLifecycle()
+    val phone by vm.phoneSpeech.collectAsStateWithLifecycle()
     val partial by vm.partial.collectAsStateWithLifecycle()
 
     val snapshot by vm.snapshot.collectAsStateWithLifecycle()
@@ -146,9 +150,11 @@ fun HomeScreen(
                     }
                 }
             }
-            if (!configured && capture == null) {
+            if (capture == null && (phone.selected && !phone.installed || !configured)) {
                 item {
                     ProviderBanner(
+                        message = stringResource(if (phone.selected && !phone.installed)
+                            R.string.stt_missing else R.string.home_provider_missing),
                         onOpenSettings = onOpenSettings,
                     )
                 }
@@ -237,16 +243,21 @@ fun HomeScreen(
             }
             Spacer(Modifier.height(BSpacing.lg))
             Text(
-                stringResource(R.string.home_live_title),
+                stringResource(if (phone.selected) R.string.stt_live else R.string.home_live_title),
                 style = BType.title.copy(fontSize = 18.sp, fontWeight = FontWeight.Bold),
                 color = colors.ink,
             )
             Spacer(Modifier.height(BSpacing.sm))
             val live = partial
             Text(
-                live.ifBlank { stringResource(R.string.home_live_empty) },
+                live.ifBlank {
+                    stringResource(if (phone.selected && !phone.installed) R.string.stt_missing else R.string.home_live_empty)
+                },
                 style = BType.body.copy(fontSize = 15.sp, lineHeight = 23.sp),
                 color = if (live.isBlank()) colors.muted else colors.ink,
+                // Follow the newest line, while allowing a reader to scroll back.
+                modifier = Modifier.heightIn(max = 220.dp)
+                    .verticalScroll(rememberScrollState(), reverseScrolling = true),
             )
             Spacer(Modifier.height(BSpacing.lg))
             BWaveform(active = capture != null, tint = colors.red)
@@ -384,7 +395,7 @@ private fun OnAirHero(elapsed: String, onClick: () -> Unit) {
 }
 
 @Composable
-private fun ProviderBanner(onOpenSettings: () -> Unit) {
+private fun ProviderBanner(message: String, onOpenSettings: () -> Unit) {
     val colors = LocalBColors.current
     Row(
         modifier = Modifier
@@ -396,7 +407,7 @@ private fun ProviderBanner(onOpenSettings: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            stringResource(R.string.home_provider_missing),
+            message,
             style = BType.caption,
             color = colors.muted,
             modifier = Modifier.weight(1f),

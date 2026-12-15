@@ -383,6 +383,7 @@ void op2_sm_handle(op2_sm_t *sm, op2_sm_event_t ev, uint32_t now_ms)
         }
         break;
 
+    case OP2_EV_STORAGE_FAULT:
     case OP2_EV_MIC_FAULT:
     case OP2_EV_LED_FAULT:
         if (ev == OP2_EV_LED_FAULT) {

@@ -1,0 +1,43 @@
+{
+  "pairs": 231,
+  "reader_step_checked": true,
+  "gauges": [
+    "card",
+    "coax",
+    "plug",
+    "pressed"
+  ],
+  "mic_spacing_mm": 48,
+  "gaps_mm": {
+    "cell/tray": 2.2,
+    "reader/tray": 0.3,
+    "reader/speaker": 3.677,
+    "reader/mic_L": 4.4,
+    "plus/speaker": 1.1,
+    "plus/lid": 3.4,
+    "key/plunger": 0.1,
+    "mic_R/shell": 1.269
+  },
+  "print_mm": {
+    "shell": [
+      81.5,
+      54.0,
+      23.0
+    ],
+    "tray": [
+      71.4,
+      49.2,
+      6.7
+    ],
+    "lid": [
+      76.0,
+      54.0,
+      2.0
+    ],
+    "key": [
+      12.6,
+      12.596,
+      3.6
+    ]
+  }
+}

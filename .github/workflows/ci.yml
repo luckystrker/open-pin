@@ -28,9 +28,10 @@ jobs:
       - run: pip install numpy-stl numpy pillow
       - name: Verify exported meshes (manifold + dimensions)
         run: python scripts/check_enclosure.py
-      - name: Check GPIO mapping and package the v3 build guide
+      - name: Check GPIO mapping and package both build guides
         run: |
           python handbook/wiring_diagram.py --out "$RUNNER_TEMP/wiring-check.png"
+          python handbook/wiring_diagram.py --dual --out "$RUNNER_TEMP/wiring-v4-check.png"
           python scripts/package_hardware.py --out "$RUNNER_TEMP"
           unzip -q "$RUNNER_TEMP"/open-pin-hardware-*.zip -d "$RUNNER_TEMP/bundle"
           cd "$RUNNER_TEMP"/bundle/open-pin-hardware-*
@@ -47,9 +48,9 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
-      - name: Protocol unit tests
+      - name: Protocol and local speech tests
         working-directory: app-v2
-        run: ./gradlew -c ci/settings.gradle.kts :protocol:test --rerun-tasks
+        run: ./gradlew -c ci/settings.gradle.kts :protocol:test :speech:test --rerun-tasks
 
   # Full Android build: the debug package is assembled and uploaded.
   app-build:
@@ -108,7 +109,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Cross-build and package the primary firmware
+      - name: Cross-build and package both hardware targets
         run: |
           docker run --rm \
             -v "$PWD":/project \
@@ -117,8 +118,8 @@ jobs:
             bash -lc '
               git config --global --add safe.directory /project &&
               PY=python; command -v python >/dev/null 2>&1 || PY=python3;
-              $PY firmware-v2/build_all.py xiao_i2s &&
-              $PY firmware-v2/make_release.py --out /tmp/open-pin-dist xiao_i2s
+              $PY firmware-v2/build_all.py xiao_i2s xiao_dual_sd &&
+              $PY firmware-v2/make_release.py --out /tmp/open-pin-dist xiao_i2s xiao_dual_sd
             '
 
   # The loopback harness drives the firmware core and the app protocol layer

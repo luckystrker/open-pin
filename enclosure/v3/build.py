@@ -33,7 +33,7 @@ def shell():
     for x in (1.5, 65.8):
         body = body.union(box(x, 10, 1.6, 2.7, 23, 8.9))
     # USB overmould, slide travel, coax exit to an external flexible antenna.
-    body = body.cut(box(28, -1, 13.3, 14, 4, 8))
+    body = body.cut(box(28, -1, 12.6, 14, 4, 8))
     body = body.cut(box(51, 40, 3.4, 6.5, 4, 3.6))
     body = body.cut(box(33.5, 40, 17.4, 3, 4, 4))
     # Vertical eyelet with a through bore that stays clear of the wall.
@@ -46,7 +46,7 @@ def tray():
     p = box(8.5, 2.3, 10.5, 53, 29.7, 1.6)
     p = p.union(box(2.3, 9, 10.5, 65.4, 23, 1.6))
     # Power and audio feedthroughs, underside battery-pad access.
-    for x, y, l, w in [(27, 24, 16, 5), (46, 18, 13, 4), (29, 5, 12, 8)]:
+    for x, y, l, w in [(27, 24, 16, 5), (46, 18, 13, 4), (29, 5, 12, 10)]:
         p = p.cut(box(x, y, 10, l, w, 3, 1))
     # XIAO rails plus 0.3 mm adhesive. Keep solder clear of the underside.
     for x in (27, 41.5):
@@ -72,24 +72,24 @@ def lid():
 
 
 def key():
-    # Insert from below. At rest the plunger meets the flange, which can
-    # travel 0.4 mm without colliding with the body of the tactile switch.
+    # Insert from below. Allow 0.1 mm free play before the plunger
+    # starts its 0.4 mm stroke. Bond the body at the sides.
     return disc(KEY, 19.3, 12.6, .7).union(disc(KEY, 19.8, 10, 3.1)).edges(">Z").fillet(.9)
 
 
 def envelopes():
     parts = {
         "cell": box(8.5, 8.5, 2.3, 37, 26, 6),
-        "amp": box(46.5, 10, 2.3, 19, 20, 4),
+        "amp": box(46.15, 10, 2.3, 19, 20, 4),
         "connector": box(11, 2.4, 2.3, 15, 5.5, 6),
         "switch": box(49.75, 37.2, 3.2, 8.5, 3.8, 4),
         "actuator_sweep": box(51.5, 41, 3.9, 5.5, 2.8, 2.6),
-        "board": box(26.1, 2.4, 13.6, 17.8, 21, 4.25),
-        "usb": box(30.53, .92, 14.65, 8.94, 1.48, 3.2),
+        "board": box(26.1, 2.4, 13.6, 17.8, 21.2, 4.5),
+        "usb": box(30.5, .85, 13.85, 9, 1.55, 4.25),
         "speaker": disc(SPK, 14, 21, 5.5),
         "mic": box(46, 23, 17.3, 16, 14, 2.2),
-        "button": box(52, 10, 14.3, 6, 6, 4.3),
-        "plunger": disc(KEY, 18.6, 3.5, .7),
+        "button": box(52, 10, 14.2, 6, 6, 4.3),
+        "plunger": disc(KEY, 18.5, 3.5, .7),
         "led": disc(LED, 16.7, 4.5, 1).union(disc(LED, 17.7, 3, 4)),
     }
     for i, xy in enumerate(SCREWS):
@@ -106,11 +106,11 @@ def main():
     for a, b in pairs:
         overlap = parts[a].intersect(parts[b]).val().Volume()
         assert overlap < 1e-5, (a, b, overlap)
-    pressed = parts["key"].translate((0, 0, -.4))
+    pressed = parts["key"].translate((0, 0, -.5))
     for name, part in parts.items():
         if name not in ("key", "plunger"):
             assert pressed.intersect(part).val().Volume() < 1e-5, name
-    report = {"nominal_pairs": len(pairs), "key_travel_mm": .4, "print_mm": {}}
+    report = {"nominal_pairs": len(pairs), "key_travel_mm": .5, "free_play_mm": .1, "print_mm": {}}
     assembly = cq.Assembly()
     for name, part in parts.items():
         assembly.add(part, name=name)

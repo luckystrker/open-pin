@@ -1,6 +1,7 @@
 {
   "nominal_pairs": 190,
-  "key_travel_mm": 0.4,
+  "key_travel_mm": 0.5,
+  "free_play_mm": 0.1,
   "print_mm": {
     "shell": [
       75.5,

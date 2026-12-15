@@ -9,6 +9,7 @@
 
 #include "audio.h"
 #include "pinmap.h"
+#include "op2_voice.h"
 
 #include "driver/i2s_std.h"
 #include "esp_log.h"
@@ -20,6 +21,9 @@ static const char *TAG = "audio_i2s";
 struct audio_transport {
     i2s_chan_handle_t rx;
     i2s_chan_handle_t tx;
+#ifdef CONFIG_OPENPIN_DUAL_SD
+    op2_voice_t voice;
+#endif
     bool capturing;
     bool playing;
 };
@@ -57,7 +61,7 @@ audio_transport_t *audio_create(void)
     ESP_ERROR_CHECK(i2s_new_channel(&rx_chan, NULL, &a->rx));
     i2s_std_config_t rx_cfg = std_cfg();
     /* INMP441 requires 64 SCK cycles per WS. Read both 32-bit slots
-     * explicitly, including the inactive right slot. */
+     * explicitly, including the optional right microphone. */
     rx_cfg.slot_cfg = (i2s_std_slot_config_t)I2S_STD_PHILIPS_SLOT_DEFAULT_CONFIG(
         I2S_DATA_BIT_WIDTH_32BIT, I2S_SLOT_MODE_STEREO);
     rx_cfg.gpio_cfg.bclk = (gpio_num_t)PIN_MIC_SCK;
@@ -108,6 +112,9 @@ int audio_start_capture(audio_transport_t *a)
     if (i2s_channel_enable(a->rx) != ESP_OK) {
         return -1;
     }
+#ifdef CONFIG_OPENPIN_DUAL_SD
+    op2_voice_reset(&a->voice);
+#endif
     a->capturing = true;
     return 0;
 }
@@ -122,11 +129,15 @@ int audio_read_chunk(audio_transport_t *a, uint8_t *pcm, size_t len, uint32_t ti
     size_t got = 0;
     esp_err_t err = i2s_channel_read(a->rx, slots, sizeof(slots), &got, timeout_ms);
     if (err != ESP_OK || got != sizeof(slots)) return -1;
+#ifdef CONFIG_OPENPIN_DUAL_SD
+    op2_voice_process(&a->voice, slots, pcm);
+#else
     for (size_t i = 0; i < len / 2; ++i) {
         /* High 16 bits of the left-justified two's complement sample. */
         pcm[i * 2]     = (uint8_t)(slots[i][0] >> 16);
         pcm[i * 2 + 1] = (uint8_t)(slots[i][0] >> 24);
     }
+#endif
     return 0;
 }
 

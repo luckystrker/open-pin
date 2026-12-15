@@ -262,10 +262,10 @@ static void capture_start(op2_core_t *c, uint32_t now_ms)
     }
 }
 
-static void capture_stop(op2_core_t *c, uint32_t now_ms)
+static bool capture_stop(op2_core_t *c, uint32_t now_ms)
 {
     if (!c->capturing) {
-        return;
+        return true;
     }
     flush_pending(c, true, now_ms);
     if (c->audio->stop_capture) {
@@ -275,12 +275,13 @@ static void capture_stop(op2_core_t *c, uint32_t now_ms)
     if (c->tp && c->tp->set_audio_link_params) {
         c->tp->set_audio_link_params(c->tp->ctx, false);
     }
+    int rc = OP2_OFFLINE_OK;
     if (c->offline_session_open && c->offline && c->offline->end) {
-        c->offline->end(c->offline->ctx, c->flash_chunks,
-                        c->flash_chunks * (OP2_PCM_BYTES / 2u) * 1000u /
-                        OP2_SAMPLE_RATE_HZ);
+        rc = c->offline->end(c->offline->ctx, c->flash_chunks,
+                        (uint32_t)((uint64_t)c->flash_chunks * OP2_CHUNK_US / 1000u));
     }
     c->offline_session_open = false;
+    return rc == OP2_OFFLINE_OK;
 }
 
 static void send_audio_end(op2_core_t *c, const char *reason, uint32_t now_ms)
@@ -334,7 +335,12 @@ static void run_actions(op2_core_t *c, uint32_t now_ms)
             break;
         case OP2_ACT_STOP_CAPTURE:
         case OP2_ACT_ABORT_CAPTURE:
-            capture_stop(c, now_ms);
+            if (!capture_stop(c, now_ms)) {
+                send_error(c, "OFFLINE_UNAVAILABLE", "recording commit failed", NULL);
+                send_audio_end(c, "error", now_ms);
+                op2_core_event(c, OP2_EV_STORAGE_FAULT, now_ms);
+                i = n;  /* do not signal successful completion or clear the fault LED */
+            }
             break;
         case OP2_ACT_SEND_AUDIO_END_BUTTON:
             send_audio_end(c, "button", now_ms);

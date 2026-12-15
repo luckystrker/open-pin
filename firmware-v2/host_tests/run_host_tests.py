@@ -20,6 +20,8 @@ Usage: python firmware-v2/host_tests/run_host_tests.py
 """
 import os
 import hashlib
+import tempfile
+import wave
 from pathlib import Path
 import shlex
 import shutil
@@ -79,6 +81,8 @@ def main() -> int:
         os.path.join(CORE, "op2_link.c"),
         os.path.join(CORE, "op2_sync.c"),
         os.path.join(CORE, "op2_adpcm.c"),
+        os.path.join(CORE, "op2_voice.c"),
+        os.path.join(CORE, "op2_card.c"),
         os.path.join(CORE, "op2_ring.c"),
         os.path.join(CORE, "op2_nvs_policy.c"),
         os.path.join(CORE, "op2_battery.c"),
@@ -101,7 +105,28 @@ def main() -> int:
     if built.returncode != 0:
         return built.returncode
     print("RUN:", exe)
-    return subprocess.run([exe]).returncode
+    with tempfile.TemporaryDirectory() as card:
+        rc = subprocess.run([exe], env={**os.environ, "OP2_CARD_TEST_DIR": card}).returncode
+        if rc:
+            return rc
+        sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
+        from card_to_wav import extract
+        clip, = Path(card).glob("*.REC")
+        target = Path(card) / "audio.wav"
+        extract(clip, target)
+        with wave.open(str(target), "rb") as wav:
+            assert wav.getparams()[:4] == (1, 2, 16000, 120)
+            assert wav.readframes(1) == bytes([11, 0])
+        damaged = bytearray(clip.read_bytes())
+        damaged[-1] ^= 1
+        clip.write_bytes(damaged)
+        try:
+            extract(clip, Path(card) / "damaged.wav")
+        except ValueError:
+            print("OPC1 to WAV and corruption check: PASS")
+        else:
+            raise AssertionError("Corruption went undetected")
+        return 0
 
 
 if __name__ == "__main__":
