@@ -32,6 +32,7 @@ import com.openpin.ui.R
 import com.openpin.ui.compose.design.BBadge
 import com.openpin.ui.compose.design.BBadgeTone
 import com.openpin.ui.compose.design.BDivider
+import com.openpin.ui.compose.design.BSpacing
 import com.openpin.ui.compose.design.BType
 import com.openpin.ui.compose.design.LocalBColors
 

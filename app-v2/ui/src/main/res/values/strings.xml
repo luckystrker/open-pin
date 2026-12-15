@@ -60,7 +60,7 @@
     <string name="home_tap_live">Tap for the live transcript</string>
     <string name="home_stop_on_pin">Stop on the pin. The app can\'t start the mic.</string>
     <string name="home_live_title">Live transcript</string>
-    <string name="home_live_empty">The transcript appears here as the pin speaks.</string>
+    <string name="home_live_empty">Start speaking to see live captions here.</string>
     <string name="home_live_hint">The pin owns the microphone. Stop recording on the pin.</string>
     <string name="home_offline_banner">Pin offline. The archive is still available.</string>
     <string name="home_pin_idle">No pin yet. Pair one to capture.</string>
@@ -68,7 +68,7 @@
     <string name="home_recordings">Recordings</string>
     <string name="home_view_all">View all</string>
     <string name="home_recordings_empty_title">No recordings yet</string>
-    <string name="home_recordings_empty_body">Press the pin, speak, then stop on the pin. The recording lands here.</string>
+    <string name="home_recordings_empty_body">Press the pin button to record. Press it again to stop.</string>
     <string name="home_recap">Day recap</string>
     <string name="home_recap_empty_title">The day is still quiet</string>
     <string name="home_recap_empty_body">Record something today and the recap will pull the day together.</string>
@@ -87,15 +87,15 @@
     <string name="recordings_search_label">Search</string>
     <string name="recordings_search_hint">Title, task, decision or transcript</string>
     <string name="recordings_empty_title">The archive is empty</string>
-    <string name="recordings_empty_body">Every recording lands here with a card, tasks and memories once you capture one.</string>
+    <string name="recordings_empty_body">Record a clip on the pin, then sync to listen to it here.</string>
     <string name="recordings_no_hits">No matches</string>
-    <string name="recordings_no_hits_body">Nothing in the archive matches “%1$s”. Try a shorter word.</string>
+    <string name="recordings_no_hits_body">No results for “%1$s”. Try a different word of at least two characters.</string>
 
     <!-- recording detail -->
     <string name="detail_title">Recording</string>
     <string name="detail_recorded">RECORDED</string>
     <string name="detail_share">Share</string>
-    <string name="detail_reanalyze">Analyze again</string>
+    <string name="detail_reanalyze">Analyze again in the cloud</string>
     <string name="detail_transcribe">Transcribe audio</string>
     <string name="detail_delete">Delete recording</string>
     <string name="detail_delete_title">Delete this recording?</string>
@@ -322,7 +322,7 @@
     <string name="notice_token_failed">Token not issued: no pin link.</string>
     <string name="notice_token_forgotten">Token removed</string>
     <string name="notice_token_provisioned">Token provisioned</string>
-    <string name="notice_transcribe_failed">Could not transcribe the audio.</string>
+    <string name="notice_transcribe_failed">Transcription failed. Your recording is saved. Try again from Recordings.</string>
 
     <!-- legacy device strings -->
     <string name="section_connection">Connection</string>
@@ -673,4 +673,5 @@
     <string name="detail_no_data">No audio or transcript is available for this recording.</string>
     <string name="recordings_more">Show older recordings</string>
     <string name="clear_search">Clear search</string>
+    <string name="stt_text_analysis_on">Automatic analysis is on. The audio stays on this phone. Your provider receives the transcript.</string>
 </resources>

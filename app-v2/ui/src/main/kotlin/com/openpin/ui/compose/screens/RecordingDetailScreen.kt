@@ -265,6 +265,12 @@ fun RecordingDetailScreen(
                                     else R.string.home_provider_missing), style = BType.body, color = colors.muted)
                                 Spacer(Modifier.height(BSpacing.md))
                             }
+                            if (ready && phone.selected && configured && loaded.session.mode != "command" &&
+                                vm.autoAnalyze() && vm.analysisConsent()) {
+                                Text(stringResource(R.string.stt_text_analysis_on), style = BType.small,
+                                    color = colors.muted)
+                                Spacer(Modifier.height(BSpacing.md))
+                            }
                             BSecondaryButton(
                                 text = stringResource(when {
                                     !ready -> R.string.home_open_settings

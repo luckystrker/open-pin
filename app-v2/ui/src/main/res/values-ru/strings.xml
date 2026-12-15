@@ -60,7 +60,7 @@
     <string name="home_tap_live">Нажмите для живого транскрипта</string>
     <string name="home_stop_on_pin">Остановите на пине. Приложение не включает микрофон.</string>
     <string name="home_live_title">Живой транскрипт</string>
-    <string name="home_live_empty">Текст появится здесь, пока говорит пин.</string>
+    <string name="home_live_empty">Начните говорить, и здесь появится текст.</string>
     <string name="home_live_hint">Микрофон принадлежит пину. Остановите запись на пине.</string>
     <string name="home_offline_banner">Пин не в сети. Архив по-прежнему доступен.</string>
     <string name="home_pin_idle">Пина ещё нет. Подключите его для записи.</string>
@@ -68,7 +68,7 @@
     <string name="home_recordings">Записи</string>
     <string name="home_view_all">Все</string>
     <string name="home_recordings_empty_title">Записей пока нет</string>
-    <string name="home_recordings_empty_body">Нажмите кнопку пина, говорите и остановите на пине. Запись появится здесь.</string>
+    <string name="home_recordings_empty_body">Нажмите кнопку на пине, чтобы начать запись. Нажмите ещё раз, чтобы остановить.</string>
     <string name="home_recap">Итог дня</string>
     <string name="home_recap_empty_title">День пока тихий</string>
     <string name="home_recap_empty_body">Запишите что-нибудь сегодня, и итог соберёт день вместе.</string>
@@ -87,15 +87,15 @@
     <string name="recordings_search_label">Поиск</string>
     <string name="recordings_search_hint">Название, задача, решение или транскрипт</string>
     <string name="recordings_empty_title">Архив пуст</string>
-    <string name="recordings_empty_body">Каждая запись появится здесь с карточкой, задачами и памятью.</string>
+    <string name="recordings_empty_body">Сделайте запись на пине и синхронизируйте его с телефоном. Здесь можно будет прослушать запись.</string>
     <string name="recordings_no_hits">Ничего не найдено</string>
-    <string name="recordings_no_hits_body">В архиве нет совпадений с «%1$s». Попробуйте более короткое слово.</string>
+    <string name="recordings_no_hits_body">По запросу «%1$s» нет результатов. Попробуйте другое слово длиной от двух символов.</string>
 
     <!-- recording detail -->
     <string name="detail_title">Запись</string>
     <string name="detail_recorded">ЗАПИСАНО</string>
     <string name="detail_share">Поделиться</string>
-    <string name="detail_reanalyze">Проанализировать снова</string>
+    <string name="detail_reanalyze">Повторить анализ в облаке</string>
     <string name="detail_transcribe">Распознать аудио</string>
     <string name="detail_delete">Удалить запись</string>
     <string name="detail_delete_title">Удалить запись?</string>
@@ -322,7 +322,7 @@
     <string name="notice_token_failed">Токен не выдан: нет связи с пином.</string>
     <string name="notice_token_forgotten">Токен удалён</string>
     <string name="notice_token_provisioned">Токен выдан</string>
-    <string name="notice_transcribe_failed">Не удалось распознать аудио.</string>
+    <string name="notice_transcribe_failed">Распознать речь не удалось. Запись сохранена. Повторите попытку в разделе «Записи».</string>
 
     <!-- legacy device strings -->
     <string name="section_connection">Подключение</string>
@@ -683,4 +683,5 @@
     <string name="detail_no_data">Аудио и текст этой записи недоступны.</string>
     <string name="recordings_more">Показать более ранние записи</string>
     <string name="clear_search">Очистить поиск</string>
+    <string name="stt_text_analysis_on">Включён автоанализ. Аудио останется на телефоне. Текст будет отправлен провайдеру.</string>
 </resources>

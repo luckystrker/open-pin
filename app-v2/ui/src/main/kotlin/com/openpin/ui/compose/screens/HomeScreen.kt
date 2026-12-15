@@ -170,7 +170,7 @@ fun HomeScreen(
             if (!firstRun && !snapshot.authed && capture == null) {
                 item {
                     OfflineBanner(
-                        title = if (snapshot.phase == com.openpin.protocol.PinGattClient.Phase.IDLE) {
+                        title = if (!paired && snapshot.phase == com.openpin.protocol.PinGattClient.Phase.IDLE) {
                             stringResource(R.string.home_pin_idle)
                         } else {
                             stringResource(R.string.home_offline_banner)
