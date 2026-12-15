@@ -180,6 +180,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     // ------------------------------------------------------------- sync
     val listing: StateFlow<Boolean?> = hub?.listing ?: MutableStateFlow(false)
+    val offlineRecordings = hub?.archive?.offline()
+        ?: kotlinx.coroutines.flow.flowOf(emptyList<com.openpin.archive.OfflineRecording>())
     val syncSessions: StateFlow<List<SyncSession>> =
         hub?.syncSessions ?: MutableStateFlow(emptyList())
     val syncProgress: StateFlow<Triple<String, Long, Long>?> =
@@ -355,6 +357,38 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             val text = hub?.transcribeSession(sessionId)
             if (text == null) {
                 _messages.emit(UiNotice(getString(R.string.notice_transcribe_failed), error = true))
+            }
+        }
+    }
+
+    suspend fun storage() = hub?.storage()
+
+    fun exportRecording(id: String, uri: android.net.Uri, audio: Boolean) {
+        viewModelScope.launch {
+            val ok = withContext(Dispatchers.IO) {
+                try {
+                    val session = checkNotNull(hub?.archive?.session(id))
+                    val resolver = getApplication<Application>().contentResolver
+                    val input = if (audio) java.io.File(checkNotNull(session.audioPath)).inputStream()
+                        else checkNotNull(session.transcript).byteInputStream()
+                    input.use { source ->
+                        checkNotNull(resolver.openOutputStream(uri, "wt")).use { source.copyTo(it) }
+                    }
+                    true
+                } catch (_: Exception) { false }
+            }
+            _messages.emit(UiNotice(getString(if (ok) R.string.export_ok else R.string.export_failed), error = !ok))
+        }
+    }
+
+    fun removeAudio(id: String, onRemoved: () -> Unit) {
+        viewModelScope.launch {
+            try {
+                checkNotNull(hub).removeAudio(id)
+                onRemoved()
+                showMessage(getString(R.string.audio_removed))
+            } catch (_: Exception) {
+                _messages.emit(UiNotice(getString(R.string.audio_remove_failed), error = true))
             }
         }
     }

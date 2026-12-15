@@ -71,7 +71,9 @@ class ArchiveIndexTest {
             sql.execute("INSERT INTO meeting_cards VALUES ('s0', 'old', 'summary')")
             sql.execute("INSERT INTO tasks VALUES ('s0')")
         }
-        insert("transcript", "1", "s0", "встреча")
+        insert("transcript", "1", "s0", "запись ".repeat(100) + "встреча вечером")
+        assertEquals(listOf(0..6), ArchiveQuery.highlights("Встреча вечером", "ВСТРЕЧА"))
+        assertTrue(ArchiveQuery.highlights("встречались", "встреча").isEmpty())
         insert("task", "2", "s0", "встреча")
         insert("chat", "3", "s110", "встреча")
         db.prepareStatement(ArchiveSql.recordings(true)).use { ps ->
@@ -80,6 +82,7 @@ class ArchiveIndexTest {
             ps.executeQuery().use { rows ->
                 assertTrue(rows.next())
                 assertEquals("s0", rows.getString("id"))
+                assertTrue(rows.getString("excerpt").contains("встреча вечером"))
                 assertEquals(1, rows.getInt("total"))
                 assertEquals(1, rows.getInt("taskCount"))
                 assertEquals("old", rows.getString("title"))

@@ -44,7 +44,7 @@ android {
         // Keep the disposable test install separate from the user's archive.
         create("preview") {
             initWith(getByName("release"))
-            applicationIdSuffix = ".preview"
+            applicationIdSuffix = ".preview.v$openPinVersionCode"
             matchingFallbacks += "release"
             signingConfig = signingConfigs.getByName("debug")
         }

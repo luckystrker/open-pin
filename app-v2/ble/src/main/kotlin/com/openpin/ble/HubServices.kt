@@ -211,7 +211,7 @@ class HubServices(private val context: Context) {
 
     suspend fun testPhoneSpeech(wav: ByteArray): String {
         check(phoneSpeechState.value.installed && _capture.value == null)
-        return router.transcribe(wav, appPrefs.language, phoneOnly = true)
+        return router.transcribe(wav, appPrefs.language, phoneOnly = true).text
     }
 
     fun selectPhoneSpeech(enabled: Boolean) = editSpeech { phoneSpeech.select(enabled) }
@@ -307,7 +307,7 @@ class HubServices(private val context: Context) {
     /** The final transcript is archived, then a command-mode capture is routed. */
     private suspend fun handleTranscript(result: PcmTranscript) {
         val saved = withContext(Dispatchers.IO) {
-            archive.saveTranscript(result.sessionId, result.text, result.startedAtMs)
+            archive.saveTranscript(result.sessionId, result.text, result.startedAtMs, result.cues)
         }
         if (!saved) {
             if (result.mode == "command") finishSilentCommand(result.sessionId)
@@ -600,10 +600,10 @@ class HubServices(private val context: Context) {
             val path = session.audioPath ?: return@withContext null
             val wav = File(path).readBytes()
             if (wav.size <= 44) return@withContext null
-            val text = router.transcribe(wav, appPrefs.language)
-                .trim()
+            val result = router.transcribe(wav, appPrefs.language)
+            val text = result.text.trim()
             if (text.isEmpty()) return@withContext null
-            if (!archive.saveTranscript(sessionId, text, session.startedAtMs)) return@withContext null
+            if (!archive.saveTranscript(sessionId, text, session.startedAtMs, result.cues)) return@withContext null
             _transcripts.emit(text)
             _sessions.value = archive.recentSessions()
             maybeAutoAnalyze(sessionId, session.mode)
@@ -687,6 +687,26 @@ class HubServices(private val context: Context) {
         scope.launch {
             _sessions.value = withContext(Dispatchers.IO) { archive.recentSessions() }
         }
+    }
+
+    data class Storage(val audio: Long, val transfers: Long, val text: Long, val model: Long)
+
+    suspend fun storage() = withContext(Dispatchers.IO) {
+        fun size(dir: File) = dir.listFiles()?.filter { it.isFile }?.sumOf { it.length() } ?: 0L
+        Storage(size(audioDir), size(syncPayloadDir), archive.textBytes(), phoneSpeech.modelBytes())
+    }
+
+    suspend fun removeAudio(id: String) = withContext(Dispatchers.IO) {
+        db.runInTransaction {
+            val row = checkNotNull(archive.session(id))
+            check(!row.transcript.isNullOrBlank() && id !in transcribing.value &&
+                _capture.value?.sessionId != id && _syncProgress.value?.first != id)
+            val file = File(checkNotNull(row.audioPath)).canonicalFile
+            check(file.parentFile == audioDir.canonicalFile && file.extension == "wav")
+            db.sessionDao().upsert(row.copy(audioPath = null))
+            check(file.delete())
+        }
+        _sessions.value = archive.recentSessions()
     }
 
     suspend fun deleteSession(id: String): Boolean = withContext(Dispatchers.IO) {
@@ -981,7 +1001,7 @@ class HubServices(private val context: Context) {
                     if (code in setOf("LINK", "CORRUPT", "ARCHIVE", "IO")) {
                         watchdog?.cancel()
                         _syncProgress.value = null
-                        _listing.value = null
+                        _listing.value = if (code == "CORRUPT") false else null
                     }
                     scope.launch { _syncAlerts.emit("$code: $message") }
                 }
@@ -1000,9 +1020,17 @@ class HubServices(private val context: Context) {
     fun startSync(sessionId: String): Boolean {
         if (_listing.value != false || !PinLinkManager.snapshot.value.authed) return false
         val row = _syncSessions.value.firstOrNull { it.sessionId == sessionId } ?: return false
-        if (!_syncProgress.compareAndSet(null, Triple(sessionId, row.offset, row.bytes))) return false
+        if (!_syncProgress.compareAndSet(null, Triple(sessionId, if (row.corrupt) 0L else row.offset, row.bytes))) return false
         watchSync()
-        if (runCatching { sync.startSession(sessionId) }.getOrDefault(false)) return true
+        val started = runCatching {
+            if (row.corrupt) sync.retryCorrupt(sessionId) else sync.startSession(sessionId)
+        }.getOrDefault(false)
+        if (started) {
+            if (row.corrupt) _syncSessions.value = _syncSessions.value.map {
+                if (it.sessionId == sessionId) it.copy(offset = 0, failures = 0, corrupt = false) else it
+            }
+            return true
+        }
         watchdog?.cancel()
         _syncProgress.value = null
         return false
@@ -1044,14 +1072,16 @@ class HubServices(private val context: Context) {
         withContext(Dispatchers.IO) { db.runInTransaction { mergeSession(entity) } }
         refreshSessions()
 
-        if (!canTranscribe() || !beginTranscription(sessionId)) return
+        // A previous ACK may have been lost. Do not send the same audio twice.
+        if (!canTranscribe() || !archive.session(sessionId)?.transcript.isNullOrBlank() ||
+            !beginTranscription(sessionId)) return
         scope.launch {
             try {
-                val text = router.transcribe(wav, appPrefs.language)
-                    .trim()
+                val result = router.transcribe(wav, appPrefs.language)
+                val text = result.text.trim()
                 if (text.isNotEmpty()) {
                     val saved = withContext(Dispatchers.IO) {
-                        archive.saveTranscript(sessionId, text, entity.startedAtMs)
+                        archive.saveTranscript(sessionId, text, entity.startedAtMs, result.cues)
                     }
                     if (!saved) return@launch
                     _transcripts.emit(text)

@@ -78,6 +78,7 @@ fun PinScreen(
     val tokenPresent by vm.tokenPresent.collectAsStateWithLifecycle()
     val clipboard = LocalClipboardManager.current
     val scope = rememberCoroutineScope()
+    var advanced by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     var confirmRotate by remember { mutableStateOf(false) }
     var confirmForgetToken by remember { mutableStateOf(false) }
     val copiedMessage = stringResource(R.string.notice_mcp_setup_copied)
@@ -97,7 +98,6 @@ fun PinScreen(
             item {
                 DeviceCard(
                     phase = snapshot.phase,
-                    mtu = snapshot.mtu,
                     battery = battery,
                     manufacturer = deviceInfo?.first,
                     model = deviceInfo?.second,
@@ -123,118 +123,140 @@ fun PinScreen(
                         title = stringResource(R.string.pin_agents),
                         onClick = onOpenAgents,
                     )
-                    if (tokenPresent) {
-                        BSettingsRow(
-                            title = stringResource(R.string.action_forget_token),
-                            onClick = { confirmForgetToken = true },
+                    BSettingsRow(
+                        title = stringResource(R.string.pin_advanced),
+                        value = stringResource(if (advanced) R.string.pin_collapse else R.string.pin_advanced_hint),
+                        onClick = { advanced = !advanced },
+                    )
+                    if (!advanced && (mcp.running || mcp.error != null)) {
+                        BSectionHeader(
+                            title = mcp.error ?: stringResource(R.string.pin_running_port, mcp.port),
+                            action = if (mcp.running) stringResource(R.string.pin_stop) else null,
+                            onAction = if (mcp.running) vm::stopMcp else null,
                         )
                     }
                 }
             }
-            item {
-                Column(Modifier.padding(horizontal = BSpacing.screen)) {
-                    BSectionHeader(
-                        title = stringResource(R.string.pin_ai_access),
-                        action = if (mcp.running) stringResource(R.string.pin_stop) else null,
-                        onAction = if (mcp.running) vm::stopMcp else null,
-                    )
-                    Text(
-                        stringResource(R.string.pin_ai_access_body),
-                        style = BType.caption,
-                        color = colors.muted,
-                    )
-                    Spacer(Modifier.height(BSpacing.md))
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        BBadge(
-                            if (mcp.running) stringResource(R.string.pin_on) else stringResource(R.string.pin_off),
-                            if (mcp.running) BBadgeTone.ACTION else BBadgeTone.NEUTRAL,
-                        )
-                        Spacer(Modifier.width(BSpacing.sm))
-                        Text(
-                            when {
-                                mcp.error != null -> mcp.error!!
-                                mcp.running -> stringResource(R.string.pin_running_port, mcp.port)
-                                else -> stringResource(R.string.pin_server_off)
-                            },
-                            style = BType.caption,
-                            color = if (mcp.error != null) colors.red else colors.muted,
-                        )
-                        Spacer(Modifier.weight(1f))
-                        BToggle(
-                            checked = mcp.running,
-                            onCheckedChange = { enabled ->
-                                if (enabled) vm.startMcp() else vm.stopMcp()
-                            },
-                            contentDescription = stringResource(R.string.pin_ai_access),
-                        )
-                    }
-                    if (mcp.running) {
-                        Spacer(Modifier.height(BSpacing.md))
-                        BCodeRow(
-                            label = stringResource(R.string.pin_endpoint),
-                            value = vm.mcpEndpointUrl() ?: "http://…/mcp",
-                        )
-                        BCodeRow(
-                            label = stringResource(R.string.pin_token),
-                            value = mcp.tokenMasked.ifBlank { "…" },
-                        )
-                        Row(horizontalArrangement = Arrangement.spacedBy(BSpacing.sm)) {
-                            com.openpin.ui.compose.design.BSecondaryButton(
-                                text = stringResource(R.string.pin_copy_setup),
-                                modifier = Modifier.weight(1f),
-                                onClick = {
-                                    scope.launch {
-                                        val json = vm.mcpSetupJson()
-                                        if (json != null) {
-                                            clipboard.setText(AnnotatedString(json))
-                                            vm.showMessage(copiedMessage)
-                                        } else {
-                                            vm.showMessage(notRunningMessage)
-                                        }
-                                    }
-                                },
-                            )
-                            com.openpin.ui.compose.design.BSecondaryButton(
-                                text = stringResource(R.string.pin_reset_token),
-                                modifier = Modifier.weight(1f),
-                                onClick = { confirmRotate = true },
+            if (advanced) {
+                item {
+                    Column(Modifier.padding(horizontal = BSpacing.screen)) {
+                        if (snapshot.authed) {
+                            Text(stringResource(R.string.pin_mtu_value, snapshot.mtu),
+                                style = BType.mono, color = colors.muted)
+                        }
+                        if (tokenPresent) {
+                            BSettingsRow(
+                                title = stringResource(R.string.action_forget_token),
+                                onClick = { confirmForgetToken = true },
                             )
                         }
                     }
-                    Spacer(Modifier.height(BSpacing.sm))
-                    Text(
-                        stringResource(R.string.pin_read_only),
-                        style = BType.micro,
-                        color = colors.muted,
-                    )
-                    Text(
-                        stringResource(R.string.pin_wifi_only),
-                        style = BType.micro,
-                        color = colors.muted,
-                    )
                 }
-            }
-            if (mcp.running || calls.isNotEmpty()) item {
-                BSectionHeader(
-                    title = stringResource(R.string.pin_recent_clients),
-                    modifier = Modifier.padding(horizontal = BSpacing.screen),
-                )
-            }
-            if (calls.isEmpty() && mcp.running) {
                 item {
                     Column(Modifier.padding(horizontal = BSpacing.screen)) {
+                        BSectionHeader(
+                            title = stringResource(R.string.pin_ai_access),
+                            action = if (mcp.running) stringResource(R.string.pin_stop) else null,
+                            onAction = if (mcp.running) vm::stopMcp else null,
+                        )
                         Text(
-                            stringResource(R.string.pin_no_clients),
+                            stringResource(R.string.pin_ai_access_body),
                             style = BType.caption,
                             color = colors.muted,
                         )
                         Spacer(Modifier.height(BSpacing.md))
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            BBadge(
+                                if (mcp.running) stringResource(R.string.pin_on) else stringResource(R.string.pin_off),
+                                if (mcp.running) BBadgeTone.ACTION else BBadgeTone.NEUTRAL,
+                            )
+                            Spacer(Modifier.width(BSpacing.sm))
+                            Text(
+                                when {
+                                    mcp.error != null -> mcp.error!!
+                                    mcp.running -> stringResource(R.string.pin_running_port, mcp.port)
+                                    else -> stringResource(R.string.pin_server_off)
+                                },
+                                style = BType.caption,
+                                color = if (mcp.error != null) colors.red else colors.muted,
+                            )
+                            Spacer(Modifier.weight(1f))
+                            BToggle(
+                                checked = mcp.running,
+                                onCheckedChange = { enabled ->
+                                    if (enabled) vm.startMcp() else vm.stopMcp()
+                                },
+                                contentDescription = stringResource(R.string.pin_ai_access),
+                            )
+                        }
+                        if (mcp.running) {
+                            Spacer(Modifier.height(BSpacing.md))
+                            BCodeRow(
+                                label = stringResource(R.string.pin_endpoint),
+                                value = vm.mcpEndpointUrl() ?: "http://…/mcp",
+                            )
+                            BCodeRow(
+                                label = stringResource(R.string.pin_token),
+                                value = mcp.tokenMasked.ifBlank { "…" },
+                            )
+                            Row(horizontalArrangement = Arrangement.spacedBy(BSpacing.sm)) {
+                                com.openpin.ui.compose.design.BSecondaryButton(
+                                    text = stringResource(R.string.pin_copy_setup),
+                                    modifier = Modifier.weight(1f),
+                                    onClick = {
+                                        scope.launch {
+                                            val json = vm.mcpSetupJson()
+                                            if (json != null) {
+                                                clipboard.setText(AnnotatedString(json))
+                                                vm.showMessage(copiedMessage)
+                                            } else {
+                                                vm.showMessage(notRunningMessage)
+                                            }
+                                        }
+                                    },
+                                )
+                                com.openpin.ui.compose.design.BSecondaryButton(
+                                    text = stringResource(R.string.pin_reset_token),
+                                    modifier = Modifier.weight(1f),
+                                    onClick = { confirmRotate = true },
+                                )
+                            }
+                        }
+                        Spacer(Modifier.height(BSpacing.sm))
+                        Text(
+                            stringResource(R.string.pin_read_only),
+                            style = BType.micro,
+                            color = colors.muted,
+                        )
+                        Text(
+                            stringResource(R.string.pin_wifi_only),
+                            style = BType.micro,
+                            color = colors.muted,
+                        )
                     }
                 }
-            } else {
-                items(calls.take(8), key = { it.id }) { call ->
-                    Column(Modifier.padding(horizontal = BSpacing.screen)) {
-                        McpCallRow(call)
+                if (mcp.running || calls.isNotEmpty()) item {
+                    BSectionHeader(
+                        title = stringResource(R.string.pin_recent_clients),
+                        modifier = Modifier.padding(horizontal = BSpacing.screen),
+                    )
+                }
+                if (calls.isEmpty() && mcp.running) {
+                    item {
+                        Column(Modifier.padding(horizontal = BSpacing.screen)) {
+                            Text(
+                                stringResource(R.string.pin_no_clients),
+                                style = BType.caption,
+                                color = colors.muted,
+                            )
+                            Spacer(Modifier.height(BSpacing.md))
+                        }
+                    }
+                } else {
+                    items(calls.take(8), key = { it.id }) { call ->
+                        Column(Modifier.padding(horizontal = BSpacing.screen)) {
+                            McpCallRow(call)
+                        }
                     }
                 }
             }
@@ -275,7 +297,6 @@ fun PinScreen(
 @Composable
 private fun DeviceCard(
     phase: PinGattClient.Phase,
-    mtu: Int,
     battery: Int,
     manufacturer: String?,
     model: String?,
@@ -331,7 +352,6 @@ private fun DeviceCard(
         val details = listOfNotNull(
             model ?: manufacturer,
             firmware?.let { stringResource(R.string.pin_firmware_value, it) },
-            if (connected) stringResource(R.string.pin_mtu_value, mtu) else null,
         ).joinToString(" · ")
         Text(
             details.ifBlank { stringResource(R.string.pin_no_device_hint) },

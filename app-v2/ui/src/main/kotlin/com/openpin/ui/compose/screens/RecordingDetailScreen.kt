@@ -1,6 +1,9 @@
 package com.openpin.ui.compose.screens
 
 import android.content.Context
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts.CreateDocument
+import android.text.format.Formatter
 import android.content.Intent
 import android.media.AudioAttributes
 import android.media.AudioFocusRequest
@@ -23,6 +26,9 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
@@ -65,6 +71,9 @@ import com.openpin.protocol.JsonValue
 import com.openpin.ui.R
 import com.openpin.ui.compose.AppViewModel
 import com.openpin.ui.compose.Format
+import com.openpin.ui.compose.highlighted
+import com.openpin.ui.compose.readingBlocks
+import com.openpin.ui.compose.matchesSearch
 import com.openpin.ui.compose.MemoryListItem
 import com.openpin.ui.compose.TaskListItem
 import com.openpin.ui.compose.design.BBadge
@@ -89,6 +98,7 @@ fun RecordingDetailScreen(
     onBack: () -> Unit,
     onOpenMemory: (String) -> Unit,
     onOpenSettings: () -> Unit,
+    search: String = "",
 ) {
     val colors = LocalBColors.current
     val context = LocalContext.current
@@ -103,10 +113,18 @@ fun RecordingDetailScreen(
     val ready = if (phone.selected) phone.installed else configured
     var transcriptOpen by remember(sessionId) { mutableStateOf<Boolean?>(null) }
     var menuOpen by remember { mutableStateOf(false) }
+    var confirmAudio by remember { mutableStateOf(false) }
+    var revision by remember { mutableIntStateOf(0) }
+    val exportWav = rememberLauncherForActivityResult(CreateDocument("audio/wav")) { uri ->
+        if (uri != null) vm.exportRecording(sessionId, uri, true)
+    }
+    val exportText = rememberLauncherForActivityResult(CreateDocument("text/plain")) { uri ->
+        if (uri != null) vm.exportRecording(sessionId, uri, false)
+    }
     var confirmDelete by remember { mutableStateOf(false) }
     var localTasks by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
 
-    LaunchedEffect(sessionId, transcript, sessionId in analyzing, sessionId in transcribing) {
+    LaunchedEffect(sessionId, revision, transcript, sessionId in analyzing, sessionId in transcribing) {
         loading = detail == null
         val loaded = vm.sessionDetail(sessionId)
         detail = loaded
@@ -148,6 +166,28 @@ fun RecordingDetailScreen(
                         onClick = {
                             menuOpen = false
                             share(context, detail)
+                        },
+                    )
+                    if (hasAudio) DropdownMenuItem(
+                        text = { Text(stringResource(R.string.export_wav), style = BType.small) },
+                        onClick = {
+                            menuOpen = false
+                            exportWav.launch("open-pin-$sessionId.wav")
+                        },
+                    )
+                    if (!detail?.session?.transcript.isNullOrBlank()) DropdownMenuItem(
+                        text = { Text(stringResource(R.string.export_text), style = BType.small) },
+                        onClick = {
+                            menuOpen = false
+                            exportText.launch("open-pin-$sessionId.txt")
+                        },
+                    )
+                    if (hasAudio && !detail?.session?.transcript.isNullOrBlank()) DropdownMenuItem(
+                        text = { Text(stringResource(R.string.audio_remove), style = BType.small) },
+                        enabled = sessionId !in transcribing,
+                        onClick = {
+                            menuOpen = false
+                            confirmAudio = true
                         },
                     )
                     if (card != null && configured) DropdownMenuItem(
@@ -194,7 +234,41 @@ fun RecordingDetailScreen(
             return@Column
         }
 
+        val timed = loaded.segments.firstOrNull()?.id == "$sessionId:cue:0"
+        val parts = remember(loaded.segments, words) {
+            if (timed) loaded.segments.map { it.text } else readingBlocks(words.orEmpty())
+        }
+        val offsets = remember(loaded.segments) {
+            if (timed) loaded.segments.map { (it.startedAtMs - loaded.session.startedAtMs).coerceAtLeast(0L) }
+            else emptyList()
+        }
+        val hits = remember(parts, search) {
+            if (search.isBlank()) -1 else parts.indexOfFirst { matchesSearch(it, search) }
+        }
+        val expanded = transcriptOpen ?: (card == null || hits >= 0)
+        val scroll = rememberLazyListState()
+        var jump by remember(audioPath) { mutableStateOf<Pair<Int, Long>?>(null) }
+        var playhead by remember(audioPath) { mutableStateOf(-1L) }
+        val active by remember(offsets, audioPath) {
+            derivedStateOf {
+                val index = offsets.binarySearch(playhead)
+                if (index >= 0) index else -index - 2
+            }
+        }
+        if (hasAudio) {
+            AudioPlayer(audioPath!!, context, jump, loaded.session.durationMs) { playhead = it }
+            BDivider()
+        }
+        var positioned by androidx.compose.runtime.saveable.rememberSaveable(sessionId, search) { mutableStateOf(false) }
+        LaunchedEffect(hits, expanded) {
+            if (!positioned && expanded && hits >= 0) {
+                val before = 2 + (if (card != null) 1 else 0) + (if (sessionId in analyzing) 1 else 0)
+                scroll.scrollToItem(before + hits)
+                positioned = true
+            }
+        }
         LazyColumn(
+            state = scroll,
             modifier = Modifier.weight(1f),
             contentPadding = PaddingValues(bottom = BSpacing.xxl),
         ) {
@@ -223,14 +297,6 @@ fun RecordingDetailScreen(
                     }
                 }
             }
-            if (hasAudio) {
-                item {
-                    AudioPlayer(
-                        path = audioPath!!,
-                        context = context,
-                    )
-                }
-            }
             if (card != null) item { CardBody(card) }
             item {
                 Column(Modifier.fillMaxWidth().padding(horizontal = BSpacing.screen, vertical = BSpacing.md)) {
@@ -243,15 +309,13 @@ fun RecordingDetailScreen(
                                     onClick = { vm.analyze(sessionId) },
                                 )
                             }
-                            val expanded = transcriptOpen ?: (card == null)
                             BCollapsible(
                                 title = stringResource(R.string.detail_transcript),
                                 expanded = expanded,
                                 onToggle = { transcriptOpen = !expanded },
                             ) {
-                                SelectionContainer {
-                                    Text(words, style = BType.body, color = colors.ink)
-                                }
+                                if (timed && hasAudio) Text(stringResource(R.string.cue_hint),
+                                    style = BType.caption, color = colors.muted)
                             }
                         }
                         sessionId in transcribing -> {
@@ -282,6 +346,26 @@ fun RecordingDetailScreen(
                         }
                         card == null -> Text(stringResource(R.string.detail_no_data),
                             style = BType.body, color = colors.muted)
+                    }
+                }
+            }
+
+            if (expanded) itemsIndexed(parts, key = { index, _ -> "phrase-$index" }) { index, phrase ->
+                val offset = offsets.getOrNull(index)
+                val playLabel = stringResource(R.string.action_play)
+                Row(Modifier.fillMaxWidth()
+                    .background(if (active == index) colors.softRed else colors.paper)
+                    .then(if (hasAudio && offset != null) Modifier.clickable(onClickLabel = playLabel) {
+                        jump = ((jump?.first ?: 0) + 1) to offset
+                    } else Modifier)
+                    .padding(horizontal = BSpacing.screen, vertical = BSpacing.md)) {
+                    if (offset != null && hasAudio) {
+                        Text(Format.duration(offset), style = BType.mono,
+                            color = if (index == active) colors.red else colors.blue)
+                        Spacer(Modifier.width(BSpacing.md))
+                    }
+                    SelectionContainer {
+                        Text(highlighted(phrase, search), style = BType.body, color = colors.ink)
                     }
                 }
             }
@@ -322,6 +406,22 @@ fun RecordingDetailScreen(
             }
 
         }
+    }
+
+    if (confirmAudio && hasAudio) {
+        BConfirmDialog(
+            title = stringResource(R.string.audio_remove),
+            message = stringResource(R.string.audio_remove_body,
+                Formatter.formatFileSize(context, File(audioPath!!).length())),
+            confirm = stringResource(R.string.action_delete),
+            dismiss = stringResource(R.string.action_cancel),
+            destructive = true,
+            onConfirm = {
+                confirmAudio = false
+                vm.removeAudio(sessionId) { revision++ }
+            },
+            onDismiss = { confirmAudio = false },
+        )
     }
 
     if (confirmDelete) {
@@ -451,7 +551,9 @@ private fun itemSpacer() {
 }
 
 @Composable
-private fun AudioPlayer(path: String, context: Context) {
+private fun AudioPlayer(
+    path: String, context: Context, jump: Pair<Int, Long>?, initialDuration: Long, onPosition: (Long) -> Unit,
+) {
     val colors = LocalBColors.current
     val audioManager = remember {
         context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
@@ -464,7 +566,7 @@ private fun AudioPlayer(path: String, context: Context) {
     }
     var player by remember(path) { mutableStateOf<MediaPlayer?>(null) }
     var playing by remember(path) { mutableStateOf(false) }
-    var durationMs by remember(path) { mutableIntStateOf(0) }
+    var durationMs by remember(path) { mutableIntStateOf(initialDuration.toInt()) }
     var positionMs by remember(path) { mutableIntStateOf(0) }
     var seeking by remember(path) { mutableStateOf(false) }
     var failed by remember(path) { mutableStateOf(false) }
@@ -492,7 +594,10 @@ private fun AudioPlayer(path: String, context: Context) {
     }
 
     fun play(prepared: MediaPlayer) {
-        if (audioManager.requestAudioFocus(focusRequest) != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) return
+        if (audioManager.requestAudioFocus(focusRequest) != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) {
+            failed = true
+            return
+        }
         try {
             prepared.start()
             playing = true
@@ -500,6 +605,73 @@ private fun AudioPlayer(path: String, context: Context) {
             releasePlayer()
             failed = true
         }
+    }
+
+    var pending by remember(path) { mutableStateOf<Long?>(null) }
+    fun seekAndPlay(prepared: MediaPlayer) {
+        pending?.let {
+            val position = it.coerceIn(0L, (prepared.duration - 1).coerceAtLeast(0).toLong())
+            prepared.seekTo(position, MediaPlayer.SEEK_CLOSEST)
+            positionMs = position.toInt()
+            onPosition(position)
+        }
+        pending = null
+        play(prepared)
+    }
+
+    fun toggle(target: Long?) {
+        pending = target
+        if (preparing) return
+        failed = false
+        try {
+            val existing = player
+            if (existing == null) {
+                preparing = true
+                val next = MediaPlayer()
+                player = next
+                next.setAudioAttributes(attributes)
+                next.setDataSource(path)
+                next.setOnPreparedListener {
+                    if (it === player) {
+                        preparing = false
+                        durationMs = it.duration.coerceAtLeast(0)
+                        seekAndPlay(it)
+                    }
+                }
+                next.setOnErrorListener { source, _, _ ->
+                    if (source === player) {
+                        releasePlayer()
+                        failed = true
+                    }
+                    true
+                }
+                next.setOnCompletionListener {
+                    if (it === player) {
+                        playing = false
+                        positionMs = 0
+                        audioManager.abandonAudioFocusRequest(focusRequest)
+                    }
+                }
+                next.prepareAsync()
+            } else if (target != null) {
+                seekAndPlay(existing)
+            } else if (playing) {
+                existing.pause()
+                playing = false
+                audioManager.abandonAudioFocusRequest(focusRequest)
+            } else {
+                if (existing.currentPosition >= existing.duration) existing.seekTo(0)
+                play(existing)
+            }
+        } catch (_: Exception) {
+            releasePlayer()
+            failed = true
+        }
+    }
+
+    LaunchedEffect(jump) { jump?.let { toggle(it.second) } }
+    LaunchedEffect(positionMs, player) {
+        if (player != null) onPosition(positionMs.toLong())
     }
 
     DisposableEffect(path) {
@@ -525,49 +697,7 @@ private fun AudioPlayer(path: String, context: Context) {
                 .size(48.dp)
                 .background(colors.ink, CircleShape)
                 .clickable(enabled = !preparing, role = androidx.compose.ui.semantics.Role.Button) {
-                    failed = false
-                    try {
-                        val existing = player
-                        if (existing == null) {
-                            preparing = true
-                            val next = MediaPlayer()
-                            player = next
-                            next.setAudioAttributes(attributes)
-                            next.setDataSource(path)
-                            next.setOnPreparedListener {
-                                if (it === player) {
-                                    preparing = false
-                                    durationMs = it.duration.coerceAtLeast(0)
-                                    play(it)
-                                }
-                            }
-                            next.setOnErrorListener { source, _, _ ->
-                                if (source === player) {
-                                    releasePlayer()
-                                    failed = true
-                                }
-                                true
-                            }
-                            next.setOnCompletionListener {
-                                if (it === player) {
-                                    playing = false
-                                    positionMs = 0
-                                    audioManager.abandonAudioFocusRequest(focusRequest)
-                                }
-                            }
-                            next.prepareAsync()
-                        } else if (playing) {
-                            existing.pause()
-                            playing = false
-                            audioManager.abandonAudioFocusRequest(focusRequest)
-                        } else {
-                            if (existing.currentPosition >= existing.duration) existing.seekTo(0)
-                            play(existing)
-                        }
-                    } catch (_: Exception) {
-                        releasePlayer()
-                        failed = true
-                    }
+                    toggle(null)
                 },
             contentAlignment = Alignment.Center,
         ) {

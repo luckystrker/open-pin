@@ -1,6 +1,7 @@
 package com.openpin.ui.compose.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -42,9 +43,13 @@ import com.openpin.ui.compose.design.BType
 import com.openpin.ui.compose.design.LocalBColors
 
 @Composable
-fun SyncScreen(vm: AppViewModel, onBack: () -> Unit) {
+fun SyncScreen(vm: AppViewModel, onBack: () -> Unit, onRecording: (String) -> Unit) {
     val colors = LocalBColors.current
     val sessions by vm.syncSessions.collectAsStateWithLifecycle()
+    val saved by vm.offlineRecordings.collectAsStateWithLifecycle(initialValue = null)
+    val working by vm.transcribing.collectAsStateWithLifecycle()
+    val waiting = saved.orEmpty().filter { it.hasAudio && !it.hasText && it.id !in working }
+    val processing = saved.orEmpty().filter { it.id in working }
     val progress by vm.syncProgress.collectAsStateWithLifecycle()
 
     val snapshot by vm.snapshot.collectAsStateWithLifecycle()
@@ -67,6 +72,18 @@ fun SyncScreen(vm: AppViewModel, onBack: () -> Unit) {
             modifier = Modifier.weight(1f),
             contentPadding = PaddingValues(bottom = BSpacing.xxl),
         ) {
+            item {
+                Column(Modifier.fillMaxWidth().background(colors.ink).padding(BSpacing.screen)) {
+                    Text(if (snapshot.authed && listing == false)
+                        stringResource(R.string.sync_remaining, sessions.size)
+                        else stringResource(R.string.sync_title), style = BType.h2, color = colors.onInk)
+                    saved?.let {
+                        Spacer(Modifier.height(BSpacing.sm))
+                        Text(stringResource(R.string.sync_overview, it.size, processing.size, waiting.size),
+                            style = BType.small, color = colors.onInk)
+                    }
+                }
+            }
             item {
                 Row(
                     modifier = Modifier
@@ -100,7 +117,7 @@ fun SyncScreen(vm: AppViewModel, onBack: () -> Unit) {
                         style = BType.body, color = colors.ink, modifier = Modifier.padding(BSpacing.screen),
                     )
                 }
-            } else if (sessions.isEmpty()) {
+            } else if (sessions.isEmpty() && saved.orEmpty().isEmpty()) {
                 item {
                     BEmptyState(
                         title = stringResource(R.string.sync_empty_title),
@@ -117,6 +134,25 @@ fun SyncScreen(vm: AppViewModel, onBack: () -> Unit) {
                         onStart = { vm.startSync(session.sessionId) },
                     )
                 }
+            }
+            val recent = saved.orEmpty().filter { it.hasText && it.id !in working }.take(5)
+            if (processing.isNotEmpty() || waiting.isNotEmpty() || recent.isNotEmpty()) item {
+                Text(stringResource(R.string.sync_phone), style = BType.title, color = colors.ink,
+                    modifier = Modifier.padding(BSpacing.screen))
+            }
+            items(processing + waiting + recent, key = { "saved-" + it.id }) { row ->
+                Column(Modifier.fillMaxWidth().clickable { onRecording(row.id) }
+                    .padding(horizontal = BSpacing.screen, vertical = BSpacing.md)) {
+                    Text(Format.dateTime(row.startedAtMs) + " · " + Format.duration(row.durationMs),
+                        style = BType.time, color = colors.muted)
+                    Spacer(Modifier.height(BSpacing.xs))
+                    Text(stringResource(when {
+                        row.id in working -> R.string.stt_working
+                        row.hasText -> R.string.detail_transcript
+                        else -> R.string.sync_open_audio
+                    }), style = BType.title, color = colors.blue)
+                }
+                BDivider()
             }
         }
     }
@@ -185,11 +221,15 @@ private fun SyncRow(
                     color = colors.muted,
                 )
             }
-            if (canStart && !session.synced && !session.corrupt) {
+            if (canStart && !session.synced) {
                 Spacer(Modifier.height(BSpacing.sm))
                 BSecondaryButton(
                     text = stringResource(
-                        if (session.offset > 0) R.string.sync_resume_action else R.string.sync_start
+                        when {
+                            session.corrupt -> R.string.sync_redownload
+                            session.offset > 0 -> R.string.sync_resume_action
+                            else -> R.string.sync_start
+                        }
                     ),
                     onClick = onStart,
                 )

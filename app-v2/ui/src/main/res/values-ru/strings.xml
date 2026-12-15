@@ -684,4 +684,27 @@
     <string name="recordings_more">Показать более ранние записи</string>
     <string name="clear_search">Очистить поиск</string>
     <string name="stt_text_analysis_on">Включён автоанализ. Аудио останется на телефоне. Текст будет отправлен провайдеру.</string>
+    <string name="cue_hint">Нажмите на фразу, чтобы послушать её с небольшим запасом. Удерживайте для выделения текста.</string>
+    <string name="sync_remaining">На пине · %1$d</string>
+    <string name="sync_phone">На телефоне · в работе и недавние</string>
+    <string name="sync_overview">Сохранено на телефоне · %1$d\nРаспознаётся · %2$d   Только аудио · %3$d</string>
+    <string name="sync_open_audio">Открыть для прослушивания или расшифровки</string>
+    <string name="sync_redownload">Скачать заново</string>
+    <string name="storage_title">Память телефона</string>
+    <string name="storage_audio">Аудиозаписи</string>
+    <string name="storage_text">Текст расшифровок (UTF-8)</string>
+    <string name="storage_model">Модель речи</string>
+    <string name="storage_sync">Файлы синхронизации</string>
+    <string name="storage_hint">В меню записи можно сохранить WAV или TXT. После расшифровки можно удалить только звук.</string>
+    <string name="export_wav">Сохранить звук в WAV</string>
+    <string name="export_text">Сохранить текст в TXT</string>
+    <string name="export_ok">Файл сохранён</string>
+    <string name="export_failed">Не удалось сохранить файл. Проверьте папку и свободное место.</string>
+    <string name="audio_remove">Удалить только аудио</string>
+    <string name="audio_remove_body">Безвозвратно удалить аудио с телефона (%1$s)? Текст, сводка и задачи останутся. Если нужна копия, сначала сохраните WAV.</string>
+    <string name="audio_removed">Аудио удалено. Текст сохранён.</string>
+    <string name="audio_remove_failed">Не удалось удалить аудио. Дождитесь окончания синхронизации и распознавания.</string>
+    <string name="pin_advanced">Дополнительно</string>
+    <string name="pin_advanced_hint">MCP, ключ сопряжения и диагностика</string>
+    <string name="pin_collapse">Скрыть дополнительные настройки</string>
 </resources>

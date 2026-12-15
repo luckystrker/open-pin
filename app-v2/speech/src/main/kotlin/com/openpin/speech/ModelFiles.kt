@@ -21,6 +21,8 @@ class ModelFiles(private val directory: File) {
         "b383b237364db47ff2e0682cde51be5396c97b7b/rnnt-streaming-640ms/"
     private val total = files.sumOf { it.size }
 
+    fun bytesOnDisk(): Long = directory.listFiles()?.filter { it.isFile }?.sumOf { it.length() } ?: 0L
+
     fun present() = files.all { directory.resolve(it.name).length() == it.size }
 
     private fun MessageDigest.hex() = digest().joinToString("") { "%02x".format(it) }

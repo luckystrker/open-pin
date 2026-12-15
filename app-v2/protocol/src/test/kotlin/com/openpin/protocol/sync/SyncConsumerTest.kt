@@ -157,6 +157,22 @@ class SyncConsumerTest {
     }
 
     @Test
+    fun explicitRetryClearsOnlyTheDamagedPartialCopy() {
+        val (consumer, store, link) = consumer()
+        val body = payload(48)
+        store.save(session(48, Op2Sync.crc32(body), 10).copy(failures = 3, corrupt = true))
+        store.appendPayload(sid, 0, ByteArray(10))
+        assertFalse(consumer.startSession(sid))
+        assertTrue(consumer.retryCorrupt(sid))
+        assertTrue(store.payload(sid).isEmpty())
+        assertEquals(0L, link.resumes.single().second)
+        assertFalse(consumer.retryCorrupt(sid))
+        assertTrue(link.control.isEmpty())
+        assertTrue(consumer.onBulkFrame(frame(0, body)))
+        assertTrue(link.control.last().contains("delete_session"))
+    }
+
+    @Test
     fun aSessionIsFetchedAndAcknowledged() {
         val (c, store, link) = consumer()
         val body = payload(300)

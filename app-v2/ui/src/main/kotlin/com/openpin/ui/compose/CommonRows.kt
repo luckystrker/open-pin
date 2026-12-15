@@ -47,13 +47,15 @@ fun RecordingListItem(
     taskCount: Int,
     transcribing: Boolean,
     analyzing: Boolean,
+    search: String = "",
+    match: String? = null,
     onClick: () -> Unit,
 ) {
     val colors = LocalBColors.current
     val excerpt = transcript?.take(160)?.trim()?.takeIf { it.isNotEmpty() }
     val title = cardTitle?.takeIf { it.isNotBlank() } ?: excerpt?.substringBefore('\n')
         ?: stringResource(R.string.common_untitled)
-    val subtitle = summary?.takeIf { it.isNotBlank() } ?: when {
+    val subtitle = match ?: summary?.takeIf { it.isNotBlank() } ?: when {
         transcribing -> null
         excerpt == null -> stringResource(R.string.common_audio_only_hint)
         cardTitle != null -> excerpt
@@ -73,11 +75,12 @@ fun RecordingListItem(
             }
         }
         Spacer(Modifier.height(6.dp))
-        Text(title, style = BType.title, color = colors.ink, maxLines = 2,
+        Text(highlighted(title, search), style = BType.title, color = colors.ink, maxLines = 2,
             overflow = TextOverflow.Ellipsis)
         if (subtitle != null) {
             Spacer(Modifier.height(4.dp))
-            Text(subtitle, style = BType.small, color = colors.muted, maxLines = 2,
+            Text(highlighted(subtitle, search), style = BType.small, color = colors.muted,
+                maxLines = if (match == null) 2 else 4,
                 overflow = TextOverflow.Ellipsis)
         }
         if (taskCount > 0) {

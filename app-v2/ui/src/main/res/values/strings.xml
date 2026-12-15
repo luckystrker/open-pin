@@ -674,4 +674,27 @@
     <string name="recordings_more">Show older recordings</string>
     <string name="clear_search">Clear search</string>
     <string name="stt_text_analysis_on">Automatic analysis is on. The audio stays on this phone. Your provider receives the transcript.</string>
+    <string name="cue_hint">Tap a phrase to play it with a short lead-in. Hold to select text.</string>
+    <string name="sync_remaining">On pin · %1$d</string>
+    <string name="sync_phone">On this phone · pending and recent</string>
+    <string name="sync_overview">Saved to phone · %1$d\nTranscribing · %2$d   Audio only · %3$d</string>
+    <string name="sync_open_audio">Open audio to play or transcribe</string>
+    <string name="sync_redownload">Retry from the beginning</string>
+    <string name="storage_title">Phone storage</string>
+    <string name="storage_audio">Audio files</string>
+    <string name="storage_text">Transcript text (UTF-8)</string>
+    <string name="storage_model">Speech model</string>
+    <string name="storage_sync">Transfer files</string>
+    <string name="storage_hint">Use the menu in a recording to export WAV or TXT. Once the transcript is saved, you can delete just the audio.</string>
+    <string name="export_wav">Save audio as WAV</string>
+    <string name="export_text">Save transcript as TXT</string>
+    <string name="export_ok">File saved</string>
+    <string name="export_failed">Could not export. Check the destination and free space.</string>
+    <string name="audio_remove">Delete audio only</string>
+    <string name="audio_remove_body">Permanently remove %1$s of audio from this phone? The transcript, summary and tasks will remain. Export the WAV first if you need a copy.</string>
+    <string name="audio_removed">Audio deleted. Transcript kept.</string>
+    <string name="audio_remove_failed">Could not delete audio. Wait for sync and transcription to finish.</string>
+    <string name="pin_advanced">Advanced</string>
+    <string name="pin_advanced_hint">MCP, pairing key and diagnostics</string>
+    <string name="pin_collapse">Hide advanced settings</string>
 </resources>

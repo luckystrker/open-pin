@@ -103,7 +103,7 @@ jobs:
           cp app/build/outputs/apk/preview/app-preview.apk "$preview"
           "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools/$ANDROID_BUILD_TOOLS/apksigner" verify "$preview"
           "$aapt" dump badging "$preview" > "$RUNNER_TEMP/preview.txt"
-          grep -F "package: name='com.openpin.app.preview' versionCode='${{ needs.version.outputs.version_code }}' versionName='${{ needs.version.outputs.version }}'" "$RUNNER_TEMP/preview.txt"
+          grep -F "package: name='com.openpin.app.preview.v${{ needs.version.outputs.version_code }}' versionCode='${{ needs.version.outputs.version_code }}' versionName='${{ needs.version.outputs.version }}'" "$RUNNER_TEMP/preview.txt"
           if grep -q '^application-debuggable' "$RUNNER_TEMP/preview.txt"; then exit 1; fi
       - uses: actions/upload-artifact@v4
         with:
@@ -201,16 +201,23 @@ jobs:
 
           ### Try the Android app
 
-          Install **open-pin-app-${VERSION}-preview.apk** for a test drive. It has
-          its own app storage and a disposable CI signature. A future preview
-          may require a reinstall, which erases its data. Use a stable signing
+          Install **open-pin-app-${VERSION}-preview.apk** for a test drive.
+          Each preview version has its own app storage and a disposable CI signature.
+          Keep your previous app installed to retain its data. Use a stable signing
           key for recordings you want to keep.
 
           Open **Pin → Settings → Speech recognition → On phone** and download
           [GigaAM v4](https://github.com/luckystrker/open-pin/blob/${{ needs.version.outputs.tag }}/handbook/local-stt.md) (252 MB).
-          Live captions and saved recordings use the phone. Optional analysis and
-          chat can still send text to your provider. Search now covers the entire
-          archive and the recording view updates as transcription finishes.
+          Speech recognition runs on the phone. Optional analysis and chat can
+          still send text to your provider.
+
+          ### New in 0.6
+
+          - Tap a phrase in a new GigaAM transcript to listen from that point.
+          - See matching excerpts in search. Open a recording to jump to the first text match.
+          - Check offline transfer progress and retry a damaged transfer from the pin.
+          - Export WAV or TXT and remove audio while retaining a saved transcript.
+          - See storage usage in Settings. MCP controls and pairing details are under Pin → Advanced.
 
           **Hardware.** Use the D7/Q1 indicator circuit and matching firmware.
           Back up recordings before flashing. Both enclosures need physical tests.

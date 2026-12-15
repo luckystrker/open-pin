@@ -1,5 +1,6 @@
 package com.openpin.speech
 
+import com.openpin.protocol.stt.SpeechResult
 import com.openpin.protocol.stt.SttAdapter
 import com.openpin.protocol.stt.SttCapability
 import com.openpin.protocol.stt.SttEvent
@@ -17,7 +18,7 @@ class SpeechRouter(
     private val usePhone: () -> Boolean,
     private val phone: () -> SttAdapter,
     private val provider: () -> SttAdapter,
-    private val phoneFile: suspend (ByteArray, String) -> String,
+    private val phoneFile: suspend (ByteArray, String) -> SpeechResult,
     private val providerFile: suspend (ByteArray, String) -> String,
 ) : SttAdapter {
     private var requests = 0
@@ -37,12 +38,12 @@ class SpeechRouter(
     @Synchronized private fun begin() { requests++ }
     @Synchronized private fun done() { requests-- }
 
-    suspend fun transcribe(wav: ByteArray, lang: String, phoneOnly: Boolean = false): String {
+    suspend fun transcribe(wav: ByteArray, lang: String, phoneOnly: Boolean = false): SpeechResult {
         begin()
         try {
             if (usePhone()) return phoneFile(wav, lang)
             check(!phoneOnly) { "Phone mode required" }
-            return providerFile(wav, lang)
+            return SpeechResult(providerFile(wav, lang))
         } finally {
             done()
         }
@@ -66,14 +67,16 @@ class SpeechRouter(
 
     override suspend fun pushAudio(pcm: ByteArray) = checkNotNull(session).pushAudio(pcm)
 
-    override suspend fun endSession(): String {
-        val engine = session ?: return ""
+    override suspend fun endSession(): String = endResult().text
+
+    override suspend fun endResult(): SpeechResult {
+        val engine = session ?: return SpeechResult("")
         session = null
         try {
-            val text = engine.endSession()
+            val result = engine.endResult()
             observer?.cancelAndJoin()
-            events.emit(SttEvent.Final(text))
-            return text
+            events.emit(SttEvent.Final(result.text))
+            return result
         } finally {
             observer?.cancel()
             observer = null

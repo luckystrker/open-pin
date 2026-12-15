@@ -5,11 +5,20 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 
+data class OfflineRecording(
+    val id: String,
+    val startedAtMs: Long,
+    val durationMs: Long,
+    val hasText: Boolean,
+    val hasAudio: Boolean,
+)
+
 data class RecordingPreview(
     val id: String,
     val startedAtMs: Long,
     val durationMs: Long,
     val preview: String?,
+    val excerpt: String?,
     val title: String?,
     val tldr: String?,
     val taskCount: Int,
@@ -18,6 +27,15 @@ data class RecordingPreview(
 
 @Dao
 interface SessionDao {
+    @Query("""SELECT id, startedAtMs, durationMs, length(trim(coalesce(transcript, ''))) > 0 AS hasText,
+              audioPath IS NOT NULL AS hasAudio FROM sessions WHERE storedOffline = 1 AND synced = 1
+              ORDER BY startedAtMs DESC""")
+    fun offline(): kotlinx.coroutines.flow.Flow<List<OfflineRecording>>
+
+    @Query("SELECT coalesce(sum(length(CAST(transcript AS BLOB))), 0) FROM sessions")
+    fun textBytes(): Long
+
+
     @androidx.room.RawQuery(observedEntities = [SessionEntity::class, MeetingCardEntity::class,
         TaskEntity::class, MemoryEntity::class, TranscriptSegmentEntity::class, NoteEntity::class,
         SummaryEntity::class])
@@ -56,6 +74,10 @@ interface SessionDao {
 
 @Dao
 interface TranscriptDao {
+    @Query("DELETE FROM transcript_segments WHERE sessionId = :id")
+    fun clear(id: String)
+
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     fun upsert(segment: TranscriptSegmentEntity)
 

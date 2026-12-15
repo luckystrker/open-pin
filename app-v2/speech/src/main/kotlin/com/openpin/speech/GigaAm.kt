@@ -5,6 +5,7 @@ import ai.onnxruntime.OrtEnvironment
 import ai.onnxruntime.OrtSession
 import ai.onnxruntime.TensorInfo
 import java.io.File
+import com.openpin.protocol.stt.SpeechResult
 import java.nio.FloatBuffer
 import java.nio.LongBuffer
 
@@ -85,6 +86,8 @@ internal class GigaAm(directory: File) : AutoCloseable {
         private var prediction: OrtSession.Result? = null
         private var label = tokens.lastIndex
         private val transcript = StringBuilder()
+        private val timeline = SpeechTimeline()
+        private var elapsedMs = 0L
         private val mel = LogMel(::advance)
         var text = ""
             private set
@@ -92,9 +95,9 @@ internal class GigaAm(directory: File) : AutoCloseable {
         fun push(bytes: ByteArray, offset: Int = 0, end: Int = bytes.size) =
             mel.push(bytes, offset, end)
 
-        fun finish(): String {
+        fun finish(): SpeechResult {
             mel.flush()
-            return text
+            return SpeechResult(text, timeline.finish())
         }
 
         private fun advance(features: FloatArray, frames: Int) {
@@ -112,8 +115,11 @@ internal class GigaAm(directory: File) : AutoCloseable {
             val values = out.floatBuffer
             for (frame in 0 until count) {
                 val signal = FloatArray(768) { values[it * stride + frame] }
-                tensor(signal, 1, 768, 1).use { decode(it) }
+                // Map emissions to the current 10 ms mel hops, including the short tail.
+                val time = elapsedMs + frame * frames * 10L / count
+                tensor(signal, 1, 768, 1).use { decode(it, time) }
             }
+            elapsedMs += frames * 10L
             if (oldLength != transcript.length) text = transcript.toString().trim()
         }
 
@@ -128,7 +134,7 @@ internal class GigaAm(directory: File) : AutoCloseable {
 
         private var needsPrediction = true
 
-        private fun decode(signal: OnnxTensor) {
+        private fun decode(signal: OnnxTensor, timeMs: Long) {
             repeat(10) {
                 if (needsPrediction) {
                     val next = runStep(decoder, prediction, number(label, 1, 1))
@@ -146,7 +152,10 @@ internal class GigaAm(directory: File) : AutoCloseable {
                     }
                 }
                 if (best == tokens.lastIndex) return
-                if (best != 0) transcript.append(tokens[best])
+                if (best != 0) {
+                    transcript.append(tokens[best])
+                    timeline.append(tokens[best], timeMs)
+                }
                 label = best
                 needsPrediction = true
             }

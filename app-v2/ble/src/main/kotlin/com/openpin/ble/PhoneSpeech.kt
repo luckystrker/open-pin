@@ -25,6 +25,7 @@ data class PhoneSpeechState(
 internal class PhoneSpeech(context: Context, private val scope: CoroutineScope, preferPhone: Boolean) {
     private val prefs = context.getSharedPreferences("speech", Context.MODE_PRIVATE)
     private val files = ModelFiles(context.noBackupFilesDir.resolve("gigaam-v4-rnnt-b383b237"))
+    fun modelBytes() = files.bytesOnDisk()
     val engine = LocalSpeech(files, scope)
     // Migrate once. Adding a chat API key later must never enable audio uploads.
     private val usePhone = if (prefs.contains("phone")) prefs.getBoolean("phone", true)

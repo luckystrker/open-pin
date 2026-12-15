@@ -1,5 +1,6 @@
 package com.openpin.speech
 
+import com.openpin.protocol.stt.SpeechResult
 import com.openpin.protocol.stt.SttAdapter
 import com.openpin.protocol.stt.SttCapability
 import com.openpin.protocol.stt.SttEvent
@@ -91,11 +92,13 @@ class LocalSpeech(private val files: ModelFiles, private val scope: CoroutineSco
         }
     }
 
-    override suspend fun endSession(): String {
-        val session = live ?: return ""
+    override suspend fun endSession(): String = endResult().text
+
+    override suspend fun endResult(): SpeechResult {
+        val session = live ?: return SpeechResult("")
         live = null
         return try {
-            session.finish().also { events.tryEmit(SttEvent.Final(it)) }
+            session.finish().also { events.tryEmit(SttEvent.Final(it.text)) }
         } catch (e: Exception) {
             events.tryEmit(SttEvent.Partial("", false))
             throw e
@@ -105,7 +108,7 @@ class LocalSpeech(private val files: ModelFiles, private val scope: CoroutineSco
     }
 
     /** The archive and sync paths both produce canonical 44-byte PCM WAV headers. */
-    suspend fun transcribe(wav: ByteArray): String {
+    suspend fun transcribe(wav: ByteArray): SpeechResult {
         val header = ByteBuffer.wrap(wav).order(ByteOrder.LITTLE_ENDIAN)
         require(wav.size > 44 && wav.size % 2 == 0 &&
             header.getInt(0) == 0x46464952 && header.getInt(8) == 0x45564157 &&

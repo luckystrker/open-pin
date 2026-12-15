@@ -46,13 +46,23 @@ object ArchiveSql {
     // Search all indexed sessions before limiting the list. A recording can
     // have several matching segments, tasks and summaries, but only one row.
     fun recordings(search: Boolean): String {
-        val filter = if (search) """
-            WHERE id IN (SELECT session_id FROM archive_fts
-                         WHERE archive_fts MATCH ? AND kind <> 'chat')
-        """ else ""
+        // FTS4 snippet() needs a live cursor, so first select a single matching
+        // row per recording, then extract context for the visible results.
+        val matches = if (search) """
+            SELECT s.id, s.startedAtMs, h.hit
+            FROM sessions s JOIN (
+                SELECT session_id, min(rowid) AS hit FROM archive_fts
+                WHERE text MATCH ?1 AND kind <> 'chat' GROUP BY session_id
+            ) h ON s.id = h.session_id
+        """ else "SELECT id, startedAtMs FROM sessions"
+        val excerpt = if (search) """
+            (SELECT snippet(archive_fts, '', '', '…', 3, 12) FROM archive_fts
+             WHERE rowid = m.hit AND text MATCH ?1)
+        """ else "NULL"
         return """
-            WITH matches AS (SELECT id, startedAtMs FROM sessions $filter)
+            WITH matches AS ($matches)
             SELECT s.id, s.startedAtMs, s.durationMs, substr(s.transcript, 1, 180) AS preview,
+                   $excerpt AS excerpt,
                    c.title, c.tldr, (SELECT count(*) FROM tasks t WHERE t.sessionId = s.id) AS taskCount,
                    (SELECT count(*) FROM matches) AS total
             FROM matches m JOIN sessions s ON s.id = m.id
@@ -145,6 +155,14 @@ object ArchiveQuery {
 
     private val TOKEN = Regex("[\\p{L}\\p{N}]+")
 
+    private fun terms(question: String, maxTerms: Int = 12) =
+        TOKEN.findAll(Normalizer.normalize(question, Normalizer.Form.NFC).lowercase())
+            .map { it.value }
+            .filter { it.length >= 2 }
+            .distinct()
+            .take(maxTerms)
+            .toList()
+
     /**
      * Build an FTS4 MATCH expression from free text.
      *
@@ -156,14 +174,15 @@ object ArchiveQuery {
      * @return null when the question has no usable term.
      */
     fun matchExpression(question: String, maxTerms: Int = 12): String? {
-        val terms = TOKEN.findAll(Normalizer.normalize(question, Normalizer.Form.NFC).lowercase())
-            .map { it.value }
-            .filter { it.length >= 2 }
-            .distinct()
-            .take(maxTerms)
-            .toList()
+        val terms = terms(question, maxTerms)
         if (terms.isEmpty()) return null
         return terms.joinToString(" OR ") { "\"$it\"" }
+    }
+
+    fun highlights(text: String, query: String): List<IntRange> {
+        val terms = terms(query).toSet()
+        if (terms.isEmpty()) return emptyList()
+        return TOKEN.findAll(text).filter { it.value.lowercase() in terms }.map { it.range }.toList()
     }
 
     /** Best first, then the caller's limit. */

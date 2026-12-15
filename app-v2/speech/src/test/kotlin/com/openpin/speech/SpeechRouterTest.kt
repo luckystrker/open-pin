@@ -1,5 +1,6 @@
 package com.openpin.speech
 
+import com.openpin.protocol.stt.SpeechResult
 import com.openpin.protocol.stt.SttAdapter
 import com.openpin.protocol.stt.SttCapability
 import com.openpin.protocol.stt.SttEvent
@@ -25,7 +26,7 @@ class SpeechRouterTest {
             router.configure { selected = false }
             assertTrue(runCatching { router.transcribe(ByteArray(2), "ru", phoneOnly = true) }.isFailure)
             assertEquals(0, sent)
-            assertEquals("remote", router.transcribe(ByteArray(2), "ru"))
+            assertEquals("remote", router.transcribe(ByteArray(2), "ru").text)
             assertEquals(1, sent)
         } finally {
             temp.deleteRecursively()
@@ -43,7 +44,7 @@ class SpeechRouterTest {
             override suspend fun endSession() = "тест."
         }
         val router = SpeechRouter(this, { true }, { engine }, { error("provider") },
-            { _, _ -> "file" }, { _, _ -> error("upload") })
+            { _, _ -> SpeechResult("file") }, { _, _ -> error("upload") })
         router.startSession()
         assertTrue(runCatching { router.configure {} }.isFailure)
         router.pushAudio(ByteArray(240))
@@ -51,7 +52,7 @@ class SpeechRouterTest {
         assertEquals("тест.", router.endSession())
         assertEquals(SttEvent.Final("тест."), router.events.replayCache.single())
         router.configure {}
-        assertEquals("file", router.transcribe(ByteArray(44), "ru"))
+        assertEquals("file", router.transcribe(ByteArray(44), "ru").text)
     }
 
     @Test fun corruptedDownloadIsNeverPublished() = runBlocking {

@@ -202,7 +202,10 @@ private fun AppNavHost(
             RecordingsScreen(
                 vm = vm,
                 onTab = nav::navigateTab,
-                onOpenRecording = { nav.navigate(Routes.recording(it)) },
+                onOpenRecording = { id, query ->
+                    nav.navigate(Routes.recording(id))
+                    nav.currentBackStackEntry?.savedStateHandle?.set("search", query)
+                },
             )
         }
         composable(Routes.MEMORY) {
@@ -227,6 +230,7 @@ private fun AppNavHost(
             arguments = listOf(navArgument("id") { type = NavType.StringType }),
         ) { entry ->
             RecordingDetailScreen(
+                search = entry.savedStateHandle.get<String>("search").orEmpty(),
                 onOpenSettings = { nav.navigate(Routes.SETTINGS) },
                 vm = vm,
                 sessionId = entry.arguments?.getString("id").orEmpty(),
@@ -276,7 +280,8 @@ private fun AppNavHost(
             )
         }
         composable(Routes.SYNC) {
-            SyncScreen(vm = vm, onBack = { nav.popBackStack() })
+            SyncScreen(vm = vm, onBack = { nav.popBackStack() },
+                onRecording = { nav.navigate(Routes.recording(it)) })
         }
         composable(Routes.AGENTS) {
             AgentsScreen(

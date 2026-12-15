@@ -59,6 +59,8 @@ fun SettingsScreen(
     val configured by vm.cloudConfigured.collectAsStateWithLifecycle()
     val capture by vm.capture.collectAsStateWithLifecycle()
     val phone by vm.phoneSpeech.collectAsStateWithLifecycle()
+    var storage by remember { mutableStateOf<com.openpin.ble.HubServices.Storage?>(null) }
+    LaunchedEffect(phone.installed, phone.progress == null) { storage = vm.storage() }
     val settings = remember { vm.providerSettings() }
     var providerOpen by remember(phone.selected) { mutableStateOf(!phone.selected || configured) }
     var maskedKey by remember { mutableStateOf("") }
@@ -99,6 +101,27 @@ fun SettingsScreen(
             contentPadding = PaddingValues(bottom = BSpacing.xxl),
         ) {
             item { PhoneSpeechSettings(vm, recording = capture != null) }
+            storage?.let { usage ->
+                item {
+                    Column(Modifier.padding(horizontal = BSpacing.screen)) {
+                        BSectionHeader(title = stringResource(R.string.storage_title))
+                        listOf(
+                            R.string.storage_audio to usage.audio, R.string.storage_text to usage.text,
+                            R.string.storage_model to usage.model, R.string.storage_sync to usage.transfers
+                        ).forEach { (label, bytes) ->
+                            Row(Modifier.fillMaxWidth().padding(vertical = BSpacing.xs)) {
+                                Text(stringResource(label), style = BType.small, color = colors.ink,
+                                    modifier = Modifier.weight(1f))
+                                Text(android.text.format.Formatter.formatFileSize(context, bytes),
+                                    style = BType.mono, color = colors.muted)
+                            }
+                        }
+                        Spacer(Modifier.height(BSpacing.sm))
+                        Text(stringResource(R.string.storage_hint), style = BType.caption, color = colors.muted)
+                        Spacer(Modifier.height(BSpacing.md))
+                    }
+                }
+            }
             item {
                 Column(Modifier.padding(horizontal = BSpacing.screen)) {
                     com.openpin.ui.compose.design.BCollapsible(

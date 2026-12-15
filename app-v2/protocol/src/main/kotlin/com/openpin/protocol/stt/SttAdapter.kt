@@ -25,6 +25,9 @@ sealed interface SttEvent {
     data class Mode(val capability: SttCapability, val reason: String) : SttEvent
 }
 
+data class SpeechCue(val offsetMs: Long, val text: String)
+data class SpeechResult(val text: String, val cues: List<SpeechCue> = emptyList())
+
 interface SttAdapter {
     /** The provider capability declared in configuration. */
     val capability: SttCapability
@@ -38,6 +41,7 @@ interface SttAdapter {
 
     /** The final transcript; empty when nothing was recognised. */
     suspend fun endSession(): String
+    suspend fun endResult(): SpeechResult = SpeechResult(endSession())
 }
 
 /** One open streaming session with a provider. */

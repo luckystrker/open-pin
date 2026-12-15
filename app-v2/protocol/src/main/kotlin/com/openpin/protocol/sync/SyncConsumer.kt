@@ -118,6 +118,18 @@ class SyncConsumer(
         return page
     }
 
+    /** User-requested recovery. Discard only the incomplete phone transfer.
+     * The pin retains the original until the usual CRC and durable save. */
+    @Synchronized
+    fun retryCorrupt(sessionId: String): Boolean {
+        if (current != null || listing || Op2Token.uuidFromString(sessionId) == null) return false
+        val row = store.load(sessionId) ?: return false
+        if (!row.corrupt || row.synced) return false
+        store.clearPayload(sessionId)
+        store.save(row.copy(offset = 0, failures = 0, corrupt = false))
+        return startSession(sessionId)
+    }
+
     /** Start (or resume) a session from its persisted offset. */
     @Synchronized
     fun startSession(sessionId: String): Boolean {

@@ -48,6 +48,9 @@ class ArchiveRepository(private val db: OpenPinDatabase) {
         return db.sessionDao().recordings(androidx.sqlite.db.SimpleSQLiteQuery(ArchiveSql.recordings(search), args))
     }
 
+    fun offline() = db.sessionDao().offline()
+    fun textBytes() = db.sessionDao().textBytes()
+
     fun observeTranscript(id: String) = db.sessionDao().transcript(id)
 
     fun recentSessions(limit: Int = 100): List<SessionEntity> =
@@ -361,22 +364,23 @@ class ArchiveRepository(private val db: OpenPinDatabase) {
         return summary
     }
 
-    fun saveTranscript(sessionId: String, text: String, startedAtMs: Long): Boolean {
+    fun saveTranscript(sessionId: String, text: String, startedAtMs: Long,
+                       cues: List<com.openpin.protocol.stt.SpeechCue> = emptyList()): Boolean {
         val refId = "$sessionId:final"
         var saved = false
         db.runInTransaction {
             val session = db.sessionDao().byId(sessionId) ?: return@runInTransaction
             db.sessionDao().upsert(session.copy(transcript = text, synced = true))
-            db.transcriptDao().upsert(
-                TranscriptSegmentEntity(
-                    id = refId,
-                    sessionId = sessionId,
-                    ordinal = 0,
-                    startedAtMs = startedAtMs,
-                    text = text,
-                    isFinal = true,
-                )
-            )
+            db.transcriptDao().clear(sessionId)
+            if (cues.isEmpty()) {
+                db.transcriptDao().upsert(TranscriptSegmentEntity(refId, sessionId, 0, startedAtMs, text, true))
+            } else {
+                cues.forEachIndexed { i, cue ->
+                    db.transcriptDao().upsert(TranscriptSegmentEntity(
+                        "$sessionId:cue:$i", sessionId, i, session.startedAtMs + cue.offsetMs, cue.text, true
+                    ))
+                }
+            }
             index.deleteByRef(ArchiveSql.KIND_TRANSCRIPT, refId)
             index.insert(ArchiveSql.KIND_TRANSCRIPT, refId, sessionId, text)
             saved = true

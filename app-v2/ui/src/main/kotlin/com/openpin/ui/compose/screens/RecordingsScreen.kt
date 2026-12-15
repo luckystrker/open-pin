@@ -47,7 +47,7 @@ import kotlinx.coroutines.delay
 fun RecordingsScreen(
     vm: AppViewModel,
     onTab: (String) -> Unit,
-    onOpenRecording: (String) -> Unit,
+    onOpenRecording: (String, String) -> Unit,
 ) {
     val colors = LocalBColors.current
     val analyzing by vm.analyzing.collectAsStateWithLifecycle()
@@ -139,7 +139,9 @@ fun RecordingsScreen(
                             taskCount = session.taskCount,
                             transcribing = session.id in transcribing,
                             analyzing = session.id in analyzing,
-                            onClick = { onOpenRecording(session.id) },
+                            search = applied,
+                            match = session.excerpt,
+                            onClick = { onOpenRecording(session.id, applied) },
                         )
                     }
                 }

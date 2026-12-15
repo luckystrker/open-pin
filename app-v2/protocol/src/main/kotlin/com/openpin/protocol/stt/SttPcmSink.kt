@@ -17,6 +17,7 @@ data class PcmTranscript(
     val storedOffline: Boolean,
     val mode: String = "dictation",
     val trigger: String = "button",
+    val cues: List<SpeechCue> = emptyList(),
 )
 
 class SttPcmSink(
@@ -135,11 +136,12 @@ class SttPcmSink(
                 try {
                     if (!started) return
                     started = false
-                    val text = adapter.endSession()
+                    val result = adapter.endResult()
+                    val text = result.text
                     if (failed || text.isBlank() || (command && !complete)) return
                     onTranscript(PcmTranscript(
                         capture.id, text, capture.time, event.time,
-                        chunks, bytes, event.storedOffline, capture.mode, capture.trigger,
+                        chunks, bytes, event.storedOffline, capture.mode, capture.trigger, result.cues,
                     ))
                     delivered = true
                 } finally {
