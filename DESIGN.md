@@ -4,7 +4,7 @@ The shipping app is Jetpack Compose. The visual world is **B · On air**: the
 language of a broadcast control room reduced to a quiet phone app.
 
 The reference is [`design-lab/refined-b.html`](design-lab/refined-b.html).
-Current captures are in [`docs/screenshots-v3/`](docs/screenshots-v3/).
+See the [Android gallery](docs/screenshots-v3/README.md) for light and dark screenshots in English and Russian.
 
 ## Principles
 

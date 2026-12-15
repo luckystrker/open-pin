@@ -1,33 +1,83 @@
-# open-pin
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="handbook/brand/v3/open-pin-dark.jpg">
+  <img src="handbook/brand/v3/open-pin.jpg" width="100%" alt="open-pin — an open-source voice recorder with one red button and a searchable Android archive">
+</picture>
 
-<div align="center">
-  <img src="app-v2/ui/src/main/res/drawable-nodpi/pin_v3.png" width="640" alt="Рендер корпуса v3 с красной кнопкой записи, индикатором и решёткой динамика" />
-</div>
+<p align="center">
+  <a href="https://github.com/luckystrker/open-pin/releases/tag/v0.4.0"><strong>Get v0.4.0</strong></a> ·
+  <a href="#build-the-pin">Build</a> ·
+  <a href="handbook/app-setup.md">Android</a> ·
+  <a href="handbook/README.md">Русский</a>
+</p>
 
-**0.4.0 · XIAO ESP32S3 · корпус v3 · прототип для стенда**
+**open-pin** is a pocket voice recorder you can build yourself. Tap the red button to record. Tap again to stop. Without your phone, the pin saves audio until you sync.
 
-Пин записывает речь по нажатию кнопки. Телефон хранит WAV, умеет расшифровывать речь, искать по архиву, готовить сводки и отправлять команды выбранным обработчикам. Без телефона доступна запись во флеш-память. Для распознавания нужен настроенный провайдер, которому приложение передаёт аудио.
+The Android app keeps WAV files on your phone. Connect your own AI provider to search transcripts, extract tasks and ask questions about past conversations.
 
-**[Начать сборку](handbook/build-guide.md)** · [Детали](handbook/bill-of-materials.md) · [Укладка](enclosure/v3/layout.png) · [Пайка](handbook/assembly.md) · [Проверка](handbook/bench-test.md) · [Что исправлено](handbook/review-0.4.md)
+## Inside the Android app
 
-В этой версии изменились схема индикатора и подтверждение авторизации BLE. Используйте приложение и прошивку одной версии. Катод LED подключён к базе Q1, коллектор к D7. Перед заказом сверяйте габариты плат, высоту кнопки и допустимые токи аккумулятора. На рисунке показана модель из экспортированных STL. Сборка с реальными модулями и проводами ещё не проходила испытаний.
+<img src="handbook/brand/v3/android.png" width="100%" alt="Android app screenshots showing Memory in light mode, Agents and commands in dark mode, and speech provider settings">
 
-## Repository guide
+<p align="center">
+  <a href="docs/screenshots-v3/04-memory-en.png">Memory</a> ·
+  <a href="docs/screenshots-v3/16-agents-en-dark.png">Agents</a> ·
+  <a href="docs/screenshots-v3/07-settings-en.png">Settings</a> ·
+  <a href="docs/screenshots-v3/README.md">Gallery</a>
+</p>
 
-| Path | Purpose |
-|---|---|
-| [handbook](handbook/README.md) | Assembly, parts, first boot and bench checklist in Russian. App setup, protocol and privacy notes in English |
-| [enclosure/v3](enclosure/v3/) | Printable shell, tray, lid and button in STL and 3MF, STEP assembly, generator and nominal collision report |
-| [firmware-v2](firmware-v2/README.md) | ESP-IDF project for the XIAO ESP32S3, NimBLE, I²S, physical controls and offline audio |
-| [app-v2](app-v2/) | Kotlin phone app, [setup](handbook/app-setup.md), [MCP](handbook/mcp.md), [privacy](handbook/privacy-and-threat-model.md) |
-| [sim-v2](sim-v2/README.md) | C and Kotlin loopback, RAM flash and local provider stub |
-| [DESIGN.md](DESIGN.md) | Visual system. The older screenshot galleries and v2 case renders are historical references |
+- **Find a moment.** Search transcripts, replay the audio or ask “What did we decide about the launch?” The [Assistant](docs/screenshots-v3/05-assistant-en.png) links answers to source recordings.
+- **Keep a promise.** Review suggested tasks and decisions, save the ones that matter and set reminders. Each saved item can link back to the conversation.
+- **Run a command.** Hold the button while connected to send a spoken request to your own webhook or agent. Try it in dry-run mode first, then choose which actions need confirmation.
 
-The protocol still uses v2 wire envelopes. Enclosure v3 replaces the previous 55 mm concept. A protected single cell, antenna, sensing transistor and divider are part of the assembly. The mechanical envelopes exclude cable bends and solder, so dry-fit before installing a battery.
+**Where your audio goes.** Recording, sync and playback work without an AI provider. Once you configure transcription, the app sends audio to your chosen endpoint even if automatic analysis is off. [Provider setup](handbook/app-setup.md#3-configure-the-provider) · [Privacy and storage](handbook/privacy-and-threat-model.md) · [Local MCP access](handbook/mcp.md)
 
-## Reproduce the checks
+## Build the pin
 
-Use Python 3.12, a host C compiler or ziglang, JDK 17 and the checked-in wrapper. The first group requires no Android SDK.
+<img src="handbook/brand/v3/parts.jpg" width="100%" alt="The four printable enclosure parts in v3 — shell with strap loop, lid with speaker grille, red button and internal tray">
+
+The **70 × 43 × 22 mm** body houses a Seeed Studio XIAO ESP32S3, an INMP441 microphone, a speaker and a protected single-cell battery. The loop, button and external antenna extend beyond the body. Both renders use the printable v3 geometry.
+
+**[Download the hardware kit ↓](https://github.com/luckystrker/open-pin/releases/download/v0.4.0/open-pin-hardware-0.4.0.zip)** &nbsp; [STEP assembly](enclosure/v3/assembly.step) · [STL & 3MF](enclosure/v3/) · [Internal layout](enclosure/v3/layout.png) · [Wiring](handbook/wiring-diagram.png)
+
+> [!IMPORTANT]
+> **Bench prototype.** The meshes and nominal clearances have been checked in software. Physical fit, power, audio and Bluetooth still need a bench test. Check module dimensions and battery limits before ordering. Version 0.4.0 requires the D7/Q1 recording indicator circuit and matching app and firmware.
+
+### First recording
+
+1. **Check the parts.** Start with the [parts list](handbook/bill-of-materials.md) and [assembly guide](handbook/assembly.md). Test the electronics on the bench before printing. The detailed hardware guides are in Russian.
+2. **Flash the board.** Back up existing recordings and disconnect the battery. Use the [release instructions](https://github.com/luckystrker/open-pin/releases/tag/v0.4.0) with `xiao_i2s` for the microphone or `xiao_mock` for synthetic audio.
+3. **Install the app.** The v0.4.0 release APK is unsigned. [Build a debug APK or sign a release](handbook/app-setup.md#1-build-the-app). In the app, choose **Connect your pin**.
+4. **Pair and record.** Hold the idle pin’s button for five seconds and release when the light blinks. Select **open-pin** within a minute. Tap to record, check that the red light stays on, then tap again. Open **Recordings** and play back the clip.
+
+<details>
+<summary><strong>Button timing, offline limits and reset</strong></summary>
+
+| Gesture | Result |
+| --- | --- |
+| Tap for less than 1.5 s | Start or stop a recording. The default limit is 60 seconds. |
+| Hold for 1.5 to under 5 s | Start a voice command. Speak while the light is steady and tap to finish. |
+| Hold for 5 to under 10 s while idle | Open the pairing window for 60 seconds. |
+| Hold for 10 s or longer while idle | Reset settings, keys and bonds. **Stored audio remains on the pin.** |
+
+The pin holds roughly ten minutes of audio, less with many short clips. Open **Pin** to sync and check the WAV files before deleting anything. Offline commands are saved as audio and never executed during sync. Flash recordings are unencrypted.
+
+[Full controls](handbook/build-guide.md) · [Bench checklist](handbook/bench-test.md) · [Review notes](handbook/review-0.4.md)
+
+</details>
+
+## Develop
+
+| Component | Start here |
+| --- | --- |
+| [Android](app-v2/) | Kotlin, Jetpack Compose and Room · [App guide](handbook/app-setup.md) · [Design](DESIGN.md) |
+| [Firmware](firmware-v2/README.md) | ESP-IDF 5.3.2, NimBLE and I²S · [BLE protocol](handbook/ble-protocol.md) |
+| [Enclosure](enclosure/v3/build.py) | Parametric CadQuery model · [Clearance report](enclosure/v3/checks.json) |
+| [Simulator](sim-v2/README.md) | C and Kotlin loopback with simulated flash and a local provider |
+
+<details>
+<summary><strong>Run checks without a board or Android SDK</strong></summary>
+
+Use Python 3.12, a host C compiler, JDK 17 and the checked-in Gradle wrapper. Run from the repository root.
 
 ```bash
 python scripts/version.py --check
@@ -36,12 +86,23 @@ python firmware-v2/host_tests/run_host_tests.py
 python sim-v2/run_harness.py
 python -m pip install numpy-stl pillow
 python scripts/check_enclosure.py
-python handbook/wiring_diagram.py
+python handbook/wiring_diagram.py --out wiring-check.png
 ```
 
-To regenerate the case, install CadQuery 2.8, trimesh and networkx. Run `python enclosure/v3/build.py`, then `python enclosure/v3/layout.py` with FreeSans installed and `blender -b -t 3 -P enclosure/v3/render.py` with Blender 4.5 for the preview. Slice the four independent meshes locally.
+</details>
 
-With the ESP-IDF 5.3.2 environment active, build and package the primary target from the repository root.
+<details>
+<summary><strong>Regenerate the enclosure and package the firmware</strong></summary>
+
+Install CadQuery 2.8, trimesh, networkx, Pillow and FreeSans. Use Blender 4.5 for the app illustration.
+
+```bash
+python enclosure/v3/build.py
+python enclosure/v3/layout.py
+blender -b -t 3 -P enclosure/v3/render.py
+```
+
+With ESP-IDF 5.3.2 active, build and package the microphone target. A matching APK in `dist/` will be included in the hardware kit.
 
 ```bash
 python firmware-v2/build_all.py xiao_i2s
@@ -49,4 +110,15 @@ python firmware-v2/make_release.py --out dist xiao_i2s
 python scripts/package_hardware.py --out dist --dist dist
 ```
 
-The local package includes an app only if a matching APK exists in dist. For Android builds, see [app setup](handbook/app-setup.md). See [release automation](handbook/releases.md), [contributing](CONTRIBUTING.md) and [MIT license](LICENSE).
+</details>
+
+---
+
+<p align="center">
+  <a href="https://github.com/luckystrker/open-pin/actions/workflows/ci.yml"><img src="https://github.com/luckystrker/open-pin/actions/workflows/ci.yml/badge.svg" alt="Continuous integration"></a>
+  <a href="https://github.com/luckystrker/open-pin/actions/workflows/release.yml"><img src="https://github.com/luckystrker/open-pin/actions/workflows/release.yml/badge.svg" alt="Release build"></a>
+  <br>
+  <a href="CONTRIBUTING.md">Contribute</a> ·
+  <a href="handbook/releases.md">Release process</a> ·
+  <a href="LICENSE">MIT license</a>
+</p>
