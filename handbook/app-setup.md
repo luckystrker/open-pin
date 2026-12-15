@@ -7,6 +7,8 @@ Russian locale is switchable in Settings or on the first-run screen.
 
 ## 1. Build the app
 
+For a quick test, install the **-preview.apk** from [GitHub releases](https://github.com/luckystrker/open-pin/releases). It appears as **open-pin Preview** with a separate archive. Its signing key is temporary. Future preview builds may require uninstalling the previous preview, deleting its recordings, pairing key and model. Keep valuable recordings in a build signed with a persistent key.
+
 Requirements: JDK 17, the Gradle wrapper in `app-v2/`, and an Android SDK with
 platform 34 and build-tools 34.0.0.
 
@@ -93,12 +95,12 @@ recordings are sent for transcription even when auto-analysis is disabled.
 Select HTTPS. Plain HTTP transmits credentials and data without encryption.
 
 The provider is optional. Without one, capture, transcript storage, playback
-and the local archive still work; analysis, chat and recap show a teaching
-state with a **Settings** link.
+and the local archive still work. Home hides cloud actions until setup.
+Expand **AI provider** in Settings to add credentials when using phone speech.
 
 After the first save the app asks once whether transcripts may be sent to the
 provider for structured analysis. Auto-analysis stays off until the consent is
-granted and its own toggle is on. Manual **Analyze** always works.
+granted and its own toggle is on. Manual cloud analysis requires a transcript and a configured provider.
 
 ## 4. Screens
 

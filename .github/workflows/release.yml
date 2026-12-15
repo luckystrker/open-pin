@@ -80,7 +80,7 @@ jobs:
           OPENPIN_KEY_ALIAS: ${{ secrets.OPENPIN_KEY_ALIAS }}
           OPENPIN_KEY_PASSWORD: ${{ secrets.OPENPIN_KEY_PASSWORD }}
         run: |
-          ./gradlew test assembleRelease --console=plain
+          ./gradlew test assembleRelease :app:assemblePreview --console=plain
           mkdir -p ../dist
           if [ -f app/build/outputs/apk/release/app-release.apk ]; then
             cp app/build/outputs/apk/release/app-release.apk \
@@ -99,6 +99,12 @@ jobs:
             echo "APK versionName '$version_name' does not match VERSION '${{ needs.version.outputs.version }}'" >&2
             exit 1
           fi
+          preview="../dist/open-pin-app-${{ needs.version.outputs.version }}-preview.apk"
+          cp app/build/outputs/apk/preview/app-preview.apk "$preview"
+          "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools/$ANDROID_BUILD_TOOLS/apksigner" verify "$preview"
+          "$aapt" dump badging "$preview" > "$RUNNER_TEMP/preview.txt"
+          grep -F "package: name='com.openpin.app.preview' versionCode='${{ needs.version.outputs.version_code }}' versionName='${{ needs.version.outputs.version }}'" "$RUNNER_TEMP/preview.txt"
+          if grep -q '^application-debuggable' "$RUNNER_TEMP/preview.txt"; then exit 1; fi
       - uses: actions/upload-artifact@v4
         with:
           name: app-release
@@ -193,9 +199,21 @@ jobs:
           the Device Information Service, so the app's Pin screen shows the same
           version as this tag.
 
-          **Hardware change.** Use the new D7/Q1 indicator circuit and matching
-          app and firmware. Back up recordings before flashing the merged image.
-          The enclosure is a fit prototype pending physical bench tests.
+          ### Try the Android app
+
+          Install **open-pin-app-${VERSION}-preview.apk** for a test drive. It has
+          its own app storage and a disposable CI signature. A future preview
+          may require a reinstall, which erases its data. Use a stable signing
+          key for recordings you want to keep.
+
+          Open **Pin → Settings → Speech recognition → On phone** and download
+          [GigaAM v4](https://github.com/luckystrker/open-pin/blob/${{ needs.version.outputs.tag }}/handbook/local-stt.md) (252 MB).
+          Live captions and saved recordings use the phone. Optional analysis and
+          chat can still send text to your provider. Search now covers the entire
+          archive and the recording view updates as transcription finishes.
+
+          **Hardware.** Use the D7/Q1 indicator circuit and matching firmware.
+          Back up recordings before flashing. Both enclosures need physical tests.
 
           ### What is attached
 
@@ -215,6 +233,10 @@ jobs:
           - **SHA256SUMS** — verify every asset before flashing or installing.
 
           ### Flash the pin
+
+          Choose the image for your board. The command below is for **v3**.
+          For **v4**, follow the [Plus wiring and build guide](https://github.com/luckystrker/open-pin/blob/${{ needs.version.outputs.tag }}/enclosure/v4/README.md)
+          and use the xiao_dual_sd image.
 
           \`\`\`bash
           esptool.py --chip esp32s3 -p /dev/ttyACM0 -b 460800 \\

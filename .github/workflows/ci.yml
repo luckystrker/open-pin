@@ -74,7 +74,8 @@ jobs:
       - name: Assemble the debug package
         working-directory: app-v2
         run: |
-          ./gradlew :app:assembleDebug --console=plain
+          ./gradlew :app:assembleDebug :app:assemblePreview --console=plain
+          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify app/build/outputs/apk/preview/app-preview.apk
           "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify app/build/outputs/apk/debug/app-debug.apk
       - uses: actions/upload-artifact@v4
         with:

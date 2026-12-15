@@ -52,9 +52,8 @@ Contrast, measured with the WCAG 2.1 formula:
 | red / paper (dark) | 6.15 |
 | ink / red (dark) | 6.02 |
 
-All text pairs used by the app are at or above AA for normal text. Red is never
-used as body text on paper below 14 sp; the red-on-paper pair is reserved for
-small labels at 15 sp semibold or larger, where the ratio passes AA.
+Use red for recording, actions and selected states. Pair status colour with a label,
+icon or border. Check contrast again on tinted surfaces.
 
 ## Typography
 
@@ -63,16 +62,16 @@ for timers, token masks, audit latency and other machine values.
 
 | Style | Size / line | Use |
 |---|---|---|
-| `display` | 42–70 / tight | live timer, Welcome title |
+| `display` | 42–56 | live timer, Welcome title |
 | `h1` | 34 | screen title, recording band |
 | `h2` | 22 | section lead, memory detail |
 | `title` | 15 | row title, button label |
-| `body` | 13 / 20 | reading text |
-| `small` | 11 | secondary copy |
-| `caption` | 9–10 | metadata, row summary |
-| `micro` | 8 | uppercase labels, badges |
-| `mono` | 10 | time, token, latency |
-| `time` | 10 tabular | clock columns |
+| `body` | 15 / 22 | reading text |
+| `small` | 13 / 18 | secondary copy |
+| `caption` | 12 / 17 | metadata, row summary |
+| `micro` | 11 / 14 | uppercase labels, badges |
+| `mono` | 12 / 17 | time, token, latency |
+| `time` | 12 / 16 tabular | clock columns |
 
 Cyrillic is verified for both families. A missing glyph falls back to the system
 sans rather than showing tofu.

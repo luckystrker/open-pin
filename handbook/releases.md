@@ -71,6 +71,7 @@ time.
 |---|---|
 | `open-pin-hardware-X.Y.Z.zip` | Prototype bundle with v3 geometry-only 3MF files and CAD, build guide, wiring diagram, assembly, BOM, bench checklist, protocol/app/MCP/privacy docs, flashable firmware and the APK |
 | `open-pin-app-X.Y.Z-release.apk` | Signed Android app (when the signing secrets are configured) |
+| `open-pin-app-X.Y.Z-preview.apk` | Installable test build with a separate app ID and temporary CI signing key |
 | `open-pin-app-X.Y.Z-unsigned.apk` | Fallback when no keystore is configured; not installable as a normal release |
 | `open-pin-firmware-X.Y.Z.zip` | Per-variant merged image, app/bootloader/partition images, `FLASH.md` and `manifest.json` |
 | `open-pin-firmware-X.Y.Z-xiao_i2s-merged.bin` | Primary hardware flash image at offset `0x0` |

@@ -4,7 +4,7 @@
 </picture>
 
 <p align="center">
-  <a href="https://github.com/luckystrker/open-pin/releases/tag/v0.4.0"><strong>Get v0.4.0</strong></a> ·
+  <a href="https://github.com/luckystrker/open-pin/releases/tag/v0.5.0"><strong>Get v0.5.0</strong></a> ·
   <a href="#build-the-pin">Build</a> ·
   <a href="handbook/app-setup.md">Android</a> ·
   <a href="handbook/README.md">Русский</a>
@@ -29,7 +29,7 @@ The Android app keeps WAV files on your phone. Search transcripts locally and co
 - **Keep a promise.** Review suggested tasks and decisions, save the ones that matter and set reminders. Each saved item can link back to the conversation.
 - **Run a command.** Hold the button while connected to send a spoken request to your own webhook or agent. Try it in dry-run mode first, then choose which actions need confirmation.
 
-**Where your audio goes.** Recording, sync and playback work without an AI provider. In cloud speech mode the app sends audio to your configured provider even if automatic analysis is off. The 0.5.0 preview adds [local speech recognition](handbook/local-stt.md) for private audio. [Provider setup](handbook/app-setup.md#3-configure-the-provider) · [Privacy and storage](handbook/privacy-and-threat-model.md) · [Local MCP access](handbook/mcp.md)
+**Where your audio goes.** Recording, sync and playback work without an AI provider. In cloud speech mode the app sends audio to your configured provider even if automatic analysis is off. Choose [on-device speech recognition](handbook/local-stt.md) to keep audio on your phone. Chat and analysis can still send text to your provider. [Provider setup](handbook/app-setup.md#3-configure-the-provider) · [Privacy and storage](handbook/privacy-and-threat-model.md) · [Local MCP access](handbook/mcp.md)
 
 ## Build the pin
 
@@ -37,16 +37,16 @@ The Android app keeps WAV files on your phone. Search transcripts locally and co
 
 The **70 × 43 × 22 mm** body houses a Seeed Studio XIAO ESP32S3, an INMP441 microphone, a speaker and a protected single-cell battery. The loop, button and external antenna extend beyond the body. Both renders use the printable v3 geometry.
 
-**[Download the hardware kit ↓](https://github.com/luckystrker/open-pin/releases/download/v0.4.0/open-pin-hardware-0.4.0.zip)** &nbsp; [STEP assembly](enclosure/v3/assembly.step) · [STL & 3MF](enclosure/v3/) · [Internal layout](enclosure/v3/layout.png) · [Wiring](handbook/wiring-diagram.png)
+**[Download the hardware kit ↓](https://github.com/luckystrker/open-pin/releases/download/v0.5.0/open-pin-hardware-0.5.0.zip)** &nbsp; [STEP assembly](enclosure/v3/assembly.step) · [STL & 3MF](enclosure/v3/) · [Internal layout](enclosure/v3/layout.png) · [Wiring](handbook/wiring-diagram.png)
 
 > [!IMPORTANT]
-> **Bench prototype.** The meshes and nominal clearances have been checked in software. Physical fit, power, audio and Bluetooth still need a bench test. Check module dimensions and battery limits before ordering. Version 0.4.0 requires the D7/Q1 recording indicator circuit and matching app and firmware.
+> **Bench prototype.** The meshes and nominal clearances have been checked in software. Physical fit, power, audio and Bluetooth still need a bench test. Check module dimensions and battery limits before ordering. Version 0.5.0 requires the D7/Q1 recording indicator circuit and matching app and firmware.
 
 ### First recording
 
 1. **Check the parts.** Start with the [parts list](handbook/bill-of-materials.md) and [assembly guide](handbook/assembly.md). Test the electronics on the bench before printing. The detailed hardware guides are in Russian.
-2. **Flash the board.** Back up existing recordings and disconnect the battery. Use the [release instructions](https://github.com/luckystrker/open-pin/releases/tag/v0.4.0) with `xiao_i2s` for the microphone or `xiao_mock` for synthetic audio.
-3. **Install the app.** The v0.4.0 release APK is unsigned. [Build a debug APK or sign a release](handbook/app-setup.md#1-build-the-app). In the app, choose **Connect your pin**.
+2. **Flash the board.** Back up existing recordings and disconnect the battery. Use the [release instructions](https://github.com/luckystrker/open-pin/releases/tag/v0.5.0) with `xiao_i2s` for the microphone or `xiao_mock` for synthetic audio.
+3. **Install the app.** [Try the Android preview ↓](https://github.com/luckystrker/open-pin/releases/download/v0.5.0/open-pin-app-0.5.0-preview.apk) in a separate app with a temporary signature. For long-term use, [sign a build with your own key](handbook/app-setup.md#1-build-the-app). In the app, choose **Connect your pin**.
 4. **Pair and record.** Hold the idle pin’s button for five seconds and release when the light blinks. Select **open-pin** within a minute. Tap to record, check that the red light stays on, then tap again. Open **Recordings** and play back the clip.
 
 <details>
@@ -61,7 +61,7 @@ The **70 × 43 × 22 mm** body houses a Seeed Studio XIAO ESP32S3, an INMP441 mi
 
 The pin holds roughly ten minutes of audio, less with many short clips. Open **Pin** to sync and check the WAV files before deleting anything. Offline commands are saved as audio and never executed during sync. Flash recordings are unencrypted.
 
-[Full controls](handbook/build-guide.md) · [Bench checklist](handbook/bench-test.md) · [Review notes](handbook/review-0.4.md)
+[Full controls](handbook/build-guide.md) · [Bench checklist](handbook/bench-test.md) · [Interface review](handbook/ui-review-0.5.md)
 
 </details>
 
@@ -73,7 +73,7 @@ Two microphone ports sit **48 mm apart**. The ESP32S3 Plus aligns the channels, 
 
 **[Build the v4 prototype →](enclosure/v4/README.md)** &nbsp; [STEP assembly](enclosure/v4/assembly.step) · [Print files](enclosure/v4/) · [Wiring](handbook/wiring-v4.png) · [Fit checks](enclosure/v4/checks.json)
 
-> **In development · 0.5.0** &nbsp; Use the Plus board and `xiao_dual_sd` firmware. The v0.4.0 kit above is for v3. Physical fit and voice quality still need bench testing. The published v0.4.0 APK does not include GigaAM.
+> **Bench prototype · 0.5.0** &nbsp; The kit includes both boards. Use the Plus board and `xiao_dual_sd` firmware for v4. Physical fit and voice quality still need bench testing.
 
 ### Live captions on your phone
 

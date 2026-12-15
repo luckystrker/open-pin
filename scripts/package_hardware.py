@@ -27,6 +27,7 @@ SEMVER = re.compile(r"^\d+\.\d+\.\d+$")
 DOCS = [
     "handbook/wiring-v4.png",
     "handbook/local-stt.md",
+    "handbook/ui-review-0.5.md",
     "enclosure/v4/README.md",
     "handbook/README.md",
     "handbook/build-guide.md",

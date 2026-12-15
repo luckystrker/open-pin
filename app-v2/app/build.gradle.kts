@@ -41,6 +41,13 @@ android {
     }
 
     buildTypes {
+        // Keep the disposable test install separate from the user's archive.
+        create("preview") {
+            initWith(getByName("release"))
+            applicationIdSuffix = ".preview"
+            matchingFallbacks += "release"
+            signingConfig = signingConfigs.getByName("debug")
+        }
         release {
             isMinifyEnabled = false
             val storePath = System.getenv("OPENPIN_KEYSTORE")
