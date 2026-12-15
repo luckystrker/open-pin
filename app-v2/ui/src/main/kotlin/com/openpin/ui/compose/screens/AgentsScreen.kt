@@ -125,7 +125,7 @@ fun AgentsScreen(
                         title = stringResource(R.string.section_endpoints),
                         modifier = Modifier.weight(1f),
                     )
-                    BTextButton(
+                    if (endpoints.isNotEmpty()) BTextButton(
                         text = stringResource(R.string.action_add_endpoint),
                         onClick = onAddEndpoint,
                     )

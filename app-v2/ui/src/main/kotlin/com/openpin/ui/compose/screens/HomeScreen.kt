@@ -91,7 +91,13 @@ fun HomeScreen(
     val snapshot by vm.snapshot.collectAsStateWithLifecycle()
     val battery by vm.battery.collectAsStateWithLifecycle()
     val configured by vm.cloudConfigured.collectAsStateWithLifecycle()
-    val firstRun = sessions.isEmpty() && !snapshot.authed && capture == null
+    val paired by vm.tokenPresent.collectAsStateWithLifecycle()
+    val transcribing by vm.transcribing.collectAsStateWithLifecycle()
+    val speechReady = if (phone.selected) phone.installed else configured
+    val liveAvailable = remember(capture?.startedAtMs, speechReady, phone.selected) {
+        speechReady && (phone.selected || vm.providerSettings().sttCapability == "streaming")
+    }
+    val firstRun = !paired && sessions.isEmpty() && !snapshot.authed && capture == null
 
     val now = rememberNow(capture?.sessionId)
     val todayKey = Format.dayKey(now)
@@ -130,6 +136,8 @@ fun HomeScreen(
                 item {
                     OnAirHero(
                         elapsed = Format.elapsed(capture!!.startedAtMs, now),
+                        liveAvailable = liveAvailable,
+                        speechReady = speechReady,
                         onClick = { showLive = true },
                     )
                 }
@@ -150,7 +158,7 @@ fun HomeScreen(
                     }
                 }
             }
-            if (capture == null && (phone.selected && !phone.installed || !configured)) {
+            if (capture == null && !speechReady) {
                 item {
                     ProviderBanner(
                         message = stringResource(if (phone.selected && !phone.installed)
@@ -189,15 +197,19 @@ fun HomeScreen(
             } else {
                 items(todaySessions.take(4), key = { it.id }) { session ->
                     RecordingListItem(
-                        session = session,
-                        card = cardsBySession[session.id],
+                        startedAtMs = session.startedAtMs,
+                        durationMs = session.durationMs,
+                        transcript = session.transcript,
+                        cardTitle = cardsBySession[session.id]?.title,
+                        summary = cardsBySession[session.id]?.tldr,
+                        transcribing = session.id in transcribing,
                         taskCount = taskCounts[session.id] ?: 0,
                         analyzing = session.id in analyzing,
                         onClick = { onOpenRecording(session.id) },
                     )
                 }
             }
-            if (todaySessions.isNotEmpty() || digest != null) item {
+            if ((configured && todaySessions.isNotEmpty()) || digest != null) item {
                 DayRecapSection(
                     digestExists = digest != null,
                     headline = digest?.headline.orEmpty(),
@@ -218,7 +230,7 @@ fun HomeScreen(
                     onOpenMemory = onOpenMemory,
                 )
             }
-            if (sessions.isNotEmpty()) item {
+            if (configured && sessions.isNotEmpty()) item {
                 AskRow(onClick = onOpenAssistant)
             }
         }
@@ -344,13 +356,13 @@ private fun TodayHeader() {
 }
 
 @Composable
-private fun OnAirHero(elapsed: String, onClick: () -> Unit) {
+private fun OnAirHero(elapsed: String, liveAvailable: Boolean, speechReady: Boolean, onClick: () -> Unit) {
     val colors = LocalBColors.current
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .background(colors.red)
-            .clickable(onClick = onClick)
+            .then(if (liveAvailable) Modifier.clickable(onClick = onClick) else Modifier)
             .padding(horizontal = BSpacing.screen, vertical = 14.dp),
     ) {
         Row(
@@ -375,11 +387,15 @@ private fun OnAirHero(elapsed: String, onClick: () -> Unit) {
         Spacer(Modifier.height(8.dp))
         Text(
             elapsed,
-            style = BType.display.copy(fontSize = 70.sp, lineHeight = 54.sp, letterSpacing = (-5).sp),
+            style = BType.display.copy(fontSize = 56.sp, lineHeight = 64.sp, letterSpacing = (-2).sp),
             color = colors.onRed,
         )
         Text(
-            stringResource(R.string.home_tap_live),
+            stringResource(when {
+                liveAvailable -> R.string.home_tap_live
+                speechReady -> R.string.stt_batch
+                else -> R.string.common_audio
+            }),
             style = BType.title.copy(fontSize = 16.sp),
             color = colors.onRed,
         )

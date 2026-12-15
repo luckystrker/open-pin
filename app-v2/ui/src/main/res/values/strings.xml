@@ -80,7 +80,7 @@
     <string name="home_memory_review">Review</string>
     <string name="home_memory_empty">Saved facts and promises will appear here.</string>
     <string name="home_ask">Ask your archive</string>
-    <string name="home_provider_missing">Add an AI provider to get cards, tasks and recaps.</string>
+    <string name="home_provider_missing">Set up a provider to transcribe audio in the cloud.</string>
     <string name="home_open_settings">Open settings</string>
 
     <!-- recordings -->
@@ -666,4 +666,11 @@
     <string name="stt_test_result">%1$.1f s of audio in %2$.2f s\n%3$s</string>
     <string name="stt_test_empty">No speech detected</string>
     <string name="stt_test_failed">Could not transcribe. Check the model, recording status and WAV format (16 kHz mono PCM, 16 bit, up to 60 s).</string>
+    <string name="stt_working">Transcribing…</string>
+    <string name="analyze_cloud">Analyze text in the cloud</string>
+    <string name="transcribe_phone">Transcribe on phone</string>
+    <string name="transcribe_cloud">Transcribe audio in the cloud</string>
+    <string name="detail_no_data">No audio or transcript is available for this recording.</string>
+    <string name="recordings_more">Show older recordings</string>
+    <string name="clear_search">Clear search</string>
 </resources>

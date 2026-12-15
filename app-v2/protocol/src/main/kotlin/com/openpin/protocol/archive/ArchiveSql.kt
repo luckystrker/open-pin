@@ -43,6 +43,24 @@ object ArchiveSql {
         LIMIT 1000
     """
 
+    // Search all indexed sessions before limiting the list. A recording can
+    // have several matching segments, tasks and summaries, but only one row.
+    fun recordings(search: Boolean): String {
+        val filter = if (search) """
+            WHERE id IN (SELECT session_id FROM archive_fts
+                         WHERE archive_fts MATCH ? AND kind <> 'chat')
+        """ else ""
+        return """
+            WITH matches AS (SELECT id, startedAtMs FROM sessions $filter)
+            SELECT s.id, s.startedAtMs, s.durationMs, substr(s.transcript, 1, 180) AS preview,
+                   c.title, c.tldr, (SELECT count(*) FROM tasks t WHERE t.sessionId = s.id) AS taskCount,
+                   (SELECT count(*) FROM matches) AS total
+            FROM matches m JOIN sessions s ON s.id = m.id
+            LEFT JOIN meeting_cards c ON c.sessionId = m.id
+            ORDER BY m.startedAtMs DESC, m.id DESC LIMIT ?
+        """
+    }
+
     const val COUNT = "SELECT count(*) FROM archive_fts"
 
     /** Kinds that are indexed. */

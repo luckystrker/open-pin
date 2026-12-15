@@ -14,10 +14,14 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.List
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import com.openpin.ui.compose.design.BProgressBar
+import com.openpin.ui.compose.design.BSecondaryButton
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -46,28 +50,26 @@ fun RecordingsScreen(
     onOpenRecording: (String) -> Unit,
 ) {
     val colors = LocalBColors.current
-    val sessions by vm.sessions.collectAsStateWithLifecycle()
-    val cards by vm.cards.collectAsStateWithLifecycle()
-    val tasks by vm.tasks.collectAsStateWithLifecycle()
     val analyzing by vm.analyzing.collectAsStateWithLifecycle()
-    var query by remember { mutableStateOf("") }
-    var matchedIds by remember { mutableStateOf<Set<String>?>(null) }
-
+    val transcribing by vm.transcribing.collectAsStateWithLifecycle()
+    var query by rememberSaveable { mutableStateOf("") }
+    var applied by remember { mutableStateOf(query.trim()) }
+    var limit by rememberSaveable { mutableStateOf(50) }
     LaunchedEffect(query) {
-        if (query.isBlank()) {
-            matchedIds = null
-        } else {
-            delay(220)
-            matchedIds = vm.searchSessionIds(query)
+        if (query.isNotBlank()) delay(220)
+        if (query.trim() != applied) {
+            limit = 50
+            applied = query.trim()
         }
     }
-
-    val cardsBySession = cards.associateBy { it.sessionId }
-    val taskCounts = tasks.groupingBy { it.sessionId }.eachCount()
-    val visible = sessions.filter { session ->
-        matchedIds?.contains(session.id) ?: true
+    val rows by androidx.compose.runtime.key(applied) {
+        remember(applied, limit) { vm.recordings(applied, limit) }
+            .collectAsStateWithLifecycle(initialValue = null)
     }
-    val groups = visible.groupBy { Format.dayKey(it.startedAtMs) }
+    val visible = rows.orEmpty()
+    val total = visible.firstOrNull()?.total ?: 0
+    val pending = rows == null || query.trim() != applied
+    val groups = remember(visible) { visible.groupBy { Format.dayKey(it.startedAtMs) } }
 
     Column(
         Modifier
@@ -87,16 +89,23 @@ fun RecordingsScreen(
                         onValueChange = { query = it },
                         label = stringResource(R.string.recordings_search_label),
                         placeholder = stringResource(R.string.recordings_search_hint),
+                        trailingIcon = if (query.isEmpty()) null else ({
+                            androidx.compose.material3.IconButton(onClick = { query = "" }) {
+                                androidx.compose.material3.Icon(
+                                    Icons.Outlined.Close, stringResource(R.string.clear_search)
+                                )
+                            }
+                        }),
                     )
                     Spacer(Modifier.height(BSpacing.sm))
-                    androidx.compose.material3.Text(
-                        pluralStringResource(R.plurals.recordings_count, sessions.size, sessions.size),
+                    if (pending) BProgressBar(null) else androidx.compose.material3.Text(
+                        pluralStringResource(R.plurals.recordings_count, total, total),
                         style = BType.caption,
                         color = colors.muted,
                     )
                 }
             }
-            if (visible.isEmpty()) {
+            if (visible.isEmpty() && !pending) {
                 item {
                     BEmptyState(
                         title = if (query.isBlank()) {
@@ -116,20 +125,31 @@ fun RecordingsScreen(
                 groups.forEach { (dayKey, daySessions) ->
                     item(key = "day-$dayKey") {
                         DayHeader(
-                            dayKey = dayKey,
                             firstAtMs = daySessions.first().startedAtMs,
-                            count = daySessions.size,
+                            count = if (visible.size == total) daySessions.size else null,
                         )
                     }
                     items(daySessions, key = { it.id }) { session ->
                         RecordingListItem(
-                            session = session,
-                            card = cardsBySession[session.id],
-                            taskCount = taskCounts[session.id] ?: 0,
+                            startedAtMs = session.startedAtMs,
+                            durationMs = session.durationMs,
+                            transcript = session.preview,
+                            cardTitle = session.title,
+                            summary = session.tldr,
+                            taskCount = session.taskCount,
+                            transcribing = session.id in transcribing,
                             analyzing = session.id in analyzing,
                             onClick = { onOpenRecording(session.id) },
                         )
                     }
+                }
+                if (total > visible.size) item {
+                    BSecondaryButton(
+                        stringResource(R.string.recordings_more),
+                        { limit += 50 },
+                        Modifier.fillMaxWidth().padding(BSpacing.screen),
+                        enabled = !pending && visible.size == limit,
+                    )
                 }
             }
         }
@@ -138,7 +158,7 @@ fun RecordingsScreen(
 }
 
 @Composable
-private fun DayHeader(dayKey: String, firstAtMs: Long, count: Int) {
+private fun DayHeader(firstAtMs: Long, count: Int?) {
     val colors = LocalBColors.current
     val label = when (Format.relativeDay(firstAtMs)) {
         Format.RelativeDay.TODAY -> stringResource(R.string.day_today)
@@ -156,7 +176,7 @@ private fun DayHeader(dayKey: String, firstAtMs: Long, count: Int) {
             style = BType.title.copy(fontSize = 14.sp),
             color = colors.ink,
         )
-        androidx.compose.material3.Text(
+        if (count != null) androidx.compose.material3.Text(
             pluralStringResource(R.plurals.recordings_count, count, count),
             style = BType.caption,
             color = colors.muted,

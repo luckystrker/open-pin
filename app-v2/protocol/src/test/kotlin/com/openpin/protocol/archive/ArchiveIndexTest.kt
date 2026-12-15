@@ -62,6 +62,41 @@ class ArchiveIndexTest {
         return ArchiveQuery.rank(out, limit)
     }
 
+    @Test fun recordingsSearchIncludesOlderMatchesAndCountsEachSessionOnce() {
+        db.createStatement().use { sql ->
+            sql.execute("CREATE TABLE sessions (id TEXT PRIMARY KEY, startedAtMs INTEGER, durationMs INTEGER, transcript TEXT)")
+            sql.execute("CREATE TABLE tasks (sessionId TEXT)")
+            sql.execute("CREATE TABLE meeting_cards (sessionId TEXT, title TEXT, tldr TEXT)")
+            for (i in 0..120) sql.execute("INSERT INTO sessions VALUES ('s$i', $i, 123, 'preview')")
+            sql.execute("INSERT INTO meeting_cards VALUES ('s0', 'old', 'summary')")
+            sql.execute("INSERT INTO tasks VALUES ('s0')")
+        }
+        insert("transcript", "1", "s0", "встреча")
+        insert("task", "2", "s0", "встреча")
+        insert("chat", "3", "s110", "встреча")
+        db.prepareStatement(ArchiveSql.recordings(true)).use { ps ->
+            ps.setString(1, ArchiveQuery.matchExpression("встреча"))
+            ps.setInt(2, 50)
+            ps.executeQuery().use { rows ->
+                assertTrue(rows.next())
+                assertEquals("s0", rows.getString("id"))
+                assertEquals(1, rows.getInt("total"))
+                assertEquals(1, rows.getInt("taskCount"))
+                assertEquals("old", rows.getString("title"))
+                assertFalse(rows.next())
+            }
+        }
+        db.prepareStatement(ArchiveSql.recordings(false)).use { ps ->
+            ps.setInt(1, 1)
+            ps.executeQuery().use { rows ->
+                assertTrue(rows.next())
+                assertEquals(121, rows.getInt("total"))
+                assertEquals("s120", rows.getString("id"))
+                assertFalse(rows.next())
+            }
+        }
+    }
+
     @Test
     fun aTranscriptIsFoundByAQuestion() {
         insert(ArchiveSql.KIND_TRANSCRIPT, "seg-1", "session-a", "we discussed the quarterly budget")

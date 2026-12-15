@@ -26,9 +26,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.openpin.archive.MeetingCardEntity
 import com.openpin.archive.MemoryEntity
-import com.openpin.archive.SessionEntity
 import com.openpin.archive.TaskEntity
 import com.openpin.ui.R
 import com.openpin.ui.compose.design.BBadge
@@ -40,69 +38,54 @@ import com.openpin.ui.compose.design.LocalBColors
 /** The shared recording row used on Home and Recordings. */
 @Composable
 fun RecordingListItem(
-    session: SessionEntity,
-    card: MeetingCardEntity?,
+    startedAtMs: Long,
+    durationMs: Long,
+    transcript: String?,
+    cardTitle: String?,
+    summary: String?,
     taskCount: Int,
+    transcribing: Boolean,
     analyzing: Boolean,
     onClick: () -> Unit,
 ) {
     val colors = LocalBColors.current
-    val title = card?.title ?: stringResource(R.string.common_untitled)
-    val subtitle = card?.tldr
-        ?: session.transcript?.take(140)
-        ?: stringResource(R.string.common_audio_only_hint)
-    Column(Modifier.fillMaxWidth()) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable(onClick = onClick)
-                .padding(vertical = 10.dp),
-            verticalAlignment = Alignment.Top,
-        ) {
-            Text(
-                Format.clock(session.startedAtMs),
-                style = BType.time,
-                color = colors.muted,
-                modifier = Modifier.width(42.dp),
-            )
-            Column(Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        title,
-                        style = BType.title,
-                        color = colors.ink,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f, fill = false),
-                    )
-                    if (taskCount > 0) {
-                        Spacer(Modifier.width(6.dp))
-                        Text(
-                            pluralStringResource(R.plurals.tasks_count, taskCount, taskCount),
-                            style = BType.micro,
-                            color = colors.muted,
-                        )
-                    }
-                }
-                Spacer(Modifier.height(3.dp))
-                Text(
-                    subtitle,
-                    style = BType.caption.copy(fontSize = 10.sp, lineHeight = 14.sp),
-                    color = colors.muted,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-            Spacer(Modifier.width(8.dp))
+    val excerpt = transcript?.take(160)?.trim()?.takeIf { it.isNotEmpty() }
+    val title = cardTitle?.takeIf { it.isNotBlank() } ?: excerpt?.substringBefore('\n')
+        ?: stringResource(R.string.common_untitled)
+    val subtitle = summary?.takeIf { it.isNotBlank() } ?: when {
+        transcribing -> null
+        excerpt == null -> stringResource(R.string.common_audio_only_hint)
+        cardTitle != null -> excerpt
+        else -> null
+    }
+    Column(Modifier.fillMaxWidth().clickable(onClick = onClick)
+        .padding(horizontal = BSpacing.screen, vertical = 14.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(Format.clock(startedAtMs) + "  ·  " + Format.duration(durationMs),
+                style = BType.time, color = colors.muted, modifier = Modifier.weight(1f))
             when {
+                transcribing -> BBadge(stringResource(R.string.stt_working), BBadgeTone.LIVE)
                 analyzing -> BBadge(stringResource(R.string.common_analyzing), BBadgeTone.LIVE)
-                card != null -> BBadge(stringResource(R.string.common_ready), BBadgeTone.ACTION)
-                session.transcript.isNullOrBlank() -> BBadge(stringResource(R.string.common_audio), BBadgeTone.NEUTRAL)
+                cardTitle != null -> BBadge(stringResource(R.string.common_ready), BBadgeTone.ACTION)
+                excerpt == null -> BBadge(stringResource(R.string.common_audio), BBadgeTone.NEUTRAL)
                 else -> BBadge(stringResource(R.string.common_unprocessed), BBadgeTone.NEUTRAL)
             }
         }
-        BDivider()
+        Spacer(Modifier.height(6.dp))
+        Text(title, style = BType.title, color = colors.ink, maxLines = 2,
+            overflow = TextOverflow.Ellipsis)
+        if (subtitle != null) {
+            Spacer(Modifier.height(4.dp))
+            Text(subtitle, style = BType.small, color = colors.muted, maxLines = 2,
+                overflow = TextOverflow.Ellipsis)
+        }
+        if (taskCount > 0) {
+            Spacer(Modifier.height(4.dp))
+            Text(pluralStringResource(R.plurals.tasks_count, taskCount, taskCount),
+                style = BType.caption, color = colors.muted)
+        }
     }
+    BDivider()
 }
 
 /** A memory row with kind, reminder bell and source marker. */
@@ -208,15 +191,15 @@ fun TaskListItem(
                     if (done) {
                         drawLine(
                             color = colors.red,
-                            start = androidx.compose.ui.geometry.Offset(3f, 9f),
-                            end = androidx.compose.ui.geometry.Offset(7f, 13f),
-                            strokeWidth = 2f,
+                            start = androidx.compose.ui.geometry.Offset(3.dp.toPx(), 9.dp.toPx()),
+                            end = androidx.compose.ui.geometry.Offset(7.dp.toPx(), 13.dp.toPx()),
+                            strokeWidth = 2.dp.toPx(),
                         )
                         drawLine(
                             color = colors.red,
-                            start = androidx.compose.ui.geometry.Offset(7f, 13f),
-                            end = androidx.compose.ui.geometry.Offset(15f, 4f),
-                            strokeWidth = 2f,
+                            start = androidx.compose.ui.geometry.Offset(7.dp.toPx(), 13.dp.toPx()),
+                            end = androidx.compose.ui.geometry.Offset(15.dp.toPx(), 4.dp.toPx()),
+                            strokeWidth = 2.dp.toPx(),
                         )
                     }
                 }

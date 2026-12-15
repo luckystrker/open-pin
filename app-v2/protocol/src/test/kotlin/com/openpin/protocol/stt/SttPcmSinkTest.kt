@@ -104,7 +104,9 @@ class SttPcmSinkTest {
         val adapter = Adapter().apply { failSend = true }
         val results = mutableListOf<PcmTranscript>()
         val errors = mutableListOf<Throwable>()
-        val sink = SttPcmSink(adapter, backgroundScope, { results += it }, { errors += it })
+        val activity = mutableListOf<Pair<String, Boolean>>()
+        val sink = SttPcmSink(adapter, backgroundScope, { results += it }, { errors += it },
+            onFinalizing = { id, active -> activity += id to active })
         sink.onSessionStart("failed")
         sink.onPcm(byteArrayOf(1))
         sink.onSessionEnd("failed", "error", false)
@@ -117,5 +119,6 @@ class SttPcmSinkTest {
         sink.onSessionEnd("next", "button", false)
         testScheduler.advanceTimeBy(1000)
         assertEquals("next", results.single().sessionId)
+        assertEquals(listOf("failed" to true, "failed" to false, "next" to true, "next" to false), activity)
     }
 }

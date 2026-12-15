@@ -38,6 +38,18 @@ class ArchiveRepository(private val db: OpenPinDatabase) {
 
     private val index = ArchiveIndex(db)
 
+    fun recordings(query: String, limit: Int): kotlinx.coroutines.flow.Flow<List<RecordingPreview>> {
+        val search = query.isNotBlank()
+        val args: Array<Any> = if (search) {
+            val match = ArchiveQuery.matchExpression(query)
+                ?: return kotlinx.coroutines.flow.flowOf(emptyList())
+            arrayOf(match, limit)
+        } else arrayOf(limit)
+        return db.sessionDao().recordings(androidx.sqlite.db.SimpleSQLiteQuery(ArchiveSql.recordings(search), args))
+    }
+
+    fun observeTranscript(id: String) = db.sessionDao().transcript(id)
+
     fun recentSessions(limit: Int = 100): List<SessionEntity> =
         db.sessionDao().recent(limit)
 

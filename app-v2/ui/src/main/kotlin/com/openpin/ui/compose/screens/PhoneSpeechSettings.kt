@@ -7,6 +7,8 @@ import kotlinx.coroutines.launch
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -24,7 +26,7 @@ internal fun PhoneSpeechSettings(vm: AppViewModel, recording: Boolean) {
     var confirmRemove by remember { mutableStateOf(false) }
     Column(Modifier.padding(horizontal = BSpacing.screen)) {
         BSectionHeader(title = stringResource(R.string.settings_stt_mode))
-        Row(horizontalArrangement = Arrangement.spacedBy(BSpacing.sm)) {
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(BSpacing.sm)) {
             BChip(stringResource(R.string.stt_phone), selected = state.selected,
                 onClick = if (recording || progress != null || state.selected) null
                     else ({ vm.selectPhoneSpeech(true) }))

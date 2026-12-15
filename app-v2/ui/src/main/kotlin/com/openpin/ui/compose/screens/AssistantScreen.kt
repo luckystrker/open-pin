@@ -129,10 +129,10 @@ fun AssistantScreen(
             contentPadding = PaddingValues(horizontal = 14.dp, vertical = 14.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            if (messages.isEmpty()) {
+            if (messages.isEmpty() && configured) {
                 item {
                     AssistantEmpty(
-                        enabled = configured,
+                        enabled = configured && !typing,
                         onAsk = { question ->
                             input = ""
                             vm.sendChat(question)
@@ -174,6 +174,7 @@ fun AssistantScreen(
         ) {
             Box(Modifier.weight(1f)) {
                 BTextField(
+                    enabled = configured,
                     value = input,
                     onValueChange = { input = it },
                     label = stringResource(R.string.assistant_composer_label),
@@ -185,12 +186,12 @@ fun AssistantScreen(
             Spacer(Modifier.width(8.dp))
             Box(
                 Modifier
-                    .size(44.dp)
+                    .size(48.dp)
                     .background(
-                        if (input.isNotBlank() && configured) colors.red else colors.line,
+                        if (input.isNotBlank() && configured && !typing) colors.red else colors.line,
                         CircleShape,
                     )
-                    .clickable(enabled = input.isNotBlank() && configured) {
+                    .clickable(enabled = input.isNotBlank() && configured && !typing) {
                         val question = input
                         input = ""
                         vm.sendChat(question)
@@ -200,7 +201,7 @@ fun AssistantScreen(
                 Icon(
                     Icons.AutoMirrored.Outlined.Send,
                     contentDescription = stringResource(R.string.assistant_send),
-                    tint = if (input.isNotBlank() && configured) colors.onRed else colors.muted,
+                    tint = if (input.isNotBlank() && configured && !typing) colors.onRed else colors.muted,
                     modifier = Modifier.size(19.dp),
                 )
             }

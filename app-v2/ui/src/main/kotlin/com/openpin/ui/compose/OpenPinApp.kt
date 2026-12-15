@@ -227,6 +227,7 @@ private fun AppNavHost(
             arguments = listOf(navArgument("id") { type = NavType.StringType }),
         ) { entry ->
             RecordingDetailScreen(
+                onOpenSettings = { nav.navigate(Routes.SETTINGS) },
                 vm = vm,
                 sessionId = entry.arguments?.getString("id").orEmpty(),
                 onBack = { nav.popBackStack() },

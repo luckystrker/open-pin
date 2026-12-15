@@ -111,40 +111,40 @@ object BType {
     val body = TextStyle(
         fontFamily = Commissioner,
         fontWeight = FontWeight.Normal,
-        fontSize = 13.sp,
-        lineHeight = 20.sp,
+        fontSize = 15.sp,
+        lineHeight = 22.sp,
         letterSpacing = 0.sp,
     )
     val bodyStrong = body.copy(fontWeight = FontWeight.Medium)
     val small = TextStyle(
         fontFamily = Commissioner,
         fontWeight = FontWeight.Normal,
-        fontSize = 11.sp,
-        lineHeight = 16.sp,
+        fontSize = 13.sp,
+        lineHeight = 18.sp,
     )
     val caption = TextStyle(
         fontFamily = Commissioner,
         fontWeight = FontWeight.Normal,
-        fontSize = 9.sp,
-        lineHeight = 13.sp,
+        fontSize = 12.sp,
+        lineHeight = 17.sp,
     )
     val micro = TextStyle(
         fontFamily = Commissioner,
         fontWeight = FontWeight.Medium,
-        fontSize = 8.sp,
-        lineHeight = 11.sp,
+        fontSize = 11.sp,
+        lineHeight = 14.sp,
     )
     val mono = TextStyle(
         fontFamily = MonoFamily,
         fontWeight = FontWeight.Normal,
-        fontSize = 10.sp,
-        lineHeight = 15.sp,
+        fontSize = 12.sp,
+        lineHeight = 17.sp,
     )
     val time = TextStyle(
         fontFamily = Commissioner,
         fontWeight = FontWeight.Normal,
-        fontSize = 10.sp,
-        lineHeight = 14.sp,
+        fontSize = 12.sp,
+        lineHeight = 16.sp,
         fontFeatureSettings = "tnum",
     )
 }

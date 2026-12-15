@@ -108,6 +108,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         hub?.smartMemories ?: MutableStateFlow(emptyList())
     val digests: StateFlow<List<DailyDigestEntity>> =
         hub?.dailyDigests ?: MutableStateFlow(emptyList())
+    val transcribing = hub?.transcribing ?: MutableStateFlow(emptySet<String>())
     val analyzing: StateFlow<Set<String>> =
         hub?.analyzing ?: MutableStateFlow(emptySet())
     val capture: StateFlow<CaptureState?> =
@@ -333,12 +334,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         hub?.archive?.commandDetail(id)
     }
 
-    suspend fun searchSessionIds(query: String): Set<String>? = withContext(Dispatchers.IO) {
-        if (query.isBlank()) return@withContext null
-        hub?.archive?.search(query, limit = 100)
-            ?.mapNotNull { it.sessionId }
-            ?.toSet()
-    }
+    fun recordings(query: String, limit: Int) = hub?.archive?.recordings(query, limit)
+        ?: kotlinx.coroutines.flow.flowOf(emptyList<com.openpin.archive.RecordingPreview>())
+
+    fun observeTranscript(id: String) = hub?.archive?.observeTranscript(id)
+        ?: kotlinx.coroutines.flow.flowOf(null)
 
     fun analyze(sessionId: String, force: Boolean = false) {
         viewModelScope.launch {

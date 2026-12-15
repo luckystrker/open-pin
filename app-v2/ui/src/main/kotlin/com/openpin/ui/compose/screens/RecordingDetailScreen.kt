@@ -32,7 +32,8 @@ import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.Pause
 import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.outlined.Share
-import androidx.compose.material.icons.outlined.Transcribe
+import androidx.compose.foundation.text.selection.SelectionContainer
+import com.openpin.ui.compose.design.BProgressBar
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -87,19 +88,25 @@ fun RecordingDetailScreen(
     sessionId: String,
     onBack: () -> Unit,
     onOpenMemory: (String) -> Unit,
+    onOpenSettings: () -> Unit,
 ) {
     val colors = LocalBColors.current
     val context = LocalContext.current
     val analyzing by vm.analyzing.collectAsStateWithLifecycle()
     var detail by remember { mutableStateOf<SessionDetail?>(null) }
     var loading by remember { mutableStateOf(true) }
-    var refresh by remember { mutableIntStateOf(0) }
-    var transcriptOpen by remember { mutableStateOf(false) }
+    val transcript by remember(sessionId) { vm.observeTranscript(sessionId) }
+        .collectAsStateWithLifecycle(initialValue = null)
+    val transcribing by vm.transcribing.collectAsStateWithLifecycle()
+    val phone by vm.phoneSpeech.collectAsStateWithLifecycle()
+    val configured by vm.cloudConfigured.collectAsStateWithLifecycle()
+    val ready = if (phone.selected) phone.installed else configured
+    var transcriptOpen by remember(sessionId) { mutableStateOf<Boolean?>(null) }
     var menuOpen by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
     var localTasks by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
 
-    LaunchedEffect(sessionId, refresh, analyzing) {
+    LaunchedEffect(sessionId, transcript, sessionId in analyzing, sessionId in transcribing) {
         loading = detail == null
         val loaded = vm.sessionDetail(sessionId)
         detail = loaded
@@ -108,6 +115,7 @@ fun RecordingDetailScreen(
     }
 
     val card = detail?.card
+    val words = detail?.transcriptText()
     val title = card?.title ?: stringResource(R.string.common_untitled)
     val audioPath = detail?.session?.audioPath
     val hasAudio = audioPath != null && File(audioPath).exists()
@@ -134,7 +142,7 @@ fun RecordingDetailScreen(
                     expanded = menuOpen,
                     onDismissRequest = { menuOpen = false },
                 ) {
-                    DropdownMenuItem(
+                    if (words != null || card != null) DropdownMenuItem(
                         text = { Text(stringResource(R.string.detail_share), style = BType.small) },
                         leadingIcon = { Icon(Icons.Outlined.Share, null, Modifier.size(18.dp)) },
                         onClick = {
@@ -142,22 +150,13 @@ fun RecordingDetailScreen(
                             share(context, detail)
                         },
                     )
-                    DropdownMenuItem(
+                    if (card != null && configured) DropdownMenuItem(
                         text = { Text(stringResource(R.string.detail_reanalyze), style = BType.small) },
                         onClick = {
                             menuOpen = false
                             vm.analyze(sessionId, force = true)
                         },
-                        enabled = detail?.session?.transcript?.isNotBlank() == true,
-                    )
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.detail_transcribe), style = BType.small) },
-                        leadingIcon = { Icon(Icons.Outlined.Transcribe, null, Modifier.size(18.dp)) },
-                        onClick = {
-                            menuOpen = false
-                            vm.transcribe(sessionId)
-                        },
-                        enabled = hasAudio && detail?.session?.transcript.isNullOrBlank(),
+                        enabled = sessionId !in analyzing && !detail?.session?.transcript.isNullOrBlank(),
                     )
                     DropdownMenuItem(
                         text = {
@@ -232,46 +231,51 @@ fun RecordingDetailScreen(
                     )
                 }
             }
-            if (card != null) {
-                item {
-                    CardBody(card)
-                }
-            } else if (loaded.session.transcript.isNullOrBlank()) {
-                item {
-                    BEmptyState(
-                        title = stringResource(R.string.detail_no_card_title),
-                        body = if (hasAudio) {
-                            stringResource(R.string.detail_no_card_audio)
-                        } else {
-                            stringResource(R.string.detail_no_card_body)
-                        },
-                        action = if (hasAudio) stringResource(R.string.detail_transcribe) else null,
-                        onAction = if (hasAudio) {
-                            { vm.transcribe(sessionId) }
-                        } else {
-                            null
-                        },
-                    )
-                }
-            } else {
-                item {
-                    Column(Modifier.padding(horizontal = BSpacing.screen, vertical = BSpacing.md)) {
-                        Text(
-                            stringResource(R.string.detail_no_card_title),
-                            style = BType.title.copy(fontSize = 16.sp),
-                            color = colors.ink,
-                        )
-                        Spacer(Modifier.height(4.dp))
-                        Text(
-                            stringResource(R.string.detail_no_card_body),
-                            style = BType.caption,
-                            color = colors.muted,
-                        )
-                        Spacer(Modifier.height(BSpacing.md))
-                        BSecondaryButton(
-                            text = stringResource(R.string.detail_analyze),
-                            onClick = { vm.analyze(sessionId) },
-                        )
+            if (card != null) item { CardBody(card) }
+            item {
+                Column(Modifier.fillMaxWidth().padding(horizontal = BSpacing.screen, vertical = BSpacing.md)) {
+                    when {
+                        words != null -> {
+                            if (card == null && configured && sessionId !in analyzing &&
+                                !loaded.session.transcript.isNullOrBlank()) {
+                                BSecondaryButton(
+                                    text = stringResource(R.string.analyze_cloud),
+                                    onClick = { vm.analyze(sessionId) },
+                                )
+                            }
+                            val expanded = transcriptOpen ?: (card == null)
+                            BCollapsible(
+                                title = stringResource(R.string.detail_transcript),
+                                expanded = expanded,
+                                onToggle = { transcriptOpen = !expanded },
+                            ) {
+                                SelectionContainer {
+                                    Text(words, style = BType.body, color = colors.ink)
+                                }
+                            }
+                        }
+                        sessionId in transcribing -> {
+                            Text(stringResource(R.string.stt_working), style = BType.title, color = colors.ink)
+                            Spacer(Modifier.height(BSpacing.md))
+                            BProgressBar(null)
+                        }
+                        hasAudio -> {
+                            if (!ready) {
+                                Text(stringResource(if (phone.selected) R.string.stt_missing
+                                    else R.string.home_provider_missing), style = BType.body, color = colors.muted)
+                                Spacer(Modifier.height(BSpacing.md))
+                            }
+                            BSecondaryButton(
+                                text = stringResource(when {
+                                    !ready -> R.string.home_open_settings
+                                    phone.selected -> R.string.transcribe_phone
+                                    else -> R.string.transcribe_cloud
+                                }),
+                                onClick = { if (ready) vm.transcribe(sessionId) else onOpenSettings() },
+                            )
+                        }
+                        card == null -> Text(stringResource(R.string.detail_no_data),
+                            style = BType.body, color = colors.muted)
                     }
                 }
             }
@@ -311,30 +315,6 @@ fun RecordingDetailScreen(
                 }
             }
 
-            item {
-                Column(Modifier.padding(horizontal = BSpacing.screen)) {
-                    BCollapsible(
-                        title = stringResource(R.string.detail_transcript),
-                        expanded = transcriptOpen,
-                        onToggle = { transcriptOpen = !transcriptOpen },
-                    ) {
-                        val text = loaded.session.transcript?.takeIf { it.isNotBlank() }
-                            ?: loaded.segments.joinToString("\n") { it.text }.ifBlank { null }
-                        Text(
-                            text ?: stringResource(R.string.detail_transcript_empty),
-                            style = BType.body.copy(fontSize = 14.sp, lineHeight = 21.sp),
-                            color = if (text == null) colors.muted else colors.ink,
-                        )
-                        if (text == null && hasAudio) {
-                            Spacer(Modifier.height(BSpacing.md))
-                            BSecondaryButton(
-                                text = stringResource(R.string.detail_transcribe),
-                                onClick = { vm.transcribe(sessionId) },
-                            )
-                        }
-                    }
-                }
-            }
         }
     }
 
@@ -652,6 +632,10 @@ private fun jsonList(raw: String?): List<String> {
     }
 }
 
+private fun SessionDetail.transcriptText(): String? =
+    session.transcript?.takeIf { it.isNotBlank() }
+        ?: segments.joinToString("\n") { it.text }.takeIf { it.isNotBlank() }
+
 private fun share(context: Context, detail: SessionDetail?) {
     val loaded = detail ?: return
     val card = loaded.card
@@ -669,7 +653,7 @@ private fun share(context: Context, detail: SessionDetail?) {
             appendLine(context.getString(R.string.share_memory))
             loaded.memories.forEach { appendLine("- ${it.text}") }
         }
-        loaded.session.transcript?.let {
+        loaded.transcriptText()?.let {
             appendLine()
             appendLine(context.getString(R.string.share_transcript))
             appendLine(it)

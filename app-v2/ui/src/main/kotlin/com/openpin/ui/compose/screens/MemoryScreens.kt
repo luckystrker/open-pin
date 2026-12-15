@@ -120,7 +120,7 @@ fun MemoryScreen(
             modifier = Modifier.weight(1f).testTag("memory_list"),
             contentPadding = PaddingValues(bottom = BSpacing.xxl),
         ) {
-            item {
+            if (memories.isNotEmpty()) item {
                 Column(Modifier.padding(horizontal = BSpacing.screen, vertical = BSpacing.md)) {
                     BPrimaryButton(
                         text = stringResource(R.string.memory_add),

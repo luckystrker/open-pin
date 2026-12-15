@@ -110,6 +110,28 @@ fun PinScreen(
                 )
             }
             item {
+                BSectionHeader(
+                    title = stringResource(R.string.pin_more),
+                    modifier = Modifier.padding(horizontal = BSpacing.screen),
+                )
+                Column(Modifier.padding(horizontal = BSpacing.screen)) {
+                    BSettingsRow(
+                        title = stringResource(R.string.pin_settings),
+                        onClick = onOpenSettings,
+                    )
+                    BSettingsRow(
+                        title = stringResource(R.string.pin_agents),
+                        onClick = onOpenAgents,
+                    )
+                    if (tokenPresent) {
+                        BSettingsRow(
+                            title = stringResource(R.string.action_forget_token),
+                            onClick = { confirmForgetToken = true },
+                        )
+                    }
+                }
+            }
+            item {
                 Column(Modifier.padding(horizontal = BSpacing.screen)) {
                     BSectionHeader(
                         title = stringResource(R.string.pin_ai_access),
@@ -192,13 +214,13 @@ fun PinScreen(
                     )
                 }
             }
-            item {
+            if (mcp.running || calls.isNotEmpty()) item {
                 BSectionHeader(
                     title = stringResource(R.string.pin_recent_clients),
                     modifier = Modifier.padding(horizontal = BSpacing.screen),
                 )
             }
-            if (calls.isEmpty()) {
+            if (calls.isEmpty() && mcp.running) {
                 item {
                     Column(Modifier.padding(horizontal = BSpacing.screen)) {
                         Text(
@@ -213,28 +235,6 @@ fun PinScreen(
                 items(calls.take(8), key = { it.id }) { call ->
                     Column(Modifier.padding(horizontal = BSpacing.screen)) {
                         McpCallRow(call)
-                    }
-                }
-            }
-            item {
-                BSectionHeader(
-                    title = stringResource(R.string.pin_more),
-                    modifier = Modifier.padding(horizontal = BSpacing.screen),
-                )
-                Column(Modifier.padding(horizontal = BSpacing.screen)) {
-                    BSettingsRow(
-                        title = stringResource(R.string.pin_settings),
-                        onClick = onOpenSettings,
-                    )
-                    BSettingsRow(
-                        title = stringResource(R.string.pin_agents),
-                        onClick = onOpenAgents,
-                    )
-                    if (tokenPresent) {
-                        BSettingsRow(
-                            title = stringResource(R.string.action_forget_token),
-                            onClick = { confirmForgetToken = true },
-                        )
                     }
                 }
             }

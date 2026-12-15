@@ -124,6 +124,21 @@ class HubServices(private val context: Context) {
     val smartTasks get() = smart.tasks
     val smartMemories get() = smart.memories
     val dailyDigests get() = smart.digests
+    private val _transcribing = MutableStateFlow<Set<String>>(emptySet())
+    val transcribing = _transcribing.asStateFlow()
+
+    @Synchronized
+    private fun beginTranscription(id: String): Boolean {
+        if (id in _transcribing.value) return false
+        _transcribing.value += id
+        return true
+    }
+
+    @Synchronized
+    private fun endTranscription(id: String) {
+        _transcribing.value -= id
+    }
+
     val analyzing get() = smart.analyzing
     val smartErrors get() = smart.errors
     val chatMessages get() = chat.messages
@@ -234,6 +249,9 @@ class HubServices(private val context: Context) {
             language = { appPrefs.language },
             canTranscribe = ::canTranscribe,
             onCommandSkipped = ::finishSilentCommand,
+            onFinalizing = { id, active ->
+                if (active) beginTranscription(id) else endTranscription(id)
+            },
             onCaptureEnded = { _, _ -> _capture.value = null },
         )
         return CaptureArchiveSink(
@@ -575,12 +593,13 @@ class HubServices(private val context: Context) {
      * fetched from the pin's offline ring.
      */
     suspend fun transcribeSession(sessionId: String): String? = withContext(Dispatchers.IO) {
-        val session = archive.session(sessionId) ?: return@withContext null
-        val path = session.audioPath ?: return@withContext null
-        val wav = runCatching { File(path).readBytes() }.getOrNull()
-            ?: return@withContext null
-        if (wav.size <= 44) return@withContext null
+        if (!beginTranscription(sessionId)) return@withContext null
         try {
+            val session = archive.session(sessionId) ?: return@withContext null
+            session.transcript?.takeIf { it.isNotBlank() }?.let { return@withContext it }
+            val path = session.audioPath ?: return@withContext null
+            val wav = File(path).readBytes()
+            if (wav.size <= 44) return@withContext null
             val text = router.transcribe(wav, appPrefs.language)
                 .trim()
             if (text.isEmpty()) return@withContext null
@@ -589,11 +608,12 @@ class HubServices(private val context: Context) {
             _sessions.value = archive.recentSessions()
             maybeAutoAnalyze(sessionId, session.mode)
             text
-        } catch (e: Exception) {
-            _speechErrors.tryEmit(
-                strings.get(R.string.ble_transcribe_failed, e.message ?: strings.get(R.string.ble_unknown_error))
-            )
-            null
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            null // The caller displays a single retry notice.
+        } finally {
+            endTranscription(sessionId)
         }
     }
 
@@ -1024,7 +1044,7 @@ class HubServices(private val context: Context) {
         withContext(Dispatchers.IO) { db.runInTransaction { mergeSession(entity) } }
         refreshSessions()
 
-        if (!canTranscribe()) return
+        if (!canTranscribe() || !beginTranscription(sessionId)) return
         scope.launch {
             try {
                 val text = router.transcribe(wav, appPrefs.language)
@@ -1045,6 +1065,8 @@ class HubServices(private val context: Context) {
                         e.message ?: strings.get(R.string.ble_unknown_error),
                     )
                 )
+            } finally {
+                endTranscription(sessionId)
             }
         }
     }

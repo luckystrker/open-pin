@@ -15,6 +15,8 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.Text
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -58,6 +60,7 @@ fun SettingsScreen(
     val capture by vm.capture.collectAsStateWithLifecycle()
     val phone by vm.phoneSpeech.collectAsStateWithLifecycle()
     val settings = remember { vm.providerSettings() }
+    var providerOpen by remember(phone.selected) { mutableStateOf(!phone.selected || configured) }
     var maskedKey by remember { mutableStateOf("") }
     LaunchedEffect(configured) {
         maskedKey = vm.maskedProviderKey()
@@ -98,169 +101,174 @@ fun SettingsScreen(
             item { PhoneSpeechSettings(vm, recording = capture != null) }
             item {
                 Column(Modifier.padding(horizontal = BSpacing.screen)) {
-                    BSectionHeader(title = stringResource(R.string.settings_provider))
-                    Text(
-                        stringResource(R.string.settings_provider_hint),
-                        style = BType.caption,
-                        color = colors.muted,
-                    )
-                    Spacer(Modifier.height(BSpacing.md))
-                    BTextField(
-                        value = baseUrl,
-                        onValueChange = {
-                            baseUrl = it
-                            urlError = false
-                        },
-                        label = stringResource(R.string.settings_base_url),
-                        placeholder = "https://api.openai.com/v1",
-                    )
-                    if (urlError) {
-                        Spacer(Modifier.height(4.dp))
+                    com.openpin.ui.compose.design.BCollapsible(
+                        title = stringResource(R.string.settings_provider),
+                        expanded = providerOpen,
+                        onToggle = { providerOpen = !providerOpen },
+                    ) {
                         Text(
-                            stringResource(R.string.settings_url_error),
-                            style = BType.caption,
-                            color = colors.red,
-                        )
-                    }
-                    if (baseUrl.trim().startsWith("http://")) {
-                        Spacer(Modifier.height(4.dp))
-                        Text(
-                            stringResource(R.string.settings_http_warning),
-                            style = BType.caption,
-                            color = colors.red,
-                        )
-                    }
-                    Spacer(Modifier.height(BSpacing.md))
-                    BTextField(
-                        value = apiKey,
-                        onValueChange = { apiKey = it },
-                        label = stringResource(R.string.settings_api_key),
-                        placeholder = if (maskedKey.isNotBlank()) {
-                            stringResource(R.string.settings_api_key_keep, maskedKey)
-                        } else {
-                            "sk-…"
-                        },
-                        visualTransformation = PasswordVisualTransformation(),
-                    )
-                    Spacer(Modifier.height(BSpacing.md))
-                    Row(horizontalArrangement = Arrangement.spacedBy(BSpacing.sm)) {
-                        Column(Modifier.weight(1f)) {
-                            BTextField(
-                                value = chatModel,
-                                onValueChange = { chatModel = it },
-                                label = stringResource(R.string.settings_chat_model),
-                            )
-                        }
-                        if (!phone.selected) Column(Modifier.weight(1f)) {
-                            BTextField(
-                                value = sttModel,
-                                onValueChange = { sttModel = it },
-                                label = stringResource(R.string.settings_stt_model),
-                            )
-                        }
-                    }
-                    if (!phone.selected) {
-                        Spacer(Modifier.height(BSpacing.md))
-                        Text(
-                            stringResource(R.string.settings_stt_mode),
+                            stringResource(R.string.settings_provider_hint),
                             style = BType.caption,
                             color = colors.muted,
                         )
-                        Spacer(Modifier.height(BSpacing.sm))
+                        Spacer(Modifier.height(BSpacing.md))
+                        BTextField(
+                            value = baseUrl,
+                            onValueChange = {
+                                baseUrl = it
+                                urlError = false
+                            },
+                            label = stringResource(R.string.settings_base_url),
+                            placeholder = "https://api.openai.com/v1",
+                        )
+                        if (urlError) {
+                            Spacer(Modifier.height(4.dp))
+                            Text(
+                                stringResource(R.string.settings_url_error),
+                                style = BType.caption,
+                                color = colors.red,
+                            )
+                        }
+                        if (baseUrl.trim().startsWith("http://")) {
+                            Spacer(Modifier.height(4.dp))
+                            Text(
+                                stringResource(R.string.settings_http_warning),
+                                style = BType.caption,
+                                color = colors.red,
+                            )
+                        }
+                        Spacer(Modifier.height(BSpacing.md))
+                        BTextField(
+                            value = apiKey,
+                            onValueChange = { apiKey = it },
+                            label = stringResource(R.string.settings_api_key),
+                            placeholder = if (maskedKey.isNotBlank()) {
+                                stringResource(R.string.settings_api_key_keep, maskedKey)
+                            } else {
+                                "sk-…"
+                            },
+                            visualTransformation = PasswordVisualTransformation(),
+                        )
+                        Spacer(Modifier.height(BSpacing.md))
                         Row(horizontalArrangement = Arrangement.spacedBy(BSpacing.sm)) {
-                            BChip(
-                                stringResource(R.string.settings_stt_batch),
-                                selected = sttCapability == "batch",
-                                onClick = { sttCapability = "batch" },
-                            )
-                            BChip(
-                                stringResource(R.string.settings_stt_streaming),
-                                selected = sttCapability == "streaming",
-                                onClick = { sttCapability = "streaming" },
-                            )
-                        }
-                    }
-                    Spacer(Modifier.height(BSpacing.md))
-                    Row(horizontalArrangement = Arrangement.spacedBy(BSpacing.sm)) {
-                        Column(Modifier.weight(1f)) {
-                            BTextField(
-                                value = ttsModel,
-                                onValueChange = { ttsModel = it },
-                                label = stringResource(R.string.settings_tts_model),
-                            )
-                        }
-                        Column(Modifier.weight(1f)) {
-                            BTextField(
-                                value = ttsVoice,
-                                onValueChange = { ttsVoice = it },
-                                label = stringResource(R.string.settings_tts_voice),
-                            )
-                        }
-                    }
-                    Spacer(Modifier.height(BSpacing.lg))
-                    BPrimaryButton(
-                        text = stringResource(R.string.action_save),
-                        enabled = capture == null,
-                        onClick = {
-                            val valid = runCatching {
-                                val uri = java.net.URI(baseUrl.trim())
-                                uri.scheme in listOf("https", "http") && !uri.host.isNullOrBlank() &&
-                                    uri.rawUserInfo == null && uri.rawQuery == null && uri.rawFragment == null &&
-                                    uri.port != 0 && uri.port <= 65535
-                            }.getOrDefault(false)
-                            urlError = !valid
-                            if (valid) {
-                                vm.saveProvider(
-                                    baseUrl = baseUrl,
-                                    apiKey = apiKey,
-                                    chatModel = chatModel,
-                                    ttsModel = ttsModel,
-                                    ttsVoice = ttsVoice,
-                                    sttModel = sttModel,
-                                    sttCapability = sttCapability,
-                                    onSaved = { mask ->
-                                        maskedKey = mask
-                                        apiKey = ""
-                                    },
+                            Column(Modifier.weight(1f)) {
+                                BTextField(
+                                    value = chatModel,
+                                    onValueChange = { chatModel = it },
+                                    label = stringResource(R.string.settings_chat_model),
                                 )
                             }
-                        },
-                    )
-                    if (configured) {
-                        Spacer(Modifier.height(BSpacing.sm))
-                        com.openpin.ui.compose.design.BSecondaryButton(
-                            text = stringResource(R.string.settings_forget_key),
-                            onClick = { showForgetKey = true },
+                            if (!phone.selected) Column(Modifier.weight(1f)) {
+                                BTextField(
+                                    value = sttModel,
+                                    onValueChange = { sttModel = it },
+                                    label = stringResource(R.string.settings_stt_model),
+                                )
+                            }
+                        }
+                        if (!phone.selected) {
+                            Spacer(Modifier.height(BSpacing.md))
+                            Text(
+                                stringResource(R.string.settings_stt_mode),
+                                style = BType.caption,
+                                color = colors.muted,
+                            )
+                            Spacer(Modifier.height(BSpacing.sm))
+                            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(BSpacing.sm)) {
+                                BChip(
+                                    stringResource(R.string.settings_stt_batch),
+                                    selected = sttCapability == "batch",
+                                    onClick = { sttCapability = "batch" },
+                                )
+                                BChip(
+                                    stringResource(R.string.settings_stt_streaming),
+                                    selected = sttCapability == "streaming",
+                                    onClick = { sttCapability = "streaming" },
+                                )
+                            }
+                        }
+                        Spacer(Modifier.height(BSpacing.md))
+                        Row(horizontalArrangement = Arrangement.spacedBy(BSpacing.sm)) {
+                            Column(Modifier.weight(1f)) {
+                                BTextField(
+                                    value = ttsModel,
+                                    onValueChange = { ttsModel = it },
+                                    label = stringResource(R.string.settings_tts_model),
+                                )
+                            }
+                            Column(Modifier.weight(1f)) {
+                                BTextField(
+                                    value = ttsVoice,
+                                    onValueChange = { ttsVoice = it },
+                                    label = stringResource(R.string.settings_tts_voice),
+                                )
+                            }
+                        }
+                        Spacer(Modifier.height(BSpacing.lg))
+                        BPrimaryButton(
+                            text = stringResource(R.string.action_save),
+                            enabled = capture == null,
+                            onClick = {
+                                val valid = runCatching {
+                                    val uri = java.net.URI(baseUrl.trim())
+                                    uri.scheme in listOf("https", "http") && !uri.host.isNullOrBlank() &&
+                                        uri.rawUserInfo == null && uri.rawQuery == null && uri.rawFragment == null &&
+                                        uri.port != 0 && uri.port <= 65535
+                                }.getOrDefault(false)
+                                urlError = !valid
+                                if (valid) {
+                                    vm.saveProvider(
+                                        baseUrl = baseUrl,
+                                        apiKey = apiKey,
+                                        chatModel = chatModel,
+                                        ttsModel = ttsModel,
+                                        ttsVoice = ttsVoice,
+                                        sttModel = sttModel,
+                                        sttCapability = sttCapability,
+                                        onSaved = { mask ->
+                                            maskedKey = mask
+                                            apiKey = ""
+                                        },
+                                    )
+                                }
+                            },
+                        )
+                        if (configured) {
+                            Spacer(Modifier.height(BSpacing.sm))
+                            com.openpin.ui.compose.design.BSecondaryButton(
+                                text = stringResource(R.string.settings_forget_key),
+                                onClick = { showForgetKey = true },
+                            )
+                        }
+                        Spacer(Modifier.height(BSpacing.md))
+                        BToggle(
+                            checked = autoAnalyze,
+                            onCheckedChange = { enabled ->
+                                if (enabled && !vm.analysisConsent()) {
+                                    showConsent = true
+                                } else {
+                                    autoAnalyze = enabled
+                                    vm.setAutoAnalyze(enabled)
+                                }
+                            },
+                            label = stringResource(R.string.settings_auto_analyze),
+                        )
+                        Text(
+                            if (vm.analysisConsent()) {
+                                stringResource(R.string.settings_auto_analyze_hint)
+                            } else {
+                                stringResource(R.string.settings_auto_analyze_needs_consent)
+                            },
+                            style = BType.caption,
+                            color = colors.muted,
                         )
                     }
-                    Spacer(Modifier.height(BSpacing.md))
-                    BToggle(
-                        checked = autoAnalyze,
-                        onCheckedChange = { enabled ->
-                            if (enabled && !vm.analysisConsent()) {
-                                showConsent = true
-                            } else {
-                                autoAnalyze = enabled
-                                vm.setAutoAnalyze(enabled)
-                            }
-                        },
-                        label = stringResource(R.string.settings_auto_analyze),
-                    )
-                    Text(
-                        if (vm.analysisConsent()) {
-                            stringResource(R.string.settings_auto_analyze_hint)
-                        } else {
-                            stringResource(R.string.settings_auto_analyze_needs_consent)
-                        },
-                        style = BType.caption,
-                        color = colors.muted,
-                    )
                 }
             }
             item {
                 Column(Modifier.padding(horizontal = BSpacing.screen)) {
                     BSectionHeader(title = stringResource(R.string.settings_language))
-                    Row(horizontalArrangement = Arrangement.spacedBy(BSpacing.sm)) {
+                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(BSpacing.sm)) {
                         BChip(
                             stringResource(R.string.language_english),
                             selected = language == "en",
@@ -279,7 +287,7 @@ fun SettingsScreen(
                         )
                     }
                     BSectionHeader(title = stringResource(R.string.settings_theme))
-                    Row(horizontalArrangement = Arrangement.spacedBy(BSpacing.sm)) {
+                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(BSpacing.sm)) {
                         BChip(
                             stringResource(R.string.settings_theme_system),
                             selected = theme == "system",

@@ -80,7 +80,7 @@
     <string name="home_memory_review">Проверить</string>
     <string name="home_memory_empty">Сохранённые факты и обещания появятся здесь.</string>
     <string name="home_ask">Спросить архив</string>
-    <string name="home_provider_missing">Добавьте AI-провайдера для карточек, задач и итогов.</string>
+    <string name="home_provider_missing">Для распознавания аудио в облаке настройте провайдера.</string>
     <string name="home_open_settings">Настройки</string>
 
     <!-- recordings -->
@@ -676,4 +676,11 @@
     <string name="stt_test_result">Аудио длиной %1$.1f с обработано за %2$.2f с\n%3$s</string>
     <string name="stt_test_empty">Речь не обнаружена</string>
     <string name="stt_test_failed">Не удалось распознать речь. Проверьте модель, завершите запись и выберите WAV до 60 с (моно PCM, 16 кГц, 16 бит).</string>
+    <string name="stt_working">Распознаём…</string>
+    <string name="analyze_cloud">Анализ текста в облаке</string>
+    <string name="transcribe_phone">Распознать на телефоне</string>
+    <string name="transcribe_cloud">Распознать аудио в облаке</string>
+    <string name="detail_no_data">Аудио и текст этой записи недоступны.</string>
+    <string name="recordings_more">Показать более ранние записи</string>
+    <string name="clear_search">Очистить поиск</string>
 </resources>

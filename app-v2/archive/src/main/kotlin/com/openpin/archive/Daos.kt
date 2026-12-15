@@ -5,8 +5,29 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 
+data class RecordingPreview(
+    val id: String,
+    val startedAtMs: Long,
+    val durationMs: Long,
+    val preview: String?,
+    val title: String?,
+    val tldr: String?,
+    val taskCount: Int,
+    val total: Int,
+)
+
 @Dao
 interface SessionDao {
+    @androidx.room.RawQuery(observedEntities = [SessionEntity::class, MeetingCardEntity::class,
+        TaskEntity::class, MemoryEntity::class, TranscriptSegmentEntity::class, NoteEntity::class,
+        SummaryEntity::class])
+    fun recordings(query: androidx.sqlite.db.SupportSQLiteQuery):
+        kotlinx.coroutines.flow.Flow<List<RecordingPreview>>
+
+    @Query("SELECT transcript FROM sessions WHERE id = :id")
+    fun transcript(id: String): kotlinx.coroutines.flow.Flow<String?>
+
+
     // SQLite REPLACE deletes the parent and cascades to segments and summaries.
     @androidx.room.Upsert
     fun upsert(session: SessionEntity)

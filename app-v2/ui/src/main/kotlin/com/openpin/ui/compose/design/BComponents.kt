@@ -61,6 +61,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
@@ -215,7 +216,7 @@ fun BPrimaryButton(
             .fillMaxWidth()
             .heightIn(min = 48.dp)
             .background(if (enabled) colors.red else colors.line, RoundedCornerShape(8.dp))
-            .clickable(enabled = enabled, onClick = onClick)
+            .clickable(enabled = enabled, role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
             .padding(horizontal = BSpacing.lg, vertical = 13.dp),
         contentAlignment = Alignment.Center,
     ) {
@@ -239,7 +240,7 @@ fun BSecondaryButton(
         modifier = modifier
             .heightIn(min = 48.dp)
             .border(1.dp, if (enabled) colors.ink else colors.line, RoundedCornerShape(8.dp))
-            .clickable(enabled = enabled, onClick = onClick)
+            .clickable(enabled = enabled, role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
             .padding(horizontal = BSpacing.lg, vertical = 11.dp),
         contentAlignment = Alignment.Center,
     ) {
@@ -266,7 +267,7 @@ fun BTextButton(
         modifier = Modifier
             .heightIn(min = 48.dp)
             .then(modifier)
-            .clickable(enabled = enabled, onClick = onClick)
+            .clickable(enabled = enabled, role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
             .padding(horizontal = 4.dp, vertical = 8.dp),
     )
 }
@@ -283,6 +284,7 @@ fun BTextField(
     visualTransformation: VisualTransformation = VisualTransformation.None,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     minLines: Int = 1,
+    trailingIcon: (@Composable () -> Unit)? = null,
 ) {
     val colors = LocalBColors.current
     OutlinedTextField(
@@ -296,6 +298,7 @@ fun BTextField(
         singleLine = singleLine,
         enabled = enabled,
         minLines = minLines,
+        trailingIcon = trailingIcon,
         visualTransformation = visualTransformation,
         keyboardOptions = keyboardOptions,
         textStyle = BType.body.copy(color = colors.ink),
@@ -364,7 +367,10 @@ fun BChip(
                 if (selected) colors.softRed else Color.Transparent,
                 RoundedCornerShape(8.dp),
             )
-            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+            .semantics { this.selected = selected }
+            .then(if (onClick != null) Modifier
+                .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
+                else Modifier)
             .padding(horizontal = 9.dp, vertical = 5.dp),
         contentAlignment = Alignment.Center,
     ) {

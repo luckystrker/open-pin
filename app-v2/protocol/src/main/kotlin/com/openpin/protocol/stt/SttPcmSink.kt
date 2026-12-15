@@ -29,6 +29,7 @@ class SttPcmSink(
     private val language: () -> String = { "ru" },
     private val canTranscribe: () -> Boolean = { true },
     private val onCommandSkipped: (String) -> Unit = {},
+    private val onFinalizing: (String, Boolean) -> Unit = { _, _ -> },
     private val onCaptureEnded: (String, String?) -> Unit = { _, _ -> },
 ) : PcmSink {
     private sealed interface Event {
@@ -124,6 +125,8 @@ class SttPcmSink(
             is Event.End -> {
                 val capture = session ?: return
                 session = null
+                val finalizing = started
+                if (finalizing) onFinalizing(capture.id, true)
                 onCaptureEnded(capture.id, event.reason)
                 val command = capture.mode == "command"
                 val complete = !incomplete && !event.storedOffline &&
@@ -140,6 +143,7 @@ class SttPcmSink(
                     ))
                     delivered = true
                 } finally {
+                    if (finalizing) onFinalizing(capture.id, false)
                     if (command && !delivered && !event.storedOffline &&
                         event.reason in listOf("button", "timeout")) onCommandSkipped(capture.id)
                 }
