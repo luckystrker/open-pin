@@ -11,7 +11,7 @@ Wi-Fi network. It is **read-only** and has no internet path of its own.
 ## 1. Enable it
 
 1. Connect the phone to the same Wi-Fi as the computer running the MCP client.
-2. Open **Pin → AI access**.
+2. Open **Pin → Advanced → AI access**.
 3. Turn the switch on. The status shows `On · port 8765`.
 4. Press **Copy setup**. The clipboard now contains a ready JSON block with the
    live token; the token stays masked on screen.
@@ -55,7 +55,7 @@ streamable HTTP without SSE in v1; responses are `application/json`.
 | Audit | client name, tool, status, latency; never arguments, transcripts or tokens |
 | Protocol | JSON-RPC 2.0; `2024-11-05` and `2025-03-26` |
 
-Reset the token from **Pin → Reset token** to invalidate every client. Copy the
+Reset the token from **Pin → Advanced → Reset token** to invalidate every client. Copy the
 new setup afterwards; the old token fails immediately.
 
 The server keeps only the recent audit rows on the phone. The Pin screen shows

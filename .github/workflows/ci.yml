@@ -70,7 +70,7 @@ jobs:
           sdkmanager "platforms;android-34" "build-tools;34.0.0"
       - name: Unit tests and Android lint
         working-directory: app-v2
-        run: ./gradlew test :app:lintDebug --console=plain
+        run: ./gradlew test :archive:compileDebugAndroidTestKotlin :app:lintDebug --console=plain
       - name: Assemble the debug package
         working-directory: app-v2
         run: |

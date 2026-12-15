@@ -22,12 +22,17 @@ This review covers the [existing screenshot gallery](../docs/screenshots-v3/READ
 | Settings | Provider fields dominated local setup. Device settings followed the server log. | Collapse unused provider fields. Place settings below device status. Keep recent client activity visible when there is history. |
 | Empty screens | Memory and endpoints offered the same action twice. Chat could accept another send during a reply. | Offer a single create action and keep drafts while sending is unavailable. |
 
-## Next improvements, in priority order
+## Follow-up · 0.6
 
-1. **Find the exact moment.** Show the matching phrase in search results. For sessions with timed segments, tap a phrase to seek. For untimed transcripts, scroll to the match. Do not invent timestamps.
-2. **Make a long sync understandable.** Show how many recordings are on the pin, how many are saved locally, what is waiting for transcription and which items need a retry. Preserve completed items after reconnecting.
-3. **Make storage predictable.** Show space used by audio, text and the speech model. Add export and an explicit audio-only deletion option with a preview of what will remain.
-4. **Simplify the Pin tab further.** Group MCP, tokens and diagnostics under advanced settings. Keep a visible stop action whenever the server is running. Keep the four existing tabs.
+| User task | Where to try it |
+|---|---|
+| Replay a phrase | Tap the text of a new GigaAM transcript. Check the highlighted phrase against the audio. |
+| Recover an interrupted transfer | Under **Pin → Offline sync**, inspect the counts, resume the download or restart a corrupt transfer. |
+| Keep text after exporting audio | Use the recording menu to save WAV and TXT. Remove the audio only and reopen the text. |
+| Find a match | Search beyond the beginning of a long recording and open a highlighted result. |
+| Manage the server | Open **Pin → Advanced**. Collapse the panel while MCP is running and verify that Stop remains available. |
+
+See the [app guide](app-setup.md#find-listen-and-export) for the limits of each action.
 
 ## Device acceptance checklist
 

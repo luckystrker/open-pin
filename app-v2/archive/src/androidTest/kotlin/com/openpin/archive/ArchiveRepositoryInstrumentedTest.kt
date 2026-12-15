@@ -4,6 +4,8 @@ import android.content.Context
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.openpin.protocol.archive.ArchiveSql
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -50,6 +52,36 @@ class ArchiveRepositoryInstrumentedTest {
         assertTrue(!repo.saveTranscript("s1", "late", 100))
         assertNull(repo.detail("s1"))
         assertTrue(repo.search("late").isEmpty())
+    }
+
+    @Test
+    fun offlineProjectionAndFullTextContext() = runBlocking {
+        val text = "запись ".repeat(120) + "встреча вечером"
+        seedSession("offline", text)
+        val session = checkNotNull(repo.session("offline"))
+        db.sessionDao().upsert(session.copy(storedOffline = true, audioPath = "offline.wav"))
+        val row = repo.recordings("встреча", 50).first().single()
+        assertTrue(row.excerpt.orEmpty().contains("встреча вечером"))
+        assertEquals(1, row.total)
+        assertTrue(repo.offline().first().single().hasAudio)
+        assertEquals(text.toByteArray().size.toLong(), repo.textBytes())
+    }
+
+    @Test
+    fun cuesAreRelativeToTheSavedSessionAndAreReplacedTogether() {
+        seedSession("timed", "early")
+        val cues = listOf(
+            com.openpin.protocol.stt.SpeechCue(0L, "First"),
+            com.openpin.protocol.stt.SpeechCue(2300L, "second"),
+        )
+        assertTrue(repo.saveTranscript("timed", "First second", 9000L, cues))
+        val detail = checkNotNull(repo.detail("timed"))
+        assertEquals(listOf(1L, 2301L), detail.segments.map { it.startedAtMs })
+        assertEquals("First second", detail.session.transcript)
+        assertEquals(1, repo.search("second").size)
+        assertTrue(repo.saveTranscript("timed", "Replacement", 1L))
+        assertEquals("Replacement", db.transcriptDao().forSession("timed").single().text)
+        assertTrue(repo.search("second").isEmpty())
     }
 
     @Test

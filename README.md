@@ -4,7 +4,7 @@
 </picture>
 
 <p align="center">
-  <a href="https://github.com/luckystrker/open-pin/releases/tag/v0.5.0"><strong>Get v0.5.0</strong></a> ·
+  <a href="https://github.com/luckystrker/open-pin/releases/tag/v0.6.0"><strong>Get v0.6.0</strong></a> ·
   <a href="#build-the-pin">Build</a> ·
   <a href="handbook/app-setup.md">Android</a> ·
   <a href="handbook/README.md">Русский</a>
@@ -25,7 +25,8 @@ The Android app keeps WAV files on your phone. Search transcripts locally and co
   <a href="docs/screenshots-v3/README.md">Gallery</a>
 </p>
 
-- **Find a moment.** Search transcripts, replay the audio or ask “What did we decide about the launch?” The [Assistant](docs/screenshots-v3/05-assistant-en.png) links answers to source recordings.
+- **Find a moment.** Search the archive, open a highlighted match and tap a phrase to hear it. New GigaAM transcripts include playback cues.
+- **Keep the words.** Export a WAV or a plain text transcript. Once you have the text, you can remove the audio to free up space.
 - **Keep a promise.** Review suggested tasks and decisions, save the ones that matter and set reminders. Each saved item can link back to the conversation.
 - **Run a command.** Hold the button while connected to send a spoken request to your own webhook or agent. Try it in dry-run mode first, then choose which actions need confirmation.
 
@@ -37,16 +38,16 @@ The Android app keeps WAV files on your phone. Search transcripts locally and co
 
 The **70 × 43 × 22 mm** body houses a Seeed Studio XIAO ESP32S3, an INMP441 microphone, a speaker and a protected single-cell battery. The loop, button and external antenna extend beyond the body. Both renders use the printable v3 geometry.
 
-**[Download the hardware kit ↓](https://github.com/luckystrker/open-pin/releases/download/v0.5.0/open-pin-hardware-0.5.0.zip)** &nbsp; [STEP assembly](enclosure/v3/assembly.step) · [STL & 3MF](enclosure/v3/) · [Internal layout](enclosure/v3/layout.png) · [Wiring](handbook/wiring-diagram.png)
+**[Download the hardware kit ↓](https://github.com/luckystrker/open-pin/releases/download/v0.6.0/open-pin-hardware-0.6.0.zip)** &nbsp; [STEP assembly](enclosure/v3/assembly.step) · [STL & 3MF](enclosure/v3/) · [Internal layout](enclosure/v3/layout.png) · [Wiring](handbook/wiring-diagram.png)
 
 > [!IMPORTANT]
-> **Bench prototype.** The meshes and nominal clearances have been checked in software. Physical fit, power, audio and Bluetooth still need a bench test. Check module dimensions and battery limits before ordering. Version 0.5.0 requires the D7/Q1 recording indicator circuit and matching app and firmware.
+> **Bench prototype.** The meshes and nominal clearances have been checked in software. Physical fit, power, audio and Bluetooth still need a bench test. Check module dimensions and battery limits before ordering. Version 0.6.0 requires the D7/Q1 recording indicator circuit and matching app and firmware.
 
 ### First recording
 
 1. **Check the parts.** Start with the [parts list](handbook/bill-of-materials.md) and [assembly guide](handbook/assembly.md). Test the electronics on the bench before printing. The detailed hardware guides are in Russian.
-2. **Flash the board.** Back up existing recordings and disconnect the battery. Use the [release instructions](https://github.com/luckystrker/open-pin/releases/tag/v0.5.0) with `xiao_i2s` for the microphone or `xiao_mock` for synthetic audio.
-3. **Install the app.** [Try the Android preview ↓](https://github.com/luckystrker/open-pin/releases/download/v0.5.0/open-pin-app-0.5.0-preview.apk) in a separate app with a temporary signature. For long-term use, [sign a build with your own key](handbook/app-setup.md#1-build-the-app). In the app, choose **Connect your pin**.
+2. **Flash the board.** Back up existing recordings and disconnect the battery. Use the [release instructions](https://github.com/luckystrker/open-pin/releases/tag/v0.6.0) with `xiao_i2s` for the microphone or `xiao_mock` for synthetic audio.
+3. **Install the app.** [Try the Android preview ↓](https://github.com/luckystrker/open-pin/releases/download/v0.6.0/open-pin-app-0.6.0-preview.apk) in a separate app with a temporary signature. For long-term use, [sign a build with your own key](handbook/app-setup.md#1-build-the-app). In the app, choose **Connect your pin**.
 4. **Pair and record.** Hold the idle pin’s button for five seconds and release when the light blinks. Select **open-pin** within a minute. Tap to record, check that the red light stays on, then tap again. Open **Recordings** and play back the clip.
 
 <details>
@@ -73,7 +74,7 @@ Two microphone ports sit **48 mm apart**. The ESP32S3 Plus aligns the channels, 
 
 **[Build the v4 prototype →](enclosure/v4/README.md)** &nbsp; [STEP assembly](enclosure/v4/assembly.step) · [Print files](enclosure/v4/) · [Wiring](handbook/wiring-v4.png) · [Fit checks](enclosure/v4/checks.json)
 
-> **Bench prototype · 0.5.0** &nbsp; The kit includes both boards. Use the Plus board and `xiao_dual_sd` firmware for v4. Physical fit and voice quality still need bench testing.
+> **Bench prototype · 0.6.0** &nbsp; The kit includes both boards. Use the Plus board and `xiao_dual_sd` firmware for v4. Physical fit and voice quality still need bench testing.
 
 ### Live captions on your phone
 

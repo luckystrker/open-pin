@@ -1,6 +1,6 @@
 # Live transcription on Android
 
-**Available in the 0.5.0 app.** Open **Pin → Settings → Speech recognition → On phone**, download **GigaAM v4** once (252 MB) and wait for the progress indicator to disappear. A fresh installation uses the phone by default. Upgrades with a configured provider keep cloud transcription until you switch. No API key is required for local speech recognition.
+**Available in the 0.6.0 app.** Open **Pin → Settings → Speech recognition → On phone**, download **GigaAM v4** once (252 MB) and wait for the progress indicator to disappear. A fresh installation uses the phone by default. Upgrades with a configured provider keep cloud transcription until you switch. No API key is required for local speech recognition.
 
 | Action | What happens in phone mode |
 |---|---|
@@ -9,6 +9,12 @@
 | Sync a recording from flash or microSD | The phone decodes ADPCM to WAV and runs the same recognizer |
 | Open an older recording | Choose **Transcribe on phone** to process its saved WAV |
 | Cancel a download or delete the model | Keep existing recordings. New audio can be saved without transcription. The app never switches to a cloud speech provider on failure |
+
+### Phrase playback
+
+Version 0.6 saves approximate phrase times from the streaming model for both live and archived audio. The decoder groups words at pauses, sentence endings and longer phrases. Playback starts up to 480 ms before the first token emission to preserve the beginning of a word. These are listening cues. Emission latency varies with speech, so a cue may include part of the preceding phrase.
+
+Existing text stays intact. A recording that already has an untimed transcript does not acquire timestamps automatically. Recordings without audio keep their text and search results.
 
 Changing the provider API key for chat does not change the speech selection. Cloud mode requires explicit confirmation when leaving phone mode. Only STT runs locally. Summaries, chat, commands, agent calls, TTS and optional automatic analysis can still send **text** to configured services. Check those settings separately before working with private material. The model download contacts Hugging Face without sending provider credentials or audio.
 

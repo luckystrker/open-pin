@@ -7,7 +7,7 @@ Russian locale is switchable in Settings or on the first-run screen.
 
 ## 1. Build the app
 
-For a quick test, install the **-preview.apk** from [GitHub releases](https://github.com/luckystrker/open-pin/releases). It appears as **open-pin Preview** with a separate archive. Its signing key is temporary. Future preview builds may require uninstalling the previous preview, deleting its recordings, pairing key and model. Keep valuable recordings in a build signed with a persistent key.
+For a quick test, install the **-preview.apk** from [GitHub releases](https://github.com/luckystrker/open-pin/releases). The current build appears as **open-pin 0.6 Preview**. Its signing key is temporary. Each version has a separate app ID so you can keep earlier previews installed. Data, pairing and downloaded models stay with each installation. Uninstalling an app erases its private archive. Keep valuable recordings in a build signed with a persistent key.
 
 Requirements: JDK 17, the Gradle wrapper in `app-v2/`, and an Android SDK with
 platform 34 and build-tools 34.0.0.
@@ -88,7 +88,7 @@ shapes.
 | Speech recognition | **streaming** (live captions) or **after recording** (batch) |
 | TTS model / voice | speech synthesis used for pin playback |
 
-Use the matching source build for 0.5.0 prototypes. The handshake was introduced in 0.4.0. Cloud transcription defaults to batch. Cloud streaming requires a compatible
+Use the matching source build for 0.6.0 prototypes. The handshake was introduced in 0.4.0. Cloud transcription defaults to batch. Cloud streaming requires a compatible
 custom WebSocket endpoint at /audio/transcriptions/stream. A standard REST
 endpoint alone does not provide live captions. In cloud speech mode with credentials configured,
 recordings are sent for transcription even when auto-analysis is disabled.
@@ -110,12 +110,12 @@ drill-ins, so the bar is hidden there.
 | Screen | Contents |
 |---|---|
 | **Home** | On-air hero and live transcript sheet, today's rows, day recap, memory summary, ask row, offline/provider banners |
-| **Recordings** | FTS search, day groups, card titles and summaries, processing/audio badges, empty state |
+| **Recordings** | Highlighted full-text search results, day groups, titles, summaries and processing status |
 | **Recording detail** | Card, key points, decisions, open questions, tasks, memories, collapsible transcript, player, share, re-analyze, transcribe, delete |
 | **Memory** | Suggested / saved / archived, kind filters, add sheet, detail with source link, reminder sheet, save/dismiss/restore/delete |
 | **Assistant** | Persisted multi-turn chat, grounded answers with citation chips, clear, provider-missing state |
 | **Pin** | Device state, battery, firmware, MTU, pairing, automatic pairing key and local key removal, AI access, recent clients, Settings and Agents links |
-| **Settings** | Provider form, consent and auto-analysis, language, theme, privacy, about |
+| **Settings** | Speech recognition, phone storage, provider form, consent and auto-analysis, language, theme, privacy, about |
 | **Agents & commands** | Endpoint list, dry-run, command history, detail with audit and retry |
 | **Pairing / Sync** | Scan and connect; offline session list, progress, resume, corrupt state |
 | **Welcome** | Three steps, language switch, privacy line, connect or returning-user skip |
@@ -126,9 +126,19 @@ be analysed into a card, tasks and suggested memory. A long press is a
 confirmation policy. The app never records on its own and never opens the
 microphone.
 
+### Find, listen and export
+
+Search **Recordings** with one or more words. Each result shows a short matching passage. Open it to see the first matching block in the transcript. A hit from a task, summary or note may have no corresponding spoken phrase.
+
+In a new **On phone** transcript, tap a timestamp or a phrase to play. The player stays at the top as you scroll. Long-press a phrase to select it. Earlier transcripts and cloud results without timing remain readable and searchable.
+
+Use the recording menu **⋮** to save a WAV or a UTF-8 TXT file with the system document picker. Choose a local folder if you want to keep the export on your phone. The destination can be a cloud drive. Copies are independent of the app archive.
+
+**Settings → Phone storage** shows audio files, temporary transfer files, model files and the size of the transcript text. Text size excludes database pages, search indexes and derived data. To keep a transcript while freeing space, open **⋮ → Delete audio only** and check the size before confirming. This permanently deletes the WAV. The full **Delete recording** action removes the entire entry.
+
 ## 5. AI access (MCP)
 
-The Pin screen has an **AI access** section. Enable it on local Wi-Fi, then use
+Open **Pin → Advanced → AI access**. Enable it on local Wi-Fi, then use
 **Copy setup** to copy a ready `mcpServers` JSON block with the live token, or
 **Reset token** to invalidate every old client. The full guide, tool list and
 security limits are in [mcp.md](mcp.md).
@@ -176,7 +186,9 @@ Press **Offline sync** on Pin to page through what the pin stored. Pick one and
 download. The app resumes from the last offset, verifies the per-frame and
 whole-session checksums, saves a WAV **before** asking the pin to delete its
 copy, then transcribes it using the selected local model or cloud provider if ready. Three consecutive
-failures mark the session corrupt.
+failures mark the session corrupt. Use **Retry from the beginning** to discard only the partial transfer on the phone and fetch the original again. An ordinary disconnect keeps the saved offset.
+
+The top panel counts pending pin recordings and saved offline recordings. Open an audio-only row on the phone to listen or retry recognition. The list includes pending items and the five most recent completed transcripts.
 
 Deleting a recording removes the WAV, transcript, card, tasks, memories, FTS
 rows, notes, commands and audit rows together.
