@@ -76,28 +76,27 @@ fun PairingScreen(
     val pins by vm.pins.collectAsStateWithLifecycle()
     val scanning by vm.scanning.collectAsStateWithLifecycle()
     val snapshot by vm.snapshot.collectAsStateWithLifecycle()
-    val tokenPresent by vm.tokenPresent.collectAsStateWithLifecycle()
-    val bluetoothOn = remember { vm.bluetoothEnabled() }
     var permissionDenied by remember { mutableStateOf(!hasPairingPermissions(context)) }
+    var bluetoothOn by remember { mutableStateOf(!permissionDenied && vm.bluetoothEnabled()) }
     var connectingAddress by remember { mutableStateOf<String?>(null) }
-
+    val ready = snapshot.authed
+    fun refresh() {
+        permissionDenied = !hasPairingPermissions(context)
+        bluetoothOn = !permissionDenied && vm.bluetoothEnabled()
+        if (bluetoothOn && !ready && connectingAddress == null) vm.startScan()
+    }
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
-    ) { result ->
-        permissionDenied = result.values.any { !it }
-        if (!permissionDenied) vm.startScan()
-    }
+    ) { refresh() }
+    val settingsLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { refresh() }
 
-    LaunchedEffect(Unit) {
-        if (!permissionDenied && bluetoothOn) vm.startScan()
-    }
-    DisposableEffect(Unit) {
-        onDispose { vm.stopScan() }
-    }
+    LaunchedEffect(Unit) { refresh() }
+    DisposableEffect(Unit) { onDispose { vm.stopScan() } }
     LaunchedEffect(snapshot.phase) {
-        if (snapshot.phase == PinGattClient.Phase.READY) {
-            connectingAddress = null
-        }
+        if (ready || snapshot.phase == PinGattClient.Phase.FAILED ||
+            snapshot.phase == PinGattClient.Phase.DISCONNECTED) connectingAddress = null
     }
 
     Column(
@@ -114,7 +113,7 @@ fun PairingScreen(
             modifier = Modifier.weight(1f),
             contentPadding = PaddingValues(bottom = BSpacing.xxl),
         ) {
-            item {
+            if (!ready && !permissionDenied && bluetoothOn) item {
                 Column(Modifier.padding(horizontal = BSpacing.screen, vertical = BSpacing.md)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
@@ -150,7 +149,25 @@ fun PairingScreen(
                     )
                 }
             }
-            if (permissionDenied) {
+            if (ready) {
+                item {
+                    Column(Modifier.padding(horizontal = BSpacing.screen, vertical = BSpacing.lg)) {
+                        val degraded = snapshot.phase == PinGattClient.Phase.DEGRADED
+                        BBadge(
+                            stringResource(if (degraded) R.string.pin_degraded else R.string.pin_connected),
+                            if (degraded) BBadgeTone.NEUTRAL else BBadgeTone.SUCCESS,
+                        )
+                        Spacer(Modifier.height(BSpacing.sm))
+                        Text(
+                            stringResource(if (degraded) R.string.pair_degraded_body else R.string.pair_connected_body),
+                            style = BType.body,
+                            color = colors.ink,
+                        )
+                        Spacer(Modifier.height(BSpacing.lg))
+                        BPrimaryButton(text = stringResource(R.string.pair_done), onClick = onConnected)
+                    }
+                }
+            } else if (permissionDenied) {
                 item {
                     BEmptyState(
                         title = stringResource(R.string.pair_permission_title),
@@ -168,7 +185,7 @@ fun PairingScreen(
                         BSecondaryButton(
                             text = stringResource(R.string.pair_open_settings),
                             onClick = {
-                                context.startActivity(
+                                settingsLauncher.launch(
                                     Intent(
                                         Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
                                         android.net.Uri.parse("package:${context.packageName}"),
@@ -186,10 +203,23 @@ fun PairingScreen(
                         action = stringResource(R.string.pair_turn_on),
                         onAction = {
                             runCatching {
-                                context.startActivity(Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE))
+                                settingsLauncher.launch(Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE))
                             }
                         },
                         icon = Icons.Outlined.Bluetooth,
+                    )
+                }
+            } else if (connectingAddress != null) {
+                item {
+                    Row(Modifier.padding(BSpacing.screen), verticalAlignment = Alignment.CenterVertically) {
+                        CircularProgressIndicator(Modifier.size(20.dp), color = colors.red, strokeWidth = 2.dp)
+                        Spacer(Modifier.width(BSpacing.md))
+                        Text(stringResource(R.string.pin_connecting), style = BType.body, color = colors.ink)
+                    }
+                    BSecondaryButton(
+                        text = stringResource(R.string.pin_disconnect),
+                        modifier = Modifier.padding(horizontal = BSpacing.screen),
+                        onClick = { connectingAddress = null; vm.disconnect(); vm.startScan() },
                     )
                 }
             } else if (pins.isEmpty()) {
@@ -210,8 +240,6 @@ fun PairingScreen(
                 items(pins, key = { it.address }) { pin ->
                     PinRow(
                         pin = pin,
-                        connecting = connectingAddress == pin.address &&
-                            snapshot.phase != PinGattClient.Phase.READY,
                         onClick = {
                             connectingAddress = pin.address
                             vm.connect(pin.address)
@@ -219,31 +247,13 @@ fun PairingScreen(
                     )
                 }
             }
-            if (snapshot.phase == PinGattClient.Phase.READY) {
+            if (!ready && bluetoothOn && connectingAddress == null && !scanning && pins.isNotEmpty()) {
                 item {
-                    Column(Modifier.padding(horizontal = BSpacing.screen, vertical = BSpacing.lg)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            BBadge(stringResource(R.string.pin_connected), BBadgeTone.SUCCESS)
-                            Spacer(Modifier.width(BSpacing.sm))
-                            Text(
-                                stringResource(R.string.pair_connected_body),
-                                style = BType.caption,
-                                color = colors.muted,
-                            )
-                        }
-                        Spacer(Modifier.height(BSpacing.md))
-                        if (!tokenPresent) {
-                            BPrimaryButton(
-                                text = stringResource(R.string.pin_provision_token),
-                                onClick = vm::provisionToken,
-                            )
-                            Spacer(Modifier.height(BSpacing.sm))
-                        }
-                        BPrimaryButton(
-                            text = stringResource(R.string.pair_done),
-                            onClick = onConnected,
-                        )
-                    }
+                    BSecondaryButton(
+                        text = stringResource(R.string.pair_scan_again),
+                        onClick = vm::startScan,
+                        modifier = Modifier.padding(BSpacing.screen),
+                    )
                 }
             }
         }
@@ -251,13 +261,13 @@ fun PairingScreen(
 }
 
 @Composable
-private fun PinRow(pin: DiscoveredPin, connecting: Boolean, onClick: () -> Unit) {
+private fun PinRow(pin: DiscoveredPin, onClick: () -> Unit) {
     val colors = LocalBColors.current
     Column(Modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clickable(enabled = !connecting, onClick = onClick)
+                .clickable(onClick = onClick)
                 .padding(horizontal = BSpacing.screen, vertical = BSpacing.md),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -285,19 +295,11 @@ private fun PinRow(pin: DiscoveredPin, connecting: Boolean, onClick: () -> Unit)
                     color = colors.muted,
                 )
             }
-            if (connecting) {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(16.dp),
-                    strokeWidth = 1.5.dp,
-                    color = colors.red,
-                )
-            } else {
-                Text(
-                    stringResource(R.string.pin_connect),
-                    style = BType.caption.copy(fontWeight = FontWeight.Medium),
-                    color = colors.blue,
-                )
-            }
+            Text(
+                stringResource(R.string.pin_connect),
+                style = BType.caption.copy(fontWeight = FontWeight.Medium),
+                color = colors.blue,
+            )
         }
         BDivider()
     }

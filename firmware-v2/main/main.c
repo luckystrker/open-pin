@@ -43,16 +43,17 @@ static void rnd_bytes(void *ctx, uint8_t *out, size_t n)
     esp_fill_random(out, n);
 }
 
-static void battery_sample(uint32_t now_ms)
+static void battery_sample(uint32_t now_ms, bool force)
 {
     static uint32_t last_ms = 0;
-    if ((now_ms - last_ms) < OP2_BATTERY_PERIOD_MS) {
+    if (!force && (now_ms - last_ms) < OP2_BATTERY_PERIOD_MS) {
         return;
     }
     last_ms = now_ms;
     int mv = battery_adc_read_mv();
     if (mv < 0) {
-        return;
+        ESP_LOGE(TAG, "battery measurement failed, blocking capture");
+        mv = 0;
     }
     op2_core_set_battery(&s_core, mv, battery_adc_is_charging(), now_ms);
 }
@@ -61,6 +62,7 @@ static void device_loop(void *arg)
 {
     (void)arg;
     for (;;) {
+        platform_lock();
         uint32_t now = platform_now_ms();
 
         switch (button_poll(now)) {
@@ -85,11 +87,17 @@ static void device_loop(void *arg)
 
         op2_core_poll(&s_core, now);
         op2_core_tick(&s_core, now);
+        if (s_core.sm.state == OP2_SM_IDLE) {
+            led_set_pattern(button_pair_hint(now) || s_core.bond.pairing_mode
+                            ? OP2_LED_TRIPLE : OP2_LED_OFF);
+        }
         led_poll(now);
         ble_poll(now);
-        battery_sample(now);
+        battery_sample(now, false);
 
-        vTaskDelay(pdMS_TO_TICKS(OP2_LOOP_IDLE_MS));
+        uint32_t delay_ms = s_core.capturing ? 1 : OP2_LOOP_IDLE_MS;
+        platform_unlock();
+        vTaskDelay(pdMS_TO_TICKS(delay_ms));
     }
 }
 
@@ -109,7 +117,7 @@ void app_main(void)
         ESP_LOGE(TAG, "button unavailable: refusing to boot");
         return;
     }
-    battery_adc_init();
+    if (battery_adc_init() != 0) return;
 
     /* The offline buffer is part of the capture path: with no link the device
      * records to flash instead of dropping the audio, so a missing or unusable
@@ -154,6 +162,8 @@ void app_main(void)
         op2_bond_set_token(&s_core.bond, token, sizeof(token));
     }
 
+    battery_sample(platform_now_ms(), true);
+    platform_lock_init();
     ble_set_core(&s_core);
     if (ble_init(name) != 0) {
         ESP_LOGE(TAG, "BLE bring-up failed");

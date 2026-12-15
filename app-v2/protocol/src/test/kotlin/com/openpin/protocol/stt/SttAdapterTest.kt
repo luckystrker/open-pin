@@ -39,6 +39,7 @@ class FakeSttTransport(
     var batchText: String = "batch transcript",
     var batchFails: Boolean = false,
 ) : SttTransport {
+    var language: String? = null
     var batchCalls = 0
     var lastWav: ByteArray? = null
 
@@ -48,6 +49,7 @@ class FakeSttTransport(
     }
 
     override suspend fun transcribeBatch(wav: ByteArray, lang: String): String {
+        language = lang
         batchCalls++
         lastWav = wav
         if (batchFails) throw IllegalStateException("provider error")
@@ -104,12 +106,13 @@ class SttAdapterTest {
         val transport = FakeSttTransport()
         val adapter = OpenAiCompatibleSttAdapter(transport, SttCapability.BATCH)
         runCurrent()
-        adapter.startSession()
+        adapter.startSession(lang = "en")
         adapter.pushAudio(pcm(480))
         val text = adapter.endSession()
 
         assertEquals("batch transcript", text)
         assertEquals(1, transport.batchCalls)
+        assertEquals("en", transport.language)
         val wav = transport.lastWav!!
         assertEquals("RIFF", String(wav.copyOfRange(0, 4), Charsets.US_ASCII))
         assertEquals("WAVE", String(wav.copyOfRange(8, 12), Charsets.US_ASCII))

@@ -9,6 +9,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -145,7 +146,7 @@ fun BBottomBar(selected: String, onSelect: (String) -> Unit) {
             modifier = Modifier
                 .fillMaxWidth()
                 .background(colors.paper)
-                .height(72.dp)
+                .heightIn(min = 72.dp)
                 .padding(horizontal = 8.dp, vertical = 4.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
@@ -170,7 +171,10 @@ private fun RowScope.BottomTab(
         modifier = Modifier
             .weight(1f)
             .testTag("tab_$route")
-            .clickable { onSelect(route) }
+            .heightIn(min = 56.dp)
+            .selectable(selected = active, role = androidx.compose.ui.semantics.Role.Tab) {
+                onSelect(route)
+            }
             .padding(vertical = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
@@ -184,7 +188,8 @@ private fun RowScope.BottomTab(
         Spacer(Modifier.height(4.dp))
         Text(
             stringResourceCompat(labelRes),
-            style = BType.micro.copy(fontSize = 9.sp),
+            style = BType.micro.copy(fontSize = 11.sp),
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
             color = if (active) colors.red else colors.muted,
         )
     }
@@ -208,8 +213,8 @@ fun BPrimaryButton(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(min = 46.dp)
-            .background(if (enabled) colors.red else colors.line, RoundedCornerShape(2.dp))
+            .heightIn(min = 48.dp)
+            .background(if (enabled) colors.red else colors.line, RoundedCornerShape(8.dp))
             .clickable(enabled = enabled, onClick = onClick)
             .padding(horizontal = BSpacing.lg, vertical = 13.dp),
         contentAlignment = Alignment.Center,
@@ -232,8 +237,8 @@ fun BSecondaryButton(
     val colors = LocalBColors.current
     Box(
         modifier = modifier
-            .heightIn(min = 44.dp)
-            .border(1.dp, if (enabled) colors.ink else colors.line, RoundedCornerShape(2.dp))
+            .heightIn(min = 48.dp)
+            .border(1.dp, if (enabled) colors.ink else colors.line, RoundedCornerShape(8.dp))
             .clickable(enabled = enabled, onClick = onClick)
             .padding(horizontal = BSpacing.lg, vertical = 11.dp),
         contentAlignment = Alignment.Center,
@@ -259,7 +264,7 @@ fun BTextButton(
         style = BType.small.copy(fontWeight = FontWeight.Medium),
         color = if (enabled) colors.blue else colors.muted,
         modifier = Modifier
-            .heightIn(min = 44.dp)
+            .heightIn(min = 48.dp)
             .then(modifier)
             .clickable(enabled = enabled, onClick = onClick)
             .padding(horizontal = 4.dp, vertical = 8.dp),
@@ -294,7 +299,7 @@ fun BTextField(
         visualTransformation = visualTransformation,
         keyboardOptions = keyboardOptions,
         textStyle = BType.body.copy(color = colors.ink),
-        shape = RoundedCornerShape(2.dp),
+        shape = RoundedCornerShape(8.dp),
         colors = OutlinedTextFieldDefaults.colors(
             focusedBorderColor = colors.ink,
             unfocusedBorderColor = colors.line,
@@ -349,15 +354,15 @@ fun BChip(
     val colors = LocalBColors.current
     Box(
         modifier = Modifier
-            .heightIn(min = 44.dp)
+            .heightIn(min = 48.dp)
             .border(
                 1.dp,
                 if (selected) colors.red else colors.line,
-                RoundedCornerShape(2.dp),
+                RoundedCornerShape(8.dp),
             )
             .background(
                 if (selected) colors.softRed else Color.Transparent,
-                RoundedCornerShape(2.dp),
+                RoundedCornerShape(8.dp),
             )
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
             .padding(horizontal = 9.dp, vertical = 5.dp),
@@ -385,7 +390,7 @@ fun BBadge(text: String, tone: BBadgeTone = BBadgeTone.NEUTRAL) {
         style = BType.micro.copy(fontWeight = FontWeight.SemiBold, letterSpacing = 0.4.sp),
         color = color,
         modifier = Modifier
-            .border(1.dp, color.copy(alpha = .45f), RoundedCornerShape(2.dp))
+            .border(1.dp, color.copy(alpha = .45f), RoundedCornerShape(8.dp))
             .padding(horizontal = 5.dp, vertical = 2.dp),
     )
 }
@@ -436,7 +441,7 @@ fun BRow(
             modifier = Modifier
                 .fillMaxWidth()
                 .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
-                .heightIn(min = 44.dp)
+                .heightIn(min = 48.dp)
                 .padding(vertical = BSpacing.md),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -521,7 +526,7 @@ fun BCollapsible(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(min = 44.dp)
+                .heightIn(min = 48.dp)
                 .clickable(onClick = onToggle)
                 .padding(vertical = BSpacing.md),
             verticalAlignment = Alignment.CenterVertically,
@@ -662,7 +667,7 @@ fun BSkeleton(modifier: Modifier = Modifier, lines: Int = 3) {
                 Modifier
                     .fillMaxWidth(if (index == lines - 1) .6f else 1f)
                     .height(12.dp)
-                    .background(colors.line.copy(alpha = alpha), RoundedCornerShape(2.dp))
+                    .background(colors.line.copy(alpha = alpha), RoundedCornerShape(8.dp))
             )
             Spacer(Modifier.height(BSpacing.sm))
         }
@@ -688,7 +693,7 @@ fun BConfirmDialog(
         containerColor = colors.surface,
         titleContentColor = colors.ink,
         textContentColor = colors.muted,
-        shape = RoundedCornerShape(2.dp),
+        shape = RoundedCornerShape(8.dp),
         title = { Text(title, style = BType.h2.copy(fontSize = 18.sp)) },
         text = { Text(message, style = BType.small) },
         confirmButton = {
@@ -729,7 +734,7 @@ fun BSheet(
                     .padding(top = BSpacing.sm)
                     .width(36.dp)
                     .height(3.dp)
-                    .background(colors.line, RoundedCornerShape(2.dp))
+                    .background(colors.line, RoundedCornerShape(8.dp))
             )
         },
     ) {
@@ -749,7 +754,7 @@ fun BCheckRow(checked: Boolean, text: String, onCheckedChange: (Boolean) -> Unit
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 44.dp)
+            .heightIn(min = 48.dp)
             .clickable { onCheckedChange(!checked) }
             .padding(vertical = BSpacing.sm),
         verticalAlignment = Alignment.CenterVertically,
@@ -758,8 +763,8 @@ fun BCheckRow(checked: Boolean, text: String, onCheckedChange: (Boolean) -> Unit
             modifier = Modifier
                 .padding(top = 1.dp)
                 .size(18.dp)
-                .border(1.dp, if (checked) colors.red else colors.line, RoundedCornerShape(2.dp))
-                .background(if (checked) colors.softRed else Color.Transparent, RoundedCornerShape(2.dp)),
+                .border(1.dp, if (checked) colors.red else colors.line, RoundedCornerShape(8.dp))
+                .background(if (checked) colors.softRed else Color.Transparent, RoundedCornerShape(8.dp)),
             contentAlignment = Alignment.Center,
         ) {
             if (checked) {

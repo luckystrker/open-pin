@@ -6,6 +6,7 @@
 #include "pinmap.h"
 
 #include "driver/gpio.h"
+#include "esp_rom_sys.h"
 #include "esp_log.h"
 
 static const char *TAG = "led";
@@ -37,8 +38,10 @@ static bool drive(bool on)
     if (gpio_set_level((gpio_num_t)PIN_LED, on ? 1 : 0) != ESP_OK) {
         return false;
     }
-    /* Readback: the output latch must match what we asked for. */
-    return gpio_get_level((gpio_num_t)PIN_LED) == (on ? 1 : 0);
+    /* Allow the NPN collector and the pull-up to settle. */
+    esp_rom_delay_us(50);
+    return gpio_get_level((gpio_num_t)PIN_LED) == (on ? 1 : 0) &&
+           gpio_get_level((gpio_num_t)PIN_LED_SENSE) == (on ? 0 : 1);
 }
 
 int led_init(void)
@@ -55,6 +58,10 @@ int led_init(void)
         ESP_LOGE(TAG, "gpio_config failed: %s", esp_err_to_name(err));
         return -1;
     }
+    cfg.pin_bit_mask = 1ULL << PIN_LED_SENSE;
+    cfg.mode = GPIO_MODE_INPUT;
+    cfg.pull_up_en = GPIO_PULLUP_ENABLE;
+    if (gpio_config(&cfg) != ESP_OK) return -1;
     s_ready = true;
     s_pattern = OP2_LED_OFF;
     s_solid = false;
@@ -69,6 +76,8 @@ int led_init(void)
 
 bool led_set_solid(void)
 {
+    /* Check both levels to detect a sense wire stuck low. */
+    if (!drive(false)) return false;
     s_pattern = OP2_LED_SOLID;
     s_solid = true;
     s_phase_ms = 0;
@@ -80,7 +89,8 @@ bool led_verify_solid(void)
     if (!s_solid) {
         return false;
     }
-    return gpio_get_level((gpio_num_t)PIN_LED) == 1;
+    return gpio_get_level((gpio_num_t)PIN_LED) == 1 &&
+           gpio_get_level((gpio_num_t)PIN_LED_SENSE) == 0;
 }
 
 void led_set_pattern(op2_led_pattern_t p)

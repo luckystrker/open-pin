@@ -155,11 +155,12 @@ static void start_capture(op2_sm_t *sm, bool command, uint32_t now_ms)
 
 static void end_capture(op2_sm_t *sm, bool timeout, uint32_t now_ms)
 {
-    enter(sm, OP2_SM_WAITING, now_ms);
+    /* An offline session has no phone pipeline to wait for. */
+    enter(sm, sm->capture_offline ? OP2_SM_IDLE : OP2_SM_WAITING, now_ms);
     sm->audio_end_reason = timeout ? "timeout" : "button";
     emit(sm, OP2_ACT_STOP_CAPTURE);
     emit(sm, timeout ? OP2_ACT_SEND_AUDIO_END_TIMEOUT : OP2_ACT_SEND_AUDIO_END_BUTTON);
-    emit(sm, OP2_ACT_LED_SLOW);
+    emit(sm, sm->capture_offline ? OP2_ACT_LED_OFF : OP2_ACT_LED_SLOW);
 }
 
 static void try_recover(op2_sm_t *sm, uint32_t now_ms)
@@ -265,6 +266,10 @@ void op2_sm_handle(op2_sm_t *sm, op2_sm_event_t ev, uint32_t now_ms)
 
     case OP2_EV_LINK_DOWN:
         sm->link_up = false;
+        if (sm->state == OP2_SM_WAITING || sm->state == OP2_SM_SYNCING) {
+            cancel_activity(sm, now_ms);
+            break;
+        }
         if (op2_sm_is_capturing(sm)) {
             if (sm->buffer_ok) {
                 sm->capture_offline = true;   /* keep recording, sync later */
@@ -292,7 +297,7 @@ void op2_sm_handle(op2_sm_t *sm, op2_sm_event_t ev, uint32_t now_ms)
         break;
 
     case OP2_EV_TTS_START:
-        if (sm->state == OP2_SM_WAITING) {
+        if (sm->state == OP2_SM_WAITING || (sm->state == OP2_SM_IDLE && sm->battery_ok)) {
             enter(sm, OP2_SM_PLAYING, now_ms);
             emit(sm, OP2_ACT_START_PLAYBACK);
             emit(sm, OP2_ACT_LED_SLOW);   /* never solid while playing */
@@ -315,7 +320,10 @@ void op2_sm_handle(op2_sm_t *sm, op2_sm_event_t ev, uint32_t now_ms)
 
     case OP2_EV_TTS_END:
     case OP2_EV_PLAYBACK_STOP:
-        if (sm->state == OP2_SM_PLAYING) {
+        if (sm->state == OP2_SM_WAITING) {
+            enter(sm, OP2_SM_IDLE, now_ms);
+            emit(sm, OP2_ACT_LED_OFF);
+        } else if (sm->state == OP2_SM_PLAYING) {
             enter(sm, OP2_SM_IDLE, now_ms);
             emit(sm, OP2_ACT_STOP_PLAYBACK);
             emit(sm, OP2_ACT_LED_OFF);
@@ -395,6 +403,8 @@ void op2_sm_handle(op2_sm_t *sm, op2_sm_event_t ev, uint32_t now_ms)
 
     case OP2_EV_BATTERY_REFUSE:
         sm->battery_ok = false;
+        if (sm->state == OP2_SM_PLAYING) emit(sm, OP2_ACT_STOP_PLAYBACK);
+        stop_prompt(sm);
         abort_capture(sm);
         enter_error(sm, now_ms);
         emit(sm, OP2_ACT_SPOKEN_ERROR);

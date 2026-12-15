@@ -32,31 +32,35 @@ BOARD_LABELS = {1: "D0", 2: "D1", 3: "D2", 4: "D3", 5: "D4", 6: "D5",
 NETS = [
     ("INMP441", "SCK", "PIN_MIC_SCK", "I2S0 BCLK", "signal"),
     ("INMP441", "WS", "PIN_MIC_WS", "I2S0 LRCL", "signal"),
-    ("INMP441", "SD", "PIN_MIC_SD", "I2S0 data", "signal"),
-    ("INMP441", "VDD", "3V3", "3.3 V rail", "power"),
+    ("INMP441", "SD", "PIN_MIC_SD", "I2S0 data, 100k to GND", "signal"),
+    ("INMP441", "VDD", "3V3", "3.3 V, 100nF to GND", "power"),
     ("INMP441", "GND", "GND", "ground", "ground"),
     ("INMP441", "L/R", "GND", "left slot select", "ground"),
     ("MAX98357A", "BCLK", "PIN_AMP_BCLK", "I2S1 BCLK", "signal"),
     ("MAX98357A", "LRC", "PIN_AMP_LRC", "I2S1 LRCL", "signal"),
     ("MAX98357A", "DIN", "PIN_AMP_DIN", "I2S1 data", "signal"),
     ("MAX98357A", "VIN", "SW_BAT", "switched battery", "power"),
+    ("MAX98357A", "SD_MODE", "left slot", "see breakout datasheet", "signal"),
     ("MAX98357A", "GND", "GND", "ground", "ground"),
     ("SPEAKER", "+", "AMP_OUT_P", "speaker drive", "signal"),
     ("SPEAKER", "-", "AMP_OUT_N", "speaker return", "signal"),
-    ("CELL", "+", "SW", "cell positive", "power"),
+    ("CELL", "+", "SWITCH COM", "cell positive", "power"),
     ("CELL", "-", "GND", "cell negative", "ground"),
     ("SWITCH", "COM", "CELL+", "cell positive", "power"),
     ("SWITCH", "NO", "SW_BAT", "switched battery", "power"),
     ("BUTTON", "A", "PIN_BUTTON", "active low", "signal"),
     ("BUTTON", "B", "GND", "ground", "ground"),
     ("LED", "A", "R330", "anode via 330 ohm", "signal"),
-    ("LED", "K", "GND", "cathode", "ground"),
+    ("LED", "K", "Q1 base", "current sense", "signal"),
+    ("Q1 NPN", "B", "LED K", "also 10k to GND", "signal"),
+    ("Q1 NPN", "C", "PIN_LED_SENSE", "internal pull-up", "signal"),
+    ("Q1 NPN", "E", "GND", "emitter", "ground"),
     ("R330", "2", "PIN_LED", "LED drive", "signal"),
-    ("DIVIDER", "R1 top", "SW_BAT", "switched battery", "power"),
-    ("DIVIDER", "node", "PIN_BAT_ADC", "half cell voltage", "signal"),
-    ("DIVIDER", "R1 bottom", "GND", "ground", "ground"),
-    ("JST-PH", "1", "CELL+", "cell lead", "power"),
-    ("JST-PH", "2", "GND", "cell lead", "ground"),
+    ("DIVIDER", "R1 top", "SW_BAT", "R1 = R2 = 100k", "power"),
+    ("DIVIDER", "node", "PIN_BAT_ADC", "R1 / R2, 100nF to GND", "signal"),
+    ("DIVIDER", "R2 bottom", "GND", "ground", "ground"),
+    ("JST-PH", "check +", "CELL+", "cell lead", "power"),
+    ("JST-PH", "check -", "GND", "cell lead", "ground"),
     ("BOARD", "BAT+", "SW_BAT", "board battery pad", "power"),
     ("BOARD", "BAT-", "GND", "board battery pad", "ground"),
 ]
@@ -86,13 +90,15 @@ def assert_matches(pins: dict[str, tuple[int, str]]) -> list[str]:
     problems: list[str] = []
     used = {net[2] for net in NETS if net[2] and net[2].startswith("PIN_")}
     declared = set(pins)
+    if len({gpio for gpio, _ in pins.values()}) != len(pins):
+        problems.append("GPIO collision in pinmap.h")
     for name in sorted(declared - used):
         problems.append(f"{name} is in pinmap.h but not in the diagram")
     for name in sorted(used - declared):
         problems.append(f"{name} is in the diagram but not in pinmap.h")
     for name, (gpio, label) in sorted(pins.items()):
         want = BOARD_LABELS.get(gpio)
-        if label and want and label != want:
+        if label != want:
             problems.append(
                 f"{name}: header says {label}, the board table says {want}"
             )
@@ -104,7 +110,7 @@ def assert_matches(pins: dict[str, tuple[int, str]]) -> list[str]:
 def build_modules() -> list[tuple[str, list[tuple[str, str, str]]]]:
     """(module, [(pin, net, destination)]) in drawing order."""
     order = ["BOARD", "INMP441", "MAX98357A", "SPEAKER", "CELL", "SWITCH",
-             "BUTTON", "LED", "R330", "DIVIDER", "JST-PH"]
+             "BUTTON", "LED", "R330", "Q1 NPN", "DIVIDER", "JST-PH"]
     rows: dict[str, list[tuple[str, str, str]]] = {m: [] for m in order}
     for mod, pin, board, sig, _kind in NETS:
         dest = board
@@ -113,14 +119,14 @@ def build_modules() -> list[tuple[str, list[tuple[str, str, str]]]]:
 
 
 def render(pins: dict[str, tuple[int, str]], out: str) -> None:
-    width, height = 2200, 1760
+    width, height = 2200, 1680
     img = Image.new("RGB", (width, height), (250, 250, 250))
     d = ImageDraw.Draw(img)
     try:
-        title = ImageFont.truetype("arialbd.ttf", 34)
-        head = ImageFont.truetype("arialbd.ttf", 22)
-        body = ImageFont.truetype("arial.ttf", 19)
-        small = ImageFont.truetype("arial.ttf", 16)
+        title = ImageFont.truetype("FreeSansBold.ttf", 34)
+        head = ImageFont.truetype("FreeSansBold.ttf", 22)
+        body = ImageFont.truetype("FreeSans.ttf", 19)
+        small = ImageFont.truetype("FreeSans.ttf", 16)
     except OSError:
         title = head = body = small = ImageFont.load_default()
 
@@ -158,9 +164,9 @@ def render(pins: dict[str, tuple[int, str]], out: str) -> None:
     # ---- module grid
     modules = build_modules()
     columns = [
-        ["BOARD", "CELL", "SWITCH"],
+        ["BOARD", "CELL", "SWITCH", "JST-PH", "DIVIDER"],
         ["INMP441", "MAX98357A", "SPEAKER"],
-        ["BUTTON", "LED", "R330", "DIVIDER", "JST-PH"],
+        ["BUTTON", "LED", "R330", "Q1 NPN"],
     ]
     by_name = dict(modules)
     col_x = [40, 780, 1520]
@@ -187,7 +193,7 @@ def render(pins: dict[str, tuple[int, str]], out: str) -> None:
             y += h + 22
 
     # ---- pin map table
-    px, py = 40, 1180
+    px, py = 40, 1260
     d.text((px, py), "Pin map, asserted against pinmap.h", fill=(20, 20, 20),
            font=head)
     py += 36

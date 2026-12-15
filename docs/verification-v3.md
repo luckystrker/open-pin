@@ -1,3 +1,5 @@
+> Historical reference. For version 0.4.0 see the [current build guide](../handbook/build-guide.md).
+
 # open-pin app v3 verification
 
 Date: 2026-12-10 · Build: `0.3.0` (versionCode 3) · Emulator: `openpin`, API 34,

@@ -54,6 +54,7 @@ val DarkBColors = BColors(
     blue = Color(0xFF7C9AFF),
     softRed = Color(0xFF2A1715),
     onRed = Color(0xFF101417),
+    onInk = Color(0xFF101417),
     isDark = true,
 )
 

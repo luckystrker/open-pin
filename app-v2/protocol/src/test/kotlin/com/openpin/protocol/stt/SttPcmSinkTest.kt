@@ -75,6 +75,31 @@ class SttPcmSinkTest {
         assertTrue(results.isEmpty())
     }
 
+    @Test fun disabledProviderReceivesNoAudio() = runTest {
+        val adapter = Adapter()
+        val sink = SttPcmSink(adapter, backgroundScope, { error("unexpected text") },
+            { throw it }, canTranscribe = { false })
+        sink.onSessionStart("private")
+        sink.onPcm(byteArrayOf(1))
+        sink.onSessionEnd("private", "button", false)
+        testScheduler.advanceTimeBy(1000)
+        assertTrue(adapter.calls.isEmpty())
+    }
+
+    @Test fun incompleteCommandsAreNeverRouted() = runTest {
+        val results = mutableListOf<PcmTranscript>()
+        val sink = SttPcmSink(Adapter(), backgroundScope, { results += it }, { throw it })
+        for (reason in listOf("disconnected", "error", "timeout", "gap", "offline", "button")) {
+            sink.onSessionStart(reason, "command", "button")
+            sink.onPcm(byteArrayOf(1))
+            if (reason == "gap") sink.onGap(1)
+            sink.onSessionEnd(reason, if (reason in listOf("gap", "offline")) "button" else reason,
+                reason == "offline")
+        }
+        testScheduler.advanceTimeBy(2000)
+        assertEquals("button", results.single().sessionId)
+    }
+
     @Test fun failedAudioIsReportedAndNextCaptureCanStart() = runTest {
         val adapter = Adapter().apply { failSend = true }
         val results = mutableListOf<PcmTranscript>()

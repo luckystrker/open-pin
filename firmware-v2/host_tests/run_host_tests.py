@@ -19,6 +19,8 @@ Without OPENPIN_CC the compiler is resolved as cc, then gcc, then clang, then
 Usage: python firmware-v2/host_tests/run_host_tests.py
 """
 import os
+import hashlib
+from pathlib import Path
 import shlex
 import shutil
 import subprocess
@@ -85,7 +87,11 @@ def main() -> int:
         os.path.join(CORE, "op2_core.c"),
         os.path.join(cjson, "cJSON.c"),
     ]
+    # Invalidate cached driver objects as well as core objects on ABI changes.
+    headers = sorted(Path(CORE).glob("*.h"))
+    abi = hashlib.sha256(b"".join(p.read_bytes() for p in headers)).hexdigest()[:16]
     cmd = compiler() + [
+        f"-DOPENPIN_CORE_ABI=0x{abi}ULL",
         "-O1", "-std=c11", "-Wall", "-Wextra", "-Wno-unused-parameter",
         "-I", CORE, "-I", cjson, "-o", exe,
     ] + srcs

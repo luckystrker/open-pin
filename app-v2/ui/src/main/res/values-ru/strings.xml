@@ -196,7 +196,7 @@
     <string name="pin_mtu_value">MTU %1$d</string>
     <string name="pin_connect">Подключить</string>
     <string name="pin_pair">Подключить пин</string>
-    <string name="pin_pair_hint">Зажмите кнопку пина до мигания LED, затем сканируйте.</string>
+    <string name="pin_pair_hint">Удерживайте кнопку 5 секунд. Когда индикатор замигает, отпустите её и выберите пин в течение минуты.</string>
     <string name="pin_sync">Офлайн-записи</string>
     <string name="pin_disconnect">Отключить</string>
     <string name="pin_provision_token">Выдать токен</string>
@@ -226,7 +226,7 @@
     <string name="pair_title">Подключение пина</string>
     <string name="pair_scanning">Сканируем…</string>
     <string name="pair_nearby">Пины рядом</string>
-    <string name="pair_hint">Зажмите кнопку пина до мигания LED и выберите пин.</string>
+    <string name="pair_hint">Удерживайте кнопку 5 секунд. Когда индикатор замигает, отпустите её и выберите пин в течение минуты.</string>
     <string name="pair_allow">Разрешить Bluetooth</string>
     <string name="pair_permission_title">Нужно разрешение Bluetooth</string>
     <string name="pair_permission_body">Приложение ищет только устройства open-pin. Ничего не подключается без вашего нажатия.</string>
@@ -240,12 +240,12 @@
     <string name="pair_unnamed">Пин без имени</string>
     <string name="pair_bonded">сопряжён</string>
     <string name="pair_unbonded">не сопряжён</string>
-    <string name="pair_connected_body">Пин готов. Выдайте токен, чтобы завершить подключение.</string>
+    <string name="pair_connected_body">Нажмите кнопку на пине для записи. Ещё одно нажатие остановит запись.</string>
     <string name="pair_done">Готово</string>
 
     <!-- sync -->
     <string name="sync_title">Офлайн-записи</string>
-    <string name="sync_intro">Записи без телефона ждут на пине. После скачивания они остаются навсегда.</string>
+    <string name="sync_intro">После сохранения телефон запрашивает удаление записи с пина.</string>
     <string name="sync_refresh">Обновить</string>
     <string name="sync_empty_title">На пине ничего не ждёт</string>
     <string name="sync_empty_body">Офлайн-записи появятся здесь, когда пину будет что передать.</string>
@@ -263,16 +263,16 @@
     <!-- settings -->
     <string name="settings_title">Настройки</string>
     <string name="settings_provider">AI-провайдер</string>
-    <string name="settings_provider_hint">OpenAI-совместимый endpoint. Ключ шифруется Android Keystore и никогда не уходит на пин.</string>
+    <string name="settings_provider_hint">После настройки провайдера звук отправляется ему для расшифровки. Автоанализ включается отдельно.</string>
     <string name="settings_base_url">Base URL</string>
     <string name="settings_api_key">API-ключ</string>
     <string name="settings_api_key_keep">Оставьте пустым, чтобы сохранить %1$s</string>
     <string name="settings_chat_model">Модель чата</string>
-    <string name="settings_stt_model">Модель распознавания</string>
+    <string name="settings_stt_model">Распознавание</string>
     <string name="settings_stt_mode">Распознавание речи</string>
     <string name="settings_stt_batch">После записи</string>
     <string name="settings_stt_streaming">Стриминг: живые субтитры</string>
-    <string name="settings_tts_model">Модель озвучки</string>
+    <string name="settings_tts_model">Синтез речи</string>
     <string name="settings_tts_voice">Голос</string>
     <string name="settings_url_error">Укажите http(s) URL.</string>
     <string name="settings_http_warning">HTTP не шифруется. Используйте только в доверенной локальной сети.</string>
@@ -299,7 +299,7 @@
 
     <!-- consent and confirmation -->
     <string name="consent_title">Разрешить провайдеру пересказывать записи?</string>
-    <string name="consent_body">Транскрипты записей отправляются в настроенный AI-провайдер для карточек, задач, памяти и итогов дня. Аудио остаётся на телефоне. Это можно выключить в настройках; ручной анализ работает всегда.</string>
+    <string name="consent_body">Автоанализ отправляет расшифровки провайдеру для создания карточек, задач и итогов дня. Для распознавания речи звук отправляется отдельно, даже если отключить автоанализ.</string>
     <string name="consent_enable">Включить автоанализ</string>
     <string name="consent_not_now">Не сейчас</string>
     <string name="confirm_title">Подтвердить команду?</string>
@@ -495,17 +495,17 @@
 
     <!-- welcome -->
     <string name="welcome_kicker">Локальный голосовой архив</string>
-    <string name="welcome_title">Ваши разговоры остаются с вами.</string>
-    <string name="welcome_body">open-pin записывает только когда вы нажимаете кнопку пина. Телефон хранит транскрипт, карточки, задачи и память.</string>
-    <string name="welcome_step1_title">Нажмите пин</string>
-    <string name="welcome_step1_body">Короткое нажатие — диктовка. Длинное — команда агенту. Телефон никогда не включает микрофон.</string>
-    <string name="welcome_step2_title">Телефон записывает</string>
-    <string name="welcome_step2_body">Речь становится транскриптом и карточкой с решениями, задачами и предложенной памятью. Читает ваш провайдер.</string>
-    <string name="welcome_step3_title">Спрашивайте когда угодно</string>
-    <string name="welcome_step3_body">Ищите по архиву или задавайте вопрос. Каждый ответ ссылается на запись, откуда он взят.</string>
-    <string name="welcome_privacy">Запись начинается только с пина. Аудио хранится в приватном хранилище приложения. Транскрипты уходят только настроенному провайдеру.</string>
+    <string name="welcome_title">Ваш голосовой архив</string>
+    <string name="welcome_body">Пин записывает голос, даже когда телефона нет рядом.</string>
+    <string name="welcome_step1_title">Нажмите для записи</string>
+    <string name="welcome_step1_body">Нажмите ещё раз, чтобы остановить запись. Для команды удерживайте кнопку 2 секунды, отпустите и говорите.</string>
+    <string name="welcome_step2_title">Перенесите записи на телефон</string>
+    <string name="welcome_step2_body">Скачайте автономные записи во вкладке «Пин». Для расшифровки подключите сервис распознавания речи.</string>
+    <string name="welcome_step3_title">Найдите нужную деталь</string>
+    <string name="welcome_step3_body">Переслушайте запись, найдите фразу в тексте или задайте вопрос о разговоре.</string>
+    <string name="welcome_privacy">Перед записью получите согласие собеседников. При включённых облачных функциях провайдер может получать звук и текст.</string>
     <string name="welcome_connect">Подключить пин</string>
-    <string name="welcome_skip">У меня уже есть пин</string>
+    <string name="welcome_skip">Открыть без подключения</string>
 
     <!-- agents and commands -->
     <string name="agents_title">Агенты и команды</string>
@@ -646,4 +646,15 @@
         <item quantity="many">%d памятей</item>
         <item quantity="other">%d памяти</item>
     </plurals>
+    <string name="home_first_title">Первая запись</string>
+    <string name="pair_degraded_body">Связь медленная. Записывайте на пин и скачайте записи позже.</string>
+    <string name="pin_storage">Память пина занята на %1$d%%</string>
+    <string name="sync_link">Подключите пин для просмотра записей</string>
+    <string name="sync_loading">Проверяем память пина…</string>
+    <string name="sync_timeout">Передача прервалась. Обновите список для повтора.</string>
+    <string name="settings_key_required">Введите ключ для этого провайдера. Старый ключ привязан к прежнему адресу.</string>
+    <string name="settings_save_failed">Не удалось сохранить настройки. Завершите запись и повторите попытку.</string>
+    <string name="pair_failed">Проверьте доступ к Bluetooth и повторите подключение.</string>
+    <string name="pair_key_mismatch">Ключ пина не совпал. Используйте прежний телефон или выполните сброс по инструкции по сборке.</string>
+    <string name="action_pause">Пауза</string>
 </resources>

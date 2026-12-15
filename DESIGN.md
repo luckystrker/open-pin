@@ -35,6 +35,7 @@ Defined in `ui/.../compose/design/BTheme.kt`.
 | `red` | `#D32A22` | `#FF5A4E` | live, primary, active tab |
 | `blue` | `#2451D6` | `#7C9AFF` | links, secondary action |
 | `softRed` | `#FFF1EF` | `#2A1715` | selected chips, error banner |
+| `onInk` | `#FFFFFF` | `#101417` | inverted text and playback icons |
 | `onRed` | `#FFFFFF` | `#101417` | text on red |
 
 Contrast, measured with the WCAG 2.1 formula:
@@ -93,8 +94,8 @@ top radius. Dividers are exactly 1 dp. Touch targets are at least 44 dp.
 - **Row** — title, optional summary, optional meta and badge; the whole row is
   tappable, and a chevron or trailing switch carries the affordance.
 - **Section header** — 15 sp semibold title with an optional text action.
-- **Primary button** — red, square, 46 dp; **secondary** — ink outline, 44 dp.
-- **Chip** — square 44 dp target, selected state uses soft red and red text.
+- **Primary button** — red with an 8 dp radius. The secondary button uses an ink outline. Both have a 48 dp minimum touch target.
+- **Chip** — 48 dp minimum height, selected state uses soft red and red text.
 - **Badge** — uppercase micro label in a thin coloured rule.
 - **Code row** — mono value plus a 44 dp copy action.
 - **Empty state** — 18 sp title, one teaching sentence, optional single action.

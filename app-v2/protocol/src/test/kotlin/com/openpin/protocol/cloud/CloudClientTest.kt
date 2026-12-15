@@ -107,6 +107,15 @@ class CloudClientTest {
     }
 
     @Test
+    fun pinSpeechPreservesDurationAndSignedSamples() {
+        val input = byteArrayOf(0, -128, 0, 0, -1, 127)
+        val out = TtsDownlink.from24kHz(input)
+        assertEquals(4, out.size)
+        assertEquals(-21845, java.nio.ByteBuffer.wrap(out).order(java.nio.ByteOrder.LITTLE_ENDIAN).short.toInt())
+        assertEquals(32000, TtsDownlink.from24kHz(ByteArray(48000)).size)
+    }
+
+    @Test
     fun speechAsksForRawPcm() = runTest {
         val http = FakeHttp { HttpResponse(200, ByteArray(1000) { 7 }) }
         val pcm = client(http).speech("hello")

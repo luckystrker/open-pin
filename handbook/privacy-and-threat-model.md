@@ -5,13 +5,16 @@ is not, and where the limits are.
 
 ## 1. What the device does
 
-- The pin has no microphone permission to grant and no network of its own. It
-  captures audio only while its button has been pressed and it has told the
-  phone a session started.
-- A hardware LED is driven solid before the microphone starts and is
-  re-verified for every captured chunk. If the LED cannot be verified the
-  capture is aborted and the pin sends an end-of-session message. A capture
-  never stops silently, and it never runs with the LED off.
+- Only a physical press starts capture. Offline audio can be recorded
+  without a connected phone.
+- Firmware checks the LED drive and the D7 current-sense response before
+  capture and during each chunk. An open circuit stops capture. This does
+  not detect a covered lens or a short across the LED. Check it visually.
+- A ten-second button reset clears pairing and settings. It leaves local
+  audio intact. A newly paired phone may retrieve it. Before transferring
+  ownership, back up recordings, erase the entire flash and reflash the board.
+  Deleting a session invalidates its header. Payload sectors can persist
+  until overwritten.
 - The archive lives on the phone in app-private storage. Nothing is uploaded
   anywhere unless you configure a provider, and there is no cloud sync of the
   archive.
@@ -21,8 +24,8 @@ is not, and where the limits are.
 
 | Boundary | Protection |
 |---|---|
-| Pin to phone | Bluetooth LE secure connections with bonding, link encryption, an app-level 32-byte token written over the encrypted link, and a pairing window that only opens while the button is held |
-| Phone to provider | HTTPS; the key is held in Android Keystore-backed storage and is resolved only when a call is made |
+| Pin to phone | Bluetooth LE secure connections with bonding, link encryption, an app-level 32-byte token written over the encrypted link, and a 60-second pairing window after releasing a 5–10 second hold |
+| Phone to provider | Use HTTPS. HTTP is also accepted and exposes audio and credentials. The key is held in Android Keystore-backed storage and is resolved only when a call is made |
 | Phone to your agents | The gateway rules in [app setup](app-setup.md): allowlist, confirmation, dry-run, rate limit, no automatic retries, redacted audit |
 | Archive at rest | Application sandbox on the phone; no cloud copy |
 

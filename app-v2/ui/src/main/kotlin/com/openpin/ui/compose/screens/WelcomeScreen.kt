@@ -117,6 +117,7 @@ fun WelcomeScreen(
         )
         Spacer(Modifier.height(BSpacing.xxl))
 
+        PinIllustration()
         WelcomeStep(
             number = "01",
             title = stringResource(R.string.welcome_step1_title),
@@ -173,6 +174,15 @@ fun WelcomeScreen(
         }
         Spacer(Modifier.height(BSpacing.xxl))
     }
+}
+
+@Composable
+internal fun PinIllustration() {
+    androidx.compose.foundation.Image(
+        painter = androidx.compose.ui.res.painterResource(R.drawable.pin_v3),
+        contentDescription = null,
+        modifier = Modifier.fillMaxWidth().height(158.dp).padding(bottom = BSpacing.sm),
+    )
 }
 
 @Composable

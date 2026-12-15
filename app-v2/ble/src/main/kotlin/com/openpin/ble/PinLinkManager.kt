@@ -7,6 +7,7 @@ import com.openpin.protocol.Op2Status
 import com.openpin.protocol.Op2Sync
 import com.openpin.protocol.Op2Token
 import com.openpin.protocol.PinGattClient
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -25,6 +26,7 @@ object PinLinkManager {
 
     private var client: PinGattClient? = null
     private var transport: GattTransport? = null
+    private var provisioning = false
     private var tokenStore: TokenStore? = null
 
     /** The cloud, gateway, speech-to-text and sync services. */
@@ -65,24 +67,31 @@ object PinLinkManager {
         val c = PinGattClient(t, { store.load() }, sink = hubServices.pcmSink)
         c.listener = object : PinGattClient.Listener {
             override fun onSnapshot(s: PinGattClient.Snapshot) {
+                if (s.authed || s.phase == PinGattClient.Phase.CONNECTING) provisioning = false
+                if (s.phase == PinGattClient.Phase.DISCONNECTED || s.phase == PinGattClient.Phase.CONNECTING) {
+                    _status.value = null
+                    _deviceInfo.value = null
+                    _battery.value = -1
+                }
                 _snapshot.value = s
                 if (s.phase == PinGattClient.Phase.DISCONNECTED) {
                     // a link drop cancels a voice confirmation; it is never
                     // dispatched automatically on reconnect
-                    hubServices.gateway.onLinkDropped()
-                    hubServices.sync.onDisconnect()
+                    hubServices.scope.launch { hubServices.gateway.onLinkDropped() }
+                    hubServices.syncDisconnected()
                 }
             }
 
             override fun onStatus(status: Op2Status.Status) {
                 _status.value = status
+                _battery.value = status.batteryPct
             }
 
             override fun onEnvelope(envelope: Op2Envelope.Envelope) {
                 _envelopes.tryEmit(envelope)
                 when (envelope.type) {
                     Op2Envelope.Type.OFFLINE_LIST -> {
-                        hubServices.sync.onListReply(envelope)
+                        hubServices.receiveSync { onListReply(envelope) }
                         DemoMode.onOfflineList(hubServices)
                     }
                     Op2Envelope.Type.COMMAND_CONFIRM -> hubServices.onDeviceConfirm(
@@ -97,7 +106,7 @@ object PinLinkManager {
             }
 
             override fun onSyncNotification(data: ByteArray) {
-                hubServices.sync.onBulkFrame(data)
+                hubServices.receiveSync { onBulkFrame(data) }
             }
 
             override fun onDeviceInfo(
@@ -109,10 +118,11 @@ object PinLinkManager {
             }
 
             override fun onBatteryLevel(percent: Int) {
-                _battery.value = percent
+                if (_status.value == null) _battery.value = percent
             }
 
             override fun onError(code: String, message: String) {
+                if (code == "TOKEN_REQUIRED" && !provisioning && provisionToken() != null) return
                 _errors.tryEmit(code to message)
             }
         }
@@ -125,7 +135,7 @@ object PinLinkManager {
     }
 
     fun disconnect() {
-        client?.disconnect()
+        if (_snapshot.value.phase != PinGattClient.Phase.DISCONNECTED) client?.disconnect()
     }
 
     fun sendControl(json: String): Boolean = client?.sendControl(json) ?: false
@@ -156,11 +166,15 @@ object PinLinkManager {
     /** Provision a fresh token: store it, write it to AA06 and re-authenticate. */
     fun provisionToken(): ByteArray? {
         val store = tokenStore ?: return null
-        val token = ByteArray(Op2Token.BYTES).also { java.security.SecureRandom().nextBytes(it) }
-        store.store(token)
-        client?.writeToken(token)
-        client?.sendControl(Op2Envelope.hello(token, deviceId = "android"))
-        return token
+        if (provisioning || snapshot.value.phase != PinGattClient.Phase.AUTHENTICATING) return null
+        val token = runCatching {
+            store.load() ?: ByteArray(Op2Token.BYTES).also {
+                java.security.SecureRandom().nextBytes(it)
+                store.store(it)
+            }
+        }.getOrNull() ?: return null
+        provisioning = client?.writeToken(token) == true
+        return token.takeIf { provisioning }
     }
 
     fun hasToken(): Boolean = tokenStore?.hasToken() ?: false

@@ -112,6 +112,28 @@ class SyncConsumerTest {
     ) = Triple(SyncConsumer(link, store, listener), store, link)
 
     @Test
+    fun wholeWindowsContinueAndReopenAfterArchiveFailure() {
+        val store = InMemorySyncStore()
+        val link = RecordingSyncLink()
+        val c = SyncConsumer(link, store, object : SyncListener {
+            override fun onSynced(sessionId: String) = error("disk full")
+        })
+        val body = payload(218 * 40)
+        store.save(session(body.size.toLong(), Op2Sync.crc32(body)))
+        assertTrue(c.startSession(sid))
+        repeat(40) { n ->
+            val start = n * 218
+            c.onBulkFrame(frame(start.toLong(), body.copyOfRange(start, start + 218)))
+        }
+        assertEquals((0L..32L step 8).map { it * 218 }, link.resumes.map { it.second })
+        assertTrue(link.control.isEmpty())
+        assertFalse(store.load(sid)!!.synced)
+        assertTrue(SyncConsumer(link, store, RecordingSyncListener()).resume())
+        assertEquals("delete_session", link.lastControlType())
+        assertEquals(5, link.resumes.size)
+    }
+
+    @Test
     fun listPagingRequestsTheNextPage() {
         val (c, store, link) = consumer()
         c.requestList()

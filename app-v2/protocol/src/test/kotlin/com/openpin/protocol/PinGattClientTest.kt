@@ -96,7 +96,7 @@ class PinGattClientTest {
 
     private fun statusBytes(
         state: Int = Op2Status.State.IDLE.code,
-        flags: Int = Op2Status.FLAG_BONDED,
+        flags: Int = Op2Status.FLAG_BONDED or Op2Status.FLAG_AUTHED,
     ) = Op2Status.pack(
         Op2Status.Status(
             state = Op2Status.State.fromCode(state),
@@ -124,6 +124,33 @@ class PinGattClientTest {
     }
 
     @Test
+    fun gattQueueSerializesReadsAndWritesAndDropsStaleWork() {
+        val q = GattQueue()
+        val events = mutableListOf<Int>()
+        for (i in 1..4) assertTrue(q.submit({ events.add(i); i != 2 }, { events.add(-i) }))
+        assertEquals(listOf(1), events)
+        q.completed()
+        assertEquals(listOf(1, 2, -2, 3), events)
+        q.clear()
+        q.completed()
+        assertEquals(listOf(1, 2, -2, 3), events)
+        assertFalse(q.submit({ false }, {}))
+    }
+
+    @Test
+    fun bondAndStaleStatusDoNotAuthenticate() {
+        val t = FakeGattTransport()
+        val c = PinGattClient(t, { token() })
+        bringUp(t, c)
+        t.deliverNotify(Op2Uuids.STATUS, statusBytes(flags = Op2Status.FLAG_BONDED))
+        assertFalse(c.snapshot().authed)
+        t.deliverNotify(Op2Uuids.CONTROL, """{"v":2,"type":"error","code":"BAD_TOKEN","message":"wrong"}""".toByteArray())
+        t.deliverNotify(Op2Uuids.STATUS, statusBytes())
+        assertEquals(PinGattClient.Phase.FAILED, c.snapshot().phase)
+        assertFalse(c.snapshot().authed)
+    }
+
+    @Test
     fun fullBringUpReachesReady() {
         val transport = FakeGattTransport()
         val listener = RecordingListener()
@@ -133,10 +160,8 @@ class PinGattClientTest {
         bringUp(transport, client)
 
         assertEquals(PinGattClient.Phase.AUTHENTICATING, client.snapshot().phase)
-        // the token goes to AA06 before hello
-        val tokenWrite = transport.writes.firstOrNull { it.first == Op2Uuids.TOKEN }
-        assertNotNull(tokenWrite)
-        assertTrue(token().contentEquals(tokenWrite!!.second))
+        // A reconnect must never replace a pin's secret before authentication.
+        assertFalse(transport.writes.any { it.first == Op2Uuids.TOKEN })
         val hello = transport.lastControl()
         assertNotNull(hello)
         assertEquals(Op2Envelope.Type.HELLO, hello!!.type)
@@ -177,7 +202,7 @@ class PinGattClientTest {
         transport.deliverMtu(247)
         transport.deliverPhy(GattPhy.LE_2M, GattPhy.LE_2M)
         val descriptors = transport.descriptors.size
-        assertEquals(5, descriptors)
+        assertEquals(1, descriptors)
         // a real stack may deliver the same result twice
         transport.deliverMtu(247)
         transport.deliverPhy(GattPhy.LE_2M, GattPhy.LE_2M)

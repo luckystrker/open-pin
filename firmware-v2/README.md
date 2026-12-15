@@ -203,7 +203,7 @@ peer that has enabled them.
   is closed is deleted and the connection is dropped.
 - The 32-byte app token is written on `AA06` over the encrypted link and is
   required in `hello`.
-- A 10-second hold clears the bonds and the NVS namespace.
+- A 10-second hold clears bonds and settings. Offline audio remains accessible after pairing again.
 
 ## Hardware
 
@@ -212,16 +212,15 @@ peer that has enabled them.
 | Mic SCK / WS / SD (I2S0 RX) | 4 / 5 / 6 |
 | Amp BCLK / LRC / DIN (I2S1 TX) | 7 / 8 / 9 |
 | Button | 2 |
-| Privacy LED | 43 |
+| Privacy LED drive and Q1 collector feedback | 43 and 44 |
 | Battery ADC (100k/100k divider) | 1 |
 
-The console runs on USB-CDC, which is what frees GPIO43 for the LED.
+The console runs on USB Serial/JTAG, which is what frees GPIO43 for the LED.
 
 ## Privacy invariant
 
 The LED must be solid before the microphone starts, and it is re-verified for
-every captured chunk. A failed readback aborts the capture and the pin sends
-`audio_end` — a capture never stops silently.
+every captured chunk via Q1. This checks electrical continuity. Inspect the LED visually before use.
 
 ## Contract errata and deviations
 

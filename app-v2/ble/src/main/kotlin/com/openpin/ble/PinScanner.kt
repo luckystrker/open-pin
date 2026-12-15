@@ -30,29 +30,29 @@ class PinScanner(private val context: Context) {
 
     private var callback: ScanCallback? = null
 
-    val isBluetoothEnabled: Boolean get() = adapter?.isEnabled == true
+    val isBluetoothEnabled: Boolean get() = runCatching { adapter?.isEnabled == true }.getOrDefault(false)
 
     fun start(onResult: (DiscoveredPin) -> Unit, onError: (Int) -> Unit) {
         DemoMode.pins()?.let { pins ->
             pins.forEach(onResult)
             return
         }
-        val scanner = adapter?.bluetoothLeScanner ?: run {
+        val scanner = runCatching { adapter?.bluetoothLeScanner }.getOrNull() ?: run {
             onError(-1)
             return
         }
         stop()
         val cb = object : ScanCallback() {
             override fun onScanResult(callbackType: Int, result: ScanResult) {
-                onResult(result.toPin())
+                if (callback === this) runCatching { result.toPin() }.onSuccess(onResult)
             }
 
             override fun onBatchScanResults(results: MutableList<ScanResult>) {
-                results.forEach { onResult(it.toPin()) }
+                results.forEach { onScanResult(0, it) }
             }
 
             override fun onScanFailed(errorCode: Int) {
-                onError(errorCode)
+                if (callback === this) onError(errorCode)
             }
         }
         callback = cb
@@ -64,13 +64,13 @@ class PinScanner(private val context: Context) {
         val settings = ScanSettings.Builder()
             .setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY)
             .build()
-        scanner.startScan(filters, settings, cb)
+        runCatching { scanner.startScan(filters, settings, cb) }.onFailure { onError(-1) }
     }
 
     fun stop() {
         val cb = callback ?: return
-        adapter?.bluetoothLeScanner?.stopScan(cb)
         callback = null
+        runCatching { adapter?.bluetoothLeScanner?.stopScan(cb) }
     }
 
     private fun ScanResult.toPin() = DiscoveredPin(

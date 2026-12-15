@@ -364,18 +364,18 @@ private fun RecordingBand(title: String, startedAtMs: Long, durationMs: Long) {
             .padding(horizontal = BSpacing.screen, vertical = BSpacing.lg),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(6.dp).background(colors.red, CircleShape))
+            Box(Modifier.size(6.dp).background(colors.onInk, CircleShape))
             Spacer(Modifier.width(6.dp))
             Text(
                 stringResource(R.string.detail_recorded),
                 style = BType.micro.copy(fontWeight = FontWeight.SemiBold),
-                color = colors.red,
+                color = colors.onInk,
             )
             Spacer(Modifier.weight(1f))
             Text(
                 "${Format.clock(startedAtMs)} · ${Format.duration(durationMs)}",
                 style = BType.mono,
-                color = colors.muted,
+                color = colors.onInk.copy(alpha = 0.78f),
             )
         }
         Spacer(Modifier.height(BSpacing.sm))
@@ -388,7 +388,7 @@ private fun RecordingBand(title: String, startedAtMs: Long, durationMs: Long) {
         Text(
             Format.fullDate(startedAtMs),
             style = BType.caption,
-            color = colors.muted,
+            color = colors.onInk.copy(alpha = 0.78f),
         )
     }
 }
@@ -476,34 +476,54 @@ private fun AudioPlayer(path: String, context: Context) {
             .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
             .build()
     }
-    var player by remember { mutableStateOf<MediaPlayer?>(null) }
-    var playing by remember { mutableStateOf(false) }
-    var durationMs by remember { mutableIntStateOf(0) }
-    var positionMs by remember { mutableIntStateOf(0) }
-    var seeking by remember { mutableStateOf(false) }
-    var failed by remember { mutableStateOf(false) }
-    val focusRequest = remember {
+    var player by remember(path) { mutableStateOf<MediaPlayer?>(null) }
+    var playing by remember(path) { mutableStateOf(false) }
+    var durationMs by remember(path) { mutableIntStateOf(0) }
+    var positionMs by remember(path) { mutableIntStateOf(0) }
+    var seeking by remember(path) { mutableStateOf(false) }
+    var failed by remember(path) { mutableStateOf(false) }
+    var preparing by remember(path) { mutableStateOf(false) }
+    val focusRequest = remember(path) {
         AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
             .setAudioAttributes(attributes)
             .setOnAudioFocusChangeListener { change ->
-                if (change <= 0) {
-                    player?.pause()
+                if (change <= 0 && playing) {
+                    runCatching { player?.pause() }
                     playing = false
                 }
             }
             .build()
     }
 
-    DisposableEffect(Unit) {
+    fun releasePlayer() {
+        val old = player
+        player = null
+        playing = false
+        preparing = false
+        seeking = false
+        old?.release()
+        audioManager.abandonAudioFocusRequest(focusRequest)
+    }
+
+    fun play(prepared: MediaPlayer) {
+        if (audioManager.requestAudioFocus(focusRequest) != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) return
+        try {
+            prepared.start()
+            playing = true
+        } catch (_: IllegalStateException) {
+            releasePlayer()
+            failed = true
+        }
+    }
+
+    DisposableEffect(path) {
         onDispose {
-            player?.release()
-            player = null
-            audioManager.abandonAudioFocusRequest(focusRequest)
+            releasePlayer()
         }
     }
     LaunchedEffect(playing, seeking) {
         while (playing && !seeking) {
-            positionMs = player?.currentPosition ?: 0
+            positionMs = runCatching { player?.currentPosition }.getOrNull() ?: 0
             delay(400)
         }
     }
@@ -516,42 +536,51 @@ private fun AudioPlayer(path: String, context: Context) {
     ) {
         Box(
             Modifier
-                .size(40.dp)
+                .size(48.dp)
                 .background(colors.ink, CircleShape)
-                .clickable {
-                    if (failed) return@clickable
-                    val existing = player
-                    if (existing == null) {
-                        try {
+                .clickable(enabled = !preparing, role = androidx.compose.ui.semantics.Role.Button) {
+                    failed = false
+                    try {
+                        val existing = player
+                        if (existing == null) {
+                            preparing = true
                             val next = MediaPlayer()
+                            player = next
                             next.setAudioAttributes(attributes)
                             next.setDataSource(path)
                             next.setOnPreparedListener {
-                                durationMs = it.duration.coerceAtLeast(0)
-                                it.start()
-                                playing = true
+                                if (it === player) {
+                                    preparing = false
+                                    durationMs = it.duration.coerceAtLeast(0)
+                                    play(it)
+                                }
+                            }
+                            next.setOnErrorListener { source, _, _ ->
+                                if (source === player) {
+                                    releasePlayer()
+                                    failed = true
+                                }
+                                true
                             }
                             next.setOnCompletionListener {
-                                playing = false
-                                positionMs = 0
+                                if (it === player) {
+                                    playing = false
+                                    positionMs = 0
+                                    audioManager.abandonAudioFocusRequest(focusRequest)
+                                }
                             }
                             next.prepareAsync()
-                            player = next
-                            audioManager.requestAudioFocus(focusRequest)
-                        } catch (e: Exception) {
-                            failed = true
+                        } else if (playing) {
+                            existing.pause()
                             playing = false
+                            audioManager.abandonAudioFocusRequest(focusRequest)
+                        } else {
+                            if (existing.currentPosition >= existing.duration) existing.seekTo(0)
+                            play(existing)
                         }
-                    } else if (existing.isPlaying) {
-                        existing.pause()
-                        playing = false
-                    } else {
-                        if (existing.currentPosition >= existing.duration - 500) {
-                            existing.seekTo(0)
-                        }
-                        existing.start()
-                        playing = true
-                        audioManager.requestAudioFocus(focusRequest)
+                    } catch (_: Exception) {
+                        releasePlayer()
+                        failed = true
                     }
                 },
             contentAlignment = Alignment.Center,
@@ -562,7 +591,11 @@ private fun AudioPlayer(path: String, context: Context) {
                 } else {
                     Icons.Outlined.PlayArrow
                 },
-                contentDescription = null,
+                contentDescription = stringResource(when {
+                    failed -> R.string.action_retry
+                    playing -> R.string.action_pause
+                    else -> R.string.action_play
+                }),
                 tint = colors.onInk,
                 modifier = Modifier.size(20.dp),
             )
@@ -577,6 +610,7 @@ private fun AudioPlayer(path: String, context: Context) {
                 )
             } else {
                 Slider(
+                    enabled = !preparing && player != null && durationMs > 0,
                     value = if (durationMs > 0) {
                         (positionMs.toFloat() / durationMs).coerceIn(0f, 1f)
                     } else {

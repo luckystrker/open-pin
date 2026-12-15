@@ -359,7 +359,7 @@ int op2_ring_init(op2_ring_t *r, const op2_flash_if_t *flash, const op2_sb_if_t 
             r->stat_discarded++;
             continue;
         }
-        if (slot.payload_bytes == 0) {
+        if (slot.payload_bytes == 0 || slot.payload_bytes > r->flash.size) {
             r->stat_discarded++;
             continue;
         }
@@ -442,6 +442,8 @@ static bool evict_oldest_synced(op2_ring_t *r)
 {
     for (int i = 0; i < r->n_slots; i++) {
         if (r->slots[i].flags & OP2_SHDR_F_SYNCED) {
+            if (r->flash.erase(r->flash.ctx, r->slots[i].hdr_sector * r->flash.sector,
+                               r->flash.sector) != 0) return false;
             mark_slot_sectors(r, &r->slots[i], false);
             slot_remove(r, i);
             recount(r);
@@ -797,6 +799,10 @@ static int ring_delete(void *ctx, const uint8_t sid[OP2_SYNC_SID_BYTES])
     if (!(s->flags & (OP2_SHDR_F_SYNCED | OP2_SHDR_F_CORRUPT))) {
         return OP2_OFFLINE_NOT_SYNCED;   /* delete-after-ack, never before */
     }
+    /* Boot reconstructs the index from headers, not the superblock. Retire
+     * the header durably before any of its sectors can be reused. */
+    if (r->flash.erase(r->flash.ctx, s->hdr_sector * r->flash.sector,
+                       r->flash.sector) != 0) return OP2_OFFLINE_ERR;
     mark_slot_sectors(r, s, false);
     slot_remove(r, i);
     recount(r);

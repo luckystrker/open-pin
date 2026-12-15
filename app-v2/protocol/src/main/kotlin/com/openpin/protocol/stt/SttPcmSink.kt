@@ -26,9 +26,13 @@ class SttPcmSink(
     private val onError: (Throwable) -> Unit,
     private val clock: () -> Long = { System.currentTimeMillis() },
     private val onCaptureStarted: (String, String, String, Long) -> Unit = { _, _, _, _ -> },
+    private val language: () -> String = { "ru" },
+    private val canTranscribe: () -> Boolean = { true },
+    private val onCommandSkipped: (String) -> Unit = {},
     private val onCaptureEnded: (String, String?) -> Unit = { _, _ -> },
 ) : PcmSink {
     private sealed interface Event {
+        data object Gap : Event
         data class Start(
             val id: String,
             val time: Long,
@@ -47,6 +51,7 @@ class SttPcmSink(
     // BLE callbacks cannot suspend; a single consumer preserves start/PCM/end order.
     private val events = Channel<Event>(Channel.UNLIMITED)
     private var session: Event.Start? = null
+    private var incomplete = false
     private var started = false
     private var failed = false
     private var chunks = 0L
@@ -88,7 +93,7 @@ class SttPcmSink(
         events.trySend(Event.Audio(pcm.copyOf()))
     }
 
-    override fun onGap(lostFrames: Long) = Unit
+    override fun onGap(lostFrames: Long) { events.trySend(Event.Gap) }
 
     override fun onSessionEnd(sessionId: String?, reason: String?, storedOffline: Boolean) {
         events.trySend(Event.End(sessionId, clock(), storedOffline, reason))
@@ -96,18 +101,20 @@ class SttPcmSink(
 
     private suspend fun consume(event: Event) {
         when (event) {
+            Event.Gap -> incomplete = true
             is Event.Start -> {
+                incomplete = false
                 session = event
                 chunks = 0
                 bytes = 0
                 started = false
-                failed = false
+                failed = !canTranscribe()
                 onCaptureStarted(event.id, event.mode, event.trigger, event.time)
             }
             is Event.Audio -> {
                 if (session == null || failed) return
                 if (!started) {
-                    adapter.startSession()
+                    adapter.startSession(lang = language())
                     started = true
                 }
                 adapter.pushAudio(event.pcm)
@@ -118,14 +125,23 @@ class SttPcmSink(
                 val capture = session ?: return
                 session = null
                 onCaptureEnded(capture.id, event.reason)
-                if (!started) return
-                started = false
-                val text = adapter.endSession()
-                if (!failed && text.isNotBlank()) {
+                val command = capture.mode == "command"
+                val complete = !incomplete && !event.storedOffline &&
+                    event.reason == "button" && event.id == capture.id
+                var delivered = false
+                try {
+                    if (!started) return
+                    started = false
+                    val text = adapter.endSession()
+                    if (failed || text.isBlank() || (command && !complete)) return
                     onTranscript(PcmTranscript(
-                        event.id ?: capture.id, text, capture.time, event.time,
+                        capture.id, text, capture.time, event.time,
                         chunks, bytes, event.storedOffline, capture.mode, capture.trigger,
                     ))
+                    delivered = true
+                } finally {
+                    if (command && !delivered && !event.storedOffline &&
+                        event.reason in listOf("button", "timeout")) onCommandSkipped(capture.id)
                 }
             }
         }

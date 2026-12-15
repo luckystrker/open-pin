@@ -196,7 +196,7 @@
     <string name="pin_mtu_value">MTU %1$d</string>
     <string name="pin_connect">Connect</string>
     <string name="pin_pair">Pair a pin</string>
-    <string name="pin_pair_hint">Hold the pin button until the LED blinks, then scan.</string>
+    <string name="pin_pair_hint">Hold the button for 5 seconds. Release when the light blinks and select your pin within a minute.</string>
     <string name="pin_sync">Offline sync</string>
     <string name="pin_disconnect">Disconnect</string>
     <string name="pin_provision_token">Provision token</string>
@@ -226,7 +226,7 @@
     <string name="pair_title">Pair a pin</string>
     <string name="pair_scanning">Scanning…</string>
     <string name="pair_nearby">Nearby pins</string>
-    <string name="pair_hint">Hold the pin button until the LED blinks, then pick the pin.</string>
+    <string name="pair_hint">Hold the button for 5 seconds. Release when the light blinks and select your pin within a minute.</string>
     <string name="pair_allow">Allow Bluetooth</string>
     <string name="pair_permission_title">Bluetooth permission needed</string>
     <string name="pair_permission_body">The app scans only for open-pin devices. Nothing is paired without your tap.</string>
@@ -240,12 +240,12 @@
     <string name="pair_unnamed">Unnamed pin</string>
     <string name="pair_bonded">bonded</string>
     <string name="pair_unbonded">not bonded</string>
-    <string name="pair_connected_body">The pin is ready. Provision a token to finish pairing.</string>
+    <string name="pair_connected_body">Tap the pin to start recording. Tap again to stop.</string>
     <string name="pair_done">Done</string>
 
     <!-- sync -->
     <string name="sync_title">Offline sync</string>
-    <string name="sync_intro">Recordings made without the phone wait on the pin. Downloading keeps them forever.</string>
+    <string name="sync_intro">After saving a recording, the phone requests its removal from the pin.</string>
     <string name="sync_refresh">Refresh</string>
     <string name="sync_empty_title">Nothing waiting on the pin</string>
     <string name="sync_empty_body">Offline recordings appear here when the pin has something to deliver.</string>
@@ -263,16 +263,16 @@
     <!-- settings -->
     <string name="settings_title">Settings</string>
     <string name="settings_provider">AI provider</string>
-    <string name="settings_provider_hint">An OpenAI-compatible endpoint. The key is encrypted with Android Keystore and never goes to the pin.</string>
+    <string name="settings_provider_hint">With a provider configured, recordings are sent for transcription. Automatic analysis is a separate choice.</string>
     <string name="settings_base_url">Base URL</string>
     <string name="settings_api_key">API key</string>
     <string name="settings_api_key_keep">Leave blank to keep %1$s</string>
     <string name="settings_chat_model">Chat model</string>
-    <string name="settings_stt_model">Speech model</string>
+    <string name="settings_stt_model">Transcription model</string>
     <string name="settings_stt_mode">Speech recognition</string>
     <string name="settings_stt_batch">After recording</string>
     <string name="settings_stt_streaming">Streaming: live captions</string>
-    <string name="settings_tts_model">Speech model</string>
+    <string name="settings_tts_model">Voice model</string>
     <string name="settings_tts_voice">Voice</string>
     <string name="settings_url_error">Enter an http(s) URL.</string>
     <string name="settings_http_warning">HTTP is unencrypted. Use it only on a trusted local network.</string>
@@ -299,7 +299,7 @@
 
     <!-- consent and confirmation -->
     <string name="consent_title">Use your provider to summarize recordings?</string>
-    <string name="consent_body">Recording transcripts are sent to the AI provider you configured to build cards, tasks, memories and day recaps. The audio stays on this phone. You can turn this off in Settings; manual Analyze still works.</string>
+    <string name="consent_body">Automatic analysis sends transcripts to your provider for cards, tasks and recaps. Speech recognition sends audio separately, even with automatic analysis off.</string>
     <string name="consent_enable">Enable auto-analysis</string>
     <string name="consent_not_now">Not now</string>
     <string name="confirm_title">Confirm this command?</string>
@@ -495,17 +495,17 @@
 
     <!-- welcome -->
     <string name="welcome_kicker">Local-first voice archive</string>
-    <string name="welcome_title">Your conversations, remembered.</string>
-    <string name="welcome_body">open-pin records only when you press the pin. The phone keeps the transcript, cards, tasks and memory.</string>
-    <string name="welcome_step1_title">Press the pin</string>
-    <string name="welcome_step1_body">Short press starts a dictation. Long press sends a command to an agent. The phone never opens the microphone.</string>
-    <string name="welcome_step2_title">The phone writes it down</string>
-    <string name="welcome_step2_body">Speech becomes a transcript and a card with decisions, tasks and suggested memory. Your provider does the reading.</string>
-    <string name="welcome_step3_title">Ask any time</string>
-    <string name="welcome_step3_body">Search the archive or ask a question. Every answer cites the recording it came from.</string>
-    <string name="welcome_privacy">Recording starts only from the pin. Audio stays in app-private storage. Transcripts go only to the provider you configure.</string>
+    <string name="welcome_title">Your voice archive</string>
+    <string name="welcome_body">The pin records even when your phone is out of reach.</string>
+    <string name="welcome_step1_title">Tap to record</string>
+    <string name="welcome_step1_body">Tap again to stop. For a voice command, hold for 2 seconds and release before speaking.</string>
+    <string name="welcome_step2_title">Bring recordings to your phone</string>
+    <string name="welcome_step2_body">Open the Pin tab to download offline recordings. Connect a speech provider for transcripts.</string>
+    <string name="welcome_step3_title">Find a detail</string>
+    <string name="welcome_step3_body">Listen again, search transcripts or ask about a conversation.</string>
+    <string name="welcome_privacy">Get consent before recording. With cloud features enabled, your provider may receive audio and text.</string>
     <string name="welcome_connect">Connect your pin</string>
-    <string name="welcome_skip">I already have a pin</string>
+    <string name="welcome_skip">Explore without a pin</string>
 
     <!-- agents and commands -->
     <string name="agents_title">Agents &amp; commands</string>
@@ -636,4 +636,15 @@
         <item quantity="one">%d memory</item>
         <item quantity="other">%d memories</item>
     </plurals>
+    <string name="home_first_title">Make your first recording</string>
+    <string name="pair_degraded_body">The link is slow. Record on the pin and download your audio later.</string>
+    <string name="pin_storage">Pin storage used · %1$d%%</string>
+    <string name="sync_link">Reconnect your pin to see recordings</string>
+    <string name="sync_loading">Checking pin storage…</string>
+    <string name="sync_timeout">Transfer interrupted. Refresh to retry.</string>
+    <string name="settings_key_required">Enter a key for this provider. The previous key stays with its original URL.</string>
+    <string name="settings_save_failed">Could not save settings. Finish recording and try again.</string>
+    <string name="pair_failed">Check Bluetooth permissions and try connecting again.</string>
+    <string name="pair_key_mismatch">Wrong pin key. Use the original phone or follow the reset steps in the build guide.</string>
+    <string name="action_pause">Pause</string>
 </resources>

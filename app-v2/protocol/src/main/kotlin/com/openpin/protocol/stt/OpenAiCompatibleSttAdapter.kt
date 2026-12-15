@@ -41,6 +41,7 @@ class OpenAiCompatibleSttAdapter(
     private var forwarder: Job? = null
     private var buffer: java.io.ByteArrayOutputStream? = null
     private var sessionOpen = false
+    private var language = "ru"
     private var effective: SttCapability = capability
 
     /** The mode actually in use; equals [capability] until a fallback happens. */
@@ -49,6 +50,7 @@ class OpenAiCompatibleSttAdapter(
     override suspend fun startSession(lang: String, sampleRate: Int) {
         lock.withLock {
             require(!sessionOpen) { "a session is already open" }
+            language = lang
             effective = capability
             if (capability == SttCapability.STREAMING) {
                 try {
@@ -86,8 +88,8 @@ class OpenAiCompatibleSttAdapter(
     }
 
     override suspend fun endSession(): String {
-        val (s, b) = lock.withLock {
-            val pair = stream to buffer
+        val (s, b, lang) = lock.withLock {
+            val pair = Triple(stream, buffer, language)
             stream = null
             buffer = null
             sessionOpen = false
@@ -109,7 +111,7 @@ class OpenAiCompatibleSttAdapter(
         }
         val wav = b?.let { Wav.wrap(it.toByteArray()) } ?: return ""
         return try {
-            val text = transport.transcribeBatch(wav, "ru")
+            val text = transport.transcribeBatch(wav, lang)
             _events.tryEmit(SttEvent.Final(text))
             text
         } catch (e: CancellationException) {

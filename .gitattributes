@@ -1,0 +1,2 @@
+# Preserve line wrapping and padding from the CAD exporter.
+*.step whitespace=-blank-at-eol

@@ -25,9 +25,16 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install numpy-stl numpy
+      - run: pip install numpy-stl numpy pillow
       - name: Verify exported meshes (manifold + dimensions)
         run: python scripts/check_enclosure.py
+      - name: Check GPIO mapping and package the v3 build guide
+        run: |
+          python handbook/wiring_diagram.py --out "$RUNNER_TEMP/wiring-check.png"
+          python scripts/package_hardware.py --out "$RUNNER_TEMP"
+          unzip -q "$RUNNER_TEMP"/open-pin-hardware-*.zip -d "$RUNNER_TEMP/bundle"
+          cd "$RUNNER_TEMP"/bundle/open-pin-hardware-*
+          sha256sum --check SHA256SUMS
 
   # The protocol module is pure Kotlin with no Android dependency. The
   # alternate settings file keeps the Android modules out of the build, so this
@@ -65,7 +72,9 @@ jobs:
         run: ./gradlew test :app:lintDebug --console=plain
       - name: Assemble the debug package
         working-directory: app-v2
-        run: ./gradlew assembleDebug --console=plain
+        run: |
+          ./gradlew :app:assembleDebug --console=plain
+          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify app/build/outputs/apk/debug/app-debug.apk
       - uses: actions/upload-artifact@v4
         with:
           name: open-pin-app-debug

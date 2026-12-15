@@ -27,7 +27,7 @@ python sim-v2/run_harness.py
 
 It builds `driver_fw.exe` with the same host compiler the firmware host tests
 use (`cc`/`gcc`/`clang`, else `python -m ziglang cc`), builds the Kotlin driver
-with Gradle and JDK 17, starts the stub on port 8765, runs every check and
+with Gradle and JDK 17, starts the stub on an ephemeral loopback port, runs every check and
 writes `sim-v2/out/report.json`.
 
 ## What it does not do

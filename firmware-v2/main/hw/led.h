@@ -1,13 +1,7 @@
-/* Privacy LED (GPIO43 on the XIAO ESP32-S3, active high).
- *
- * The core treats the LED as part of the capture path: it must be solid before
- * the microphone starts and it is re-verified for every chunk. On this board the
- * only readback available is the GPIO output latch level, so the "verification"
- * is: drive the pin, then read the level back. A stuck-at / shorted driver shows
- * up as a level mismatch and the core aborts the capture.
- *
- * Note: GPIO43 is the UART0 TX pin. The console runs on USB-CDC
- * (CONFIG_ESP_CONSOLE_USB_CDC), so UART0 is free for this use. */
+/* D6 drives the LED through 330 ohms into an NPN base. D7 reads the
+ * collector with a pull-up. Detects an open circuit, not actual light output.
+ * USB Serial/JTAG console leaves UART0 pins available. */
+
 #ifndef OPENPIN_V2_LED_H
 #define OPENPIN_V2_LED_H
 

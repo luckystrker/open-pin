@@ -40,8 +40,9 @@ class OkHttpSttTransport(
 
     override suspend fun openStream(lang: String, sampleRate: Int): SttStream {
         val base = config.baseUrl.trimEnd('/')
-        val url = base.replaceFirst("^http", "ws") + streamPath
-        val key = config.resolve(config.config().apiKeyRef).orEmpty()
+        val url = base.replaceFirst(Regex("^http"), "ws") + streamPath
+        val key = config.resolve(config.config().apiKeyRef)?.takeIf { it.isNotBlank() }
+            ?: error("No speech provider key")
         val request = Request.Builder()
             .url(url)
             .header("Authorization", "Bearer $key")
@@ -52,7 +53,8 @@ class OkHttpSttTransport(
     }
 
     override suspend fun transcribeBatch(wav: ByteArray, lang: String): String {
-        val key = config.resolve(config.config().apiKeyRef).orEmpty()
+        val key = config.resolve(config.config().apiKeyRef)?.takeIf { it.isNotBlank() }
+            ?: error("No speech provider key")
         val body = MultipartBody.Builder()
             .setType(MultipartBody.FORM)
             .addFormDataPart("file", "capture.wav", wav.toRequestBody(WAV))
@@ -100,9 +102,9 @@ private class OkHttpSttStream(
 
     private val opened = CompletableDeferred<Unit>()
     private var socket: WebSocket? = null
-    private var finalText = ""
+    @Volatile private var finalText = ""
 
-    fun connect() {
+    suspend fun connect() {
         val listener = object : WebSocketListener() {
             override fun onOpen(webSocket: WebSocket, response: Response) {
                 socket = webSocket
@@ -126,12 +128,18 @@ private class OkHttpSttStream(
                 opened.completeExceptionally(t)
             }
         }
-        client.newWebSocket(request, listener)
+        val ws = client.newWebSocket(request, listener)
+        try {
+            check(kotlinx.coroutines.withTimeoutOrNull(8_000) { opened.await() } != null)
+        } catch (e: Exception) {
+            ws.cancel()
+            throw e
+        }
     }
 
     override suspend fun send(pcm: ByteArray) {
         opened.await()
-        socket?.send(okio.ByteString.of(*pcm))
+        check(socket?.send(okio.ByteString.of(*pcm)) == true) { "Speech stream closed" }
     }
 
     override suspend fun close(): String {

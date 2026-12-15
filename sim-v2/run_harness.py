@@ -18,6 +18,8 @@ import argparse
 import glob
 import json
 import os
+import hashlib
+from pathlib import Path
 import shutil
 import subprocess
 import sys
@@ -141,7 +143,11 @@ def build_fw() -> str:
     ):
         srcs.append(os.path.join(CORE, name))
     srcs.append(os.path.join(cjson_dir(), "cJSON.c"))
+    # Invalidate cached driver objects as well as core objects on ABI changes.
+    headers = sorted(Path(CORE).glob("*.h"))
+    abi = hashlib.sha256(b"".join(p.read_bytes() for p in headers)).hexdigest()[:16]
     cmd = compiler() + [
+        f"-DOPENPIN_CORE_ABI=0x{abi}ULL",
         "-O1", "-std=c11", "-Wall", "-Wextra", "-Wno-unused-parameter",
         "-I", CORE, "-I", cjson_dir(), "-o", exe,
     ] + srcs
@@ -427,10 +433,13 @@ def s_framing(fw: Driver, app: Driver) -> None:
     """Live capture: the firmware emits frames, the app reassembles them."""
     fw.ok("core_open", "64", "0")
     fw.ok("core_link", "1", "1", "1", "0")
-    fw.ok("core_token", hexs(bytes(range(32))), "0")
-    fw.ok("core_control", hexs('{"v":2,"type":"hello","token":"%s"}'
-                               % ("ab" * 32)).encode() if False else
-           hexs(('{"v":2,"type":"hello","token":"%s"}' % ("ab" * 32)).encode()), "0")
+    token = hexs(bytes(range(32)))
+    fw.ok("core_token", token, "0")
+    hello = json.dumps({"v": 2, "type": "hello", "token": token})
+    fw.ok("core_control", hexs(hello.encode()), "0")
+    state = fw.ok("core_drain")
+    check("S-00", "the live test authenticates with the provisioned token",
+          "PASS" if "authed=1" in state else "FAIL", str(state))
     fw.ok("core_event", "0", "0")          # short press -> capture
     app.ok("uplink_reset")
 
@@ -905,10 +914,15 @@ def main() -> int:
     ensure_protocol_jar()
     cp = build_app()
 
-    port = 8765
-    stub = subprocess.Popen([sys.executable, os.path.join(HERE, "stub_cloud.py"), str(port)],
-                            stdout=subprocess.PIPE, text=True)
-    time.sleep(1.0)
+    # Bind an ephemeral loopback port before running any scenario. A fixed
+    # port could direct test requests to an unrelated service on this host.
+    from http.server import ThreadingHTTPServer
+    from threading import Thread
+    from stub_cloud import Handler
+
+    stub = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    port = stub.server_port
+    Thread(target=stub.serve_forever, daemon=True).start()
 
     fw = Driver([fw_exe], "fw")
     app = Driver([java_exe(), "-cp", cp, "openpin.sim.AppDriverKt"], "app")
@@ -927,7 +941,8 @@ def main() -> int:
     finally:
         fw.close()
         app.close()
-        stub.terminate()
+        stub.shutdown()
+        stub.server_close()
 
     passed = sum(1 for c in CHECKS if c["verdict"] == "PASS")
     failed = sum(1 for c in CHECKS if c["verdict"] == "FAIL")

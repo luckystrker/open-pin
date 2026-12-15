@@ -24,6 +24,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Mic
 import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -71,6 +72,7 @@ fun HomeScreen(
     onOpenAssistant: () -> Unit,
     onOpenMemory: () -> Unit,
     onOpenSettings: () -> Unit,
+    onPair: () -> Unit = { onTab("pin") },
 ) {
     val colors = LocalBColors.current
     val sessions by vm.sessions.collectAsStateWithLifecycle()
@@ -81,11 +83,11 @@ fun HomeScreen(
     val analyzing by vm.analyzing.collectAsStateWithLifecycle()
     val capture by vm.capture.collectAsStateWithLifecycle()
     val partial by vm.partial.collectAsStateWithLifecycle()
-    val finalTranscript by vm.finalTranscript.collectAsStateWithLifecycle()
+
     val snapshot by vm.snapshot.collectAsStateWithLifecycle()
     val battery by vm.battery.collectAsStateWithLifecycle()
     val configured by vm.cloudConfigured.collectAsStateWithLifecycle()
-    val language by vm.language.collectAsStateWithLifecycle()
+    val firstRun = sessions.isEmpty() && !snapshot.authed && capture == null
 
     val now = rememberNow(capture?.sessionId)
     val todayKey = Format.dayKey(now)
@@ -98,7 +100,7 @@ fun HomeScreen(
     val openTasks = tasks.count { it.status == "OPEN" }
     val savedPromises = memories.count { it.kind == "promise" && it.status == "SAVED" }
     val firstPromise = memories.firstOrNull { it.kind == "promise" && it.status == "SAVED" }
-    var showLive by remember { mutableStateOf(false) }
+    var showLive by remember(capture?.sessionId) { mutableStateOf(false) }
 
     Column(
         Modifier
@@ -109,9 +111,8 @@ fun HomeScreen(
     ) {
         HomeTopBar(
             battery = battery,
-            connected = snapshot.phase == com.openpin.protocol.PinGattClient.Phase.READY,
+            connected = snapshot.authed,
             recording = capture != null,
-            language = language,
             onSettings = onOpenSettings,
         )
         LazyColumn(
@@ -129,14 +130,30 @@ fun HomeScreen(
                     )
                 }
             }
-            if (!configured) {
+            if (firstRun) {
+                item {
+                    Column(
+                        Modifier.padding(horizontal = BSpacing.screen, vertical = BSpacing.sm)
+                            .fillMaxWidth().background(colors.surface, RoundedCornerShape(16.dp))
+                            .padding(BSpacing.lg)
+                    ) {
+                        PinIllustration()
+                        Text(stringResource(R.string.home_first_title), style = BType.h2, color = colors.ink)
+                        Spacer(Modifier.height(BSpacing.sm))
+                        Text(stringResource(R.string.pair_hint), style = BType.body, color = colors.muted)
+                        Spacer(Modifier.height(BSpacing.lg))
+                        BPrimaryButton(stringResource(R.string.pin_pair), onPair)
+                    }
+                }
+            }
+            if (!configured && capture == null) {
                 item {
                     ProviderBanner(
                         onOpenSettings = onOpenSettings,
                     )
                 }
             }
-            if (snapshot.phase != com.openpin.protocol.PinGattClient.Phase.READY && capture == null) {
+            if (!firstRun && !snapshot.authed && capture == null) {
                 item {
                     OfflineBanner(
                         title = if (snapshot.phase == com.openpin.protocol.PinGattClient.Phase.IDLE) {
@@ -148,14 +165,14 @@ fun HomeScreen(
                     )
                 }
             }
-            item {
+            if (!firstRun && (todaySessions.isNotEmpty() || capture == null)) item {
                 SectionTitle(
                     title = stringResource(R.string.home_recordings),
                     action = stringResource(R.string.home_view_all),
                     onAction = { onTab("recordings") },
                 )
             }
-            if (todaySessions.isEmpty()) {
+            if (todaySessions.isEmpty() && !firstRun && capture == null) {
                 item {
                     BEmptyState(
                         title = stringResource(R.string.home_recordings_empty_title),
@@ -174,7 +191,7 @@ fun HomeScreen(
                     )
                 }
             }
-            item {
+            if (todaySessions.isNotEmpty() || digest != null) item {
                 DayRecapSection(
                     digestExists = digest != null,
                     headline = digest?.headline.orEmpty(),
@@ -187,7 +204,7 @@ fun HomeScreen(
                     },
                 )
             }
-            item {
+            if (memories.isNotEmpty() || tasks.isNotEmpty()) item {
                 MemorySummary(
                     openTasks = openTasks,
                     promises = savedPromises,
@@ -195,7 +212,7 @@ fun HomeScreen(
                     onOpenMemory = onOpenMemory,
                 )
             }
-            item {
+            if (sessions.isNotEmpty()) item {
                 AskRow(onClick = onOpenAssistant)
             }
         }
@@ -225,7 +242,7 @@ fun HomeScreen(
                 color = colors.ink,
             )
             Spacer(Modifier.height(BSpacing.sm))
-            val live = partial.ifBlank { finalTranscript }
+            val live = partial
             Text(
                 live.ifBlank { stringResource(R.string.home_live_empty) },
                 style = BType.body.copy(fontSize = 15.sp, lineHeight = 23.sp),
@@ -260,7 +277,6 @@ private fun HomeTopBar(
     battery: Int,
     connected: Boolean,
     recording: Boolean,
-    language: String,
     onSettings: () -> Unit,
 ) {
     val colors = LocalBColors.current
@@ -291,7 +307,9 @@ private fun HomeTopBar(
                     color = colors.muted,
                 )
                 Spacer(Modifier.width(10.dp))
-                BChip(language.uppercase()) { onSettings() }
+                androidx.compose.material3.IconButton(onClick = onSettings) {
+                    Icon(Icons.Outlined.Settings, stringResource(R.string.settings_title), tint = colors.ink)
+                }
             }
         }
         BDivider()

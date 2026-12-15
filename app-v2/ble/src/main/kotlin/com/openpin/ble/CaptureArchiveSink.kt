@@ -40,7 +40,8 @@ class CaptureArchiveSink(
 
     override fun onSessionStart(sessionId: String?, mode: String?, trigger: String?) {
         closeFile()
-        val id = sessionId?.takeIf { it.isNotBlank() } ?: return
+        val id = sessionId?.takeIf { it.matches(Regex("[A-Za-z0-9_-]{1,64}")) }
+            ?: java.util.UUID.randomUUID().toString()
         this.sessionId = id
         this.mode = mode ?: "dictation"
         this.trigger = trigger ?: "button"
@@ -59,7 +60,7 @@ class CaptureArchiveSink(
             file = null
             path = null
         }
-        delegate.onSessionStart(sessionId, mode, trigger)
+        delegate.onSessionStart(id, mode, trigger)
     }
 
     override fun onPcm(pcm: ByteArray) {
@@ -68,6 +69,7 @@ class CaptureArchiveSink(
         } catch (e: Exception) {
             onError(e)
             closeFile()
+            path = null
         }
         chunks++
         bytes += pcm.size
@@ -80,7 +82,6 @@ class CaptureArchiveSink(
         val id = this.sessionId
         val ended = clock()
         closeFile()
-        delegate.onSessionEnd(sessionId, reason, storedOffline)
         if (bytes > 0 && path != null && id != null) {
             val entity = SessionEntity(
                 id = id,
@@ -104,6 +105,8 @@ class CaptureArchiveSink(
         } else if (bytes == 0L) {
             path?.let { runCatching { File(it).delete() } }
         }
+        // The transcript callback only updates an existing archive row.
+        delegate.onSessionEnd(id, reason, storedOffline)
         this.sessionId = null
         path = null
         chunks = 0
@@ -127,6 +130,7 @@ class CaptureArchiveSink(
             }
         } catch (e: Exception) {
             runCatching { out.close() }
+            path = null
             onError(e)
         }
     }

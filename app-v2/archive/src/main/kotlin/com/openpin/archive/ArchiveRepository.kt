@@ -349,12 +349,12 @@ class ArchiveRepository(private val db: OpenPinDatabase) {
         return summary
     }
 
-    fun saveTranscript(sessionId: String, text: String, startedAtMs: Long) {
+    fun saveTranscript(sessionId: String, text: String, startedAtMs: Long): Boolean {
         val refId = "$sessionId:final"
+        var saved = false
         db.runInTransaction {
-            db.sessionDao().byId(sessionId)?.let { session ->
-                db.sessionDao().upsert(session.copy(transcript = text, synced = true))
-            }
+            val session = db.sessionDao().byId(sessionId) ?: return@runInTransaction
+            db.sessionDao().upsert(session.copy(transcript = text, synced = true))
             db.transcriptDao().upsert(
                 TranscriptSegmentEntity(
                     id = refId,
@@ -367,7 +367,9 @@ class ArchiveRepository(private val db: OpenPinDatabase) {
             )
             index.deleteByRef(ArchiveSql.KIND_TRANSCRIPT, refId)
             index.insert(ArchiveSql.KIND_TRANSCRIPT, refId, sessionId, text)
+            saved = true
         }
+        return saved
     }
 
     fun recentCommands(limit: Int = 50): List<CommandEntity> =

@@ -31,6 +31,7 @@ DOCS = [
     "handbook/bill-of-materials.md",
     "handbook/wiring-diagram.png",
     "handbook/bench-test.md",
+    "handbook/review-0.4.md",
     "handbook/ble-protocol.md",
     "handbook/app-setup.md",
     "handbook/mcp.md",
@@ -44,121 +45,32 @@ ROOT_FILES = [
 ]
 
 ENCLOSURE_SOURCE_FILES = [
-    "enclosure/v2/openpin_case_v2.py",
-    "enclosure/v2/openpin_assembly_v2.py",
-    "enclosure/v2/openpin_modules_v2.py",
-    "enclosure/v2/print/make_print_stl.py",
-    "enclosure/v2/print/slice_all.py",
-    "enclosure/v2/print/gcode_stats.py",
-    "enclosure/v2/print/flatten_preset.py",
+    "enclosure/v3/build.py",
+    "enclosure/v3/render.py",
+    "enclosure/v3/layout.py",
     "handbook/wiring_diagram.py",
+    "firmware-v2/main/pinmap.h",
 ]
 
 ENCLOSURE_FILES = [
-    "enclosure/v2/print/shell.3mf",
-    "enclosure/v2/print/lid.3mf",
-    "enclosure/v2/print/cap.3mf",
-    "enclosure/v2/print/clip.3mf",
-    "enclosure/v2/print/lightpipe.3mf",
-    "enclosure/v2/print/plate_two_tone.3mf",
-    "enclosure/v2/print/stl/shell_print.stl",
-    "enclosure/v2/print/stl/lid_print.stl",
-    "enclosure/v2/print/stl/cap_print.stl",
-    "enclosure/v2/print/stl/clip_print.stl",
-    "enclosure/v2/print/stl/lightpipe_print.stl",
-    "enclosure/v2/print/SLICING.md",
-    "enclosure/v2/print/slice_results.json",
-    "enclosure/v2/openpin_shell_v2.step",
-    "enclosure/v2/openpin_lid_v2.step",
-    "enclosure/v2/openpin_cap_v2.step",
-    "enclosure/v2/openpin_clip_v2.step",
-    "enclosure/v2/openpin_lightpipe_v2.step",
-    "enclosure/v2/openpin_assembly_v2.step",
-    "enclosure/v2/openpin_shell_v2.stl",
-    "enclosure/v2/openpin_lid_v2.stl",
-    "enclosure/v2/openpin_cap_v2.stl",
-    "enclosure/v2/openpin_clip_v2.stl",
-    "enclosure/v2/openpin_lightpipe_v2.stl",
-    "enclosure/v2/INTERFERENCE.md",
-    "enclosure/v2/DESIGN_NOTES.md",
-    "enclosure/v2/verification.json",
+    "enclosure/v3/assembly.step",
+    "enclosure/v3/checks.json",
+    "enclosure/v3/layout.png",
+    "app-v2/ui/src/main/res/drawable-nodpi/pin_v3.png",
+    *(f"enclosure/v3/{part}.{fmt}" for part in ("shell", "tray", "lid", "key")
+      for fmt in ("step", "stl", "3mf")),
 ]
 
-START_HERE = """# open-pin {version} — build it
+START_HERE = """# open-pin {version} · v3
 
-This is the complete open-pin hardware bundle for version **{version}**. It
-contains the print projects and CAD, the public build, wiring, assembly and
-test documentation, the flashable firmware and the Android app.
+[Начните с инструкции](handbook/build-guide.md). Сборка для стенда.
+Старая схема с катодом LED на GND несовместима. Нужен вход D7 через Q1.
 
-> The software is complete and host/instrumented-tested. A physical pin
-> (radio, microphone, battery, print fit) still needs the bench pass described
-> in `handbook/bench-test.md`; this bundle does not claim a finished physical
-> device.
-
-## Build order
-
-1. **Read the build guide** — `handbook/build-guide.md`.
-2. **Buy the parts** — `handbook/bill-of-materials.md`.
-3. **Print the case** — the six projects in `enclosure/v2/print/` (shell, lid,
-   cap, clip, light pipe, two-tone plate), using
-   `enclosure/v2/print/SLICING.md`. The STLs in `enclosure/v2/print/stl/` are
-   the same parts if you slice yourself.
-4. **Wire and solder** — `handbook/build-guide.md` (pin map and wiring) with
-   `handbook/wiring-diagram.png`, then `handbook/assembly.md` step by step.
-5. **Flash the firmware** — use the merged image in `firmware/` (see below).
-6. **Install the app** — the APK in `app/` (if its name ends in
-   `-unsigned.apk`, the release was built without the signing key and must be
-   signed before a normal install), then follow `handbook/app-setup.md` to pair
-   and provision the pin.
-7. **Bench-test** — `handbook/bench-test.md`, then the acceptance targets.
-
-## Flash the firmware
-
-The merged image contains the bootloader, partition table and application; it
-is written at offset `0x0`.
-
-```bash
-python -m pip install "esptool>=4.7,<5"
-esptool.py --chip esp32s3 -p /dev/ttyACM0 -b 460800 \\
-  write_flash 0x0 firmware/xiao_i2s/open-pin-firmware-{version}-xiao_i2s-merged.bin
-```
-
-On Windows use the COM port (for example `COM5`). If the port does not appear,
-hold **BOOT**, tap **RESET**, release **BOOT**, then retry.
-
-`xiao_i2s` is the normal build with the INMP441 microphone and MAX98357A
-amplifier. `xiao_mock` is the same firmware with synthetic audio, useful when
-the microphone is not fitted yet.
-
-## What is where
-
-| Path | Contents |
-|---|---|
-| `handbook/` | Build guide, wiring diagram, assembly, BOM, bench test, protocol, app setup, MCP, privacy, release process |
-| `enclosure/v2/print/` | Sliced 3MF projects for Bambu-style slicers plus ready STLs and slicing notes |
-| `enclosure/v2/*.step`, `enclosure/v2/*.stl` | Parametric CAD sources and part meshes for the 55 × 32 × 18 mm case |
-| `enclosure/v2/INTERFERENCE.md` | 445-pair interference report and fit evidence |
-| `enclosure/v2/openpin_*.py`, `enclosure/v2/print/*.py` | Parametric CadQuery and slicing scripts |
-| `firmware/` | Merged flash images, individual images, manifest and per-variant `FLASH.md` |
-| `app/` | Android release APK (signed when the release was built with the signing secrets) |
-| `SHA256SUMS` | SHA-256 of every file in this bundle |
-
-The handbook keeps its repository-relative links. Material outside this bundle
-(product renders, screenshots, the source repository) is linked from the
-project on GitHub.
-
-The firmware reports version **{version}** over the Device Information Service,
-so the app's Pin screen shows the same version as this release.
-
-## Honest scope
-
-- The app has JVM and instrumented tests; the firmware has host tests and the
-  loopback harness. The hardware bench items remain open.
-- The STL/3MF geometry is regenerated from the parametric scripts and checked
-  for manifoldness, dimensions and interference. It has not been printed at
-  scale.
-- Keys and cloud providers are yours; the pin never receives a cloud key. Read
-  `handbook/privacy-and-threat-model.md`.
+Read [the build guide](handbook/build-guide.md) before ordering. The enclosure
+is a fit prototype. Slice the four v3 parts for your own printer. No G-code.
+Use matching firmware and app versions. Check SHA256SUMS after extraction.
+If firmware/ or app/ is absent, that binary is not included in this bundle.
+See handbook/app-setup.md for app build instructions.
 """
 
 
@@ -227,7 +139,7 @@ def add_hardware(bundle: Bundle) -> None:
 
 
 def add_dist(bundle: Bundle, dist: Path, version: str, require: bool) -> None:
-    app_files = sorted(dist.glob("open-pin-app-*.apk"))
+    app_files = sorted(dist.glob(f"open-pin-app-{version}-*.apk"))
     if not app_files and require:
         fail(f"no app APK in {dist}")
     for path in app_files:
@@ -247,7 +159,8 @@ def add_dist(bundle: Bundle, dist: Path, version: str, require: bool) -> None:
         if not merged and require:
             fail(f"no firmware archive or merged image in {dist}")
         for path in merged:
-            bundle.add_file(path, f"firmware/{path.name}")
+            variant = path.name.removeprefix(f"open-pin-firmware-{version}-").removesuffix("-merged.bin")
+            bundle.add_file(path, f"firmware/{variant}/{path.name}")
         if manifest.is_file():
             bundle.add_file(manifest, "firmware/manifest.json")
         else:

@@ -63,6 +63,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private val scanner = PinScanner(app)
+    private var scanTimeout: kotlinx.coroutines.Job? = null
     private val hub: HubServices? get() = PinLinkManager.hub
     private val prefs = AppPrefs(app)
 
@@ -139,6 +140,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         hub?.dryRun ?: MutableStateFlow(false)
 
     // ------------------------------------------------------------- sync
+    val listing: StateFlow<Boolean?> = hub?.listing ?: MutableStateFlow(false)
     val syncSessions: StateFlow<List<SyncSession>> =
         hub?.syncSessions ?: MutableStateFlow(emptyList())
     val syncProgress: StateFlow<Triple<String, Long, Long>?> =
@@ -152,13 +154,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private val _asking = MutableStateFlow(false)
     val asking: StateFlow<Boolean> = _asking.asStateFlow()
 
-    init {
-        viewModelScope.launch {
-            PinLinkManager.errors.collect { (code, message) ->
-                _messages.emit(UiNotice("$code: $message", error = true))
-            }
-        }
-        viewModelScope.launch {
+    private var speechObserver: kotlinx.coroutines.Job? = null
+
+    private fun observeSpeech() {
+        speechObserver?.cancel()
+        speechObserver = viewModelScope.launch {
             hub?.stt?.events?.collect { event ->
                 when (event) {
                     is com.openpin.protocol.stt.SttEvent.Partial -> _partial.value = event.text
@@ -172,6 +172,37 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 }
             }
         }
+    }
+
+    init {
+        viewModelScope.launch {
+            var previous = false
+            snapshot.collect {
+                if (previous != it.authed) _tokenPresent.value = PinLinkManager.hasToken()
+                previous = it.authed
+            }
+        }
+        viewModelScope.launch {
+            capture.collect {
+                if (it != null) {
+                    _partial.value = ""
+                    _finalTranscript.value = ""
+                }
+            }
+        }
+        viewModelScope.launch {
+            PinLinkManager.errors.collect { (code, message) ->
+                val text = when (code) {
+                    "BAD_TOKEN" -> getString(R.string.pair_key_mismatch)
+                    "PAIRING_REFUSED" -> getString(R.string.pair_hint)
+                    "LINK_DEGRADED" -> getString(R.string.pair_degraded_body)
+                    "CONNECT_FAILED", "WRITE_FAILED", "CCCD_FAILED" -> getString(R.string.pair_failed)
+                    else -> "$code: $message"
+                }
+                _messages.emit(UiNotice(text, error = code != "LINK_DEGRADED"))
+            }
+        }
+        observeSpeech()
         viewModelScope.launch {
             hub?.transcripts?.collect {
                 _finalTranscript.value = it
@@ -209,20 +240,26 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         if (_scanning.value) return
         _pins.value = emptyList()
         _scanning.value = true
-        scanner.start(            onResult = { pin ->
+        scanTimeout?.cancel()
+        scanTimeout = viewModelScope.launch {
+            kotlinx.coroutines.delay(15_000)
+            stopScan()
+        }
+        scanner.start(
+            onResult = { pin ->
                 val current = _pins.value
-                if (current.none { it.address == pin.address }) {
-                    _pins.value = current + pin
-                }
+                _pins.value = if (current.none { it.address == pin.address }) current + pin
+                    else current.map { if (it.address == pin.address) pin else it }
             },
-            onError = { code ->
-                _scanning.value = false
-                _messages.tryEmit(UiNotice("SCAN: $code", error = true))
+            onError = {
+                stopScan()
+                _messages.tryEmit(UiNotice(getString(R.string.pair_failed), error = true))
             },
         )
     }
 
     fun stopScan() {
+        scanTimeout?.cancel()
         scanner.stop()
         _scanning.value = false
     }
@@ -236,22 +273,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     fun disconnect() {
         com.openpin.service.PinLinkService.disconnect(getApplication())
-        PinLinkManager.disconnect()
-    }
-
-    fun provisionToken() {
-        val token = PinLinkManager.provisionToken()
-        _tokenPresent.value = PinLinkManager.hasToken()
-        _messages.tryEmit(
-            if (token == null) {
-                UiNotice(getString(R.string.notice_token_failed), error = true)
-            } else {
-                UiNotice(getString(R.string.notice_token_provisioned))
-            }
-        )
     }
 
     fun forgetToken() {
+        disconnect()
         PinLinkManager.clearToken()
         _tokenPresent.value = false
         _messages.tryEmit(UiNotice(getString(R.string.notice_token_forgotten)))
@@ -369,19 +394,30 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         ttsVoice: String,
         sttModel: String,
         sttCapability: String,
+        onSaved: (String) -> Unit = {},
     ) {
-        val notice = getString(R.string.notice_provider_saved)
-        viewModelScope.launch(Dispatchers.IO) {
-            hub?.saveCloudSettings(
-                baseUrl.trim(),
-                apiKey,
-                chatModel.trim(),
-                ttsModel.trim(),
-                ttsVoice.trim(),
-                sttModel.trim(),
-                sttCapability,
-            )
-            _messages.tryEmit(UiNotice(notice))
+        val store = hub?.cloudConfig ?: return
+        val changed = store.baseUrl.trimEnd('/') != baseUrl.trim().trimEnd('/')
+        if ((changed || !store.hasKey()) && apiKey.isBlank()) {
+            _messages.tryEmit(UiNotice(getString(R.string.settings_key_required), error = true))
+            return
+        }
+        viewModelScope.launch {
+            try {
+                val mask = withContext(Dispatchers.IO) {
+                    check(!PinLinkManager.snapshot.value.recording)
+                    checkNotNull(hub).saveCloudSettings(
+                        baseUrl.trim(), apiKey.trim(), chatModel.trim(), ttsModel.trim(),
+                        ttsVoice.trim(), sttModel.trim(), sttCapability,
+                    )
+                    store.maskedKey()
+                }
+                observeSpeech()
+                onSaved(mask)
+                _messages.emit(UiNotice(getString(R.string.notice_provider_saved)))
+            } catch (e: Exception) {
+                _messages.emit(UiNotice(getString(R.string.settings_save_failed), error = true))
+            }
         }
     }
 
@@ -527,8 +563,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun startSync(sessionId: String) {
-        if (hub?.startSync(sessionId) != true) {
-            _messages.tryEmit(UiNotice(getString(R.string.notice_sync_failed), error = true))
+        viewModelScope.launch(Dispatchers.IO) {
+            if (runCatching { hub?.startSync(sessionId) }.getOrNull() != true) {
+                _messages.emit(UiNotice(getString(R.string.notice_sync_failed), error = true))
+            }
         }
     }
 

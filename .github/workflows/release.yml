@@ -153,12 +153,20 @@ jobs:
           merge-multiple: true
       - name: Verify the enclosure geometry
         run: |
-          python -m pip install numpy-stl numpy
+          python -m pip install numpy-stl numpy pillow
+          python handbook/wiring_diagram.py --out "$RUNNER_TEMP/wiring-check.png"
           python scripts/check_enclosure.py
       - name: Build the all-in-one hardware bundle
         env:
           OPENPIN_VERSION: ${{ needs.version.outputs.version }}
         run: python scripts/package_hardware.py --dist dist --out dist --require-artifacts
+      - name: Verify the packaged files before publishing
+        run: |
+          unzip -q dist/open-pin-hardware-*.zip -d "$RUNNER_TEMP/bundle"
+          cd "$RUNNER_TEMP"/bundle/open-pin-hardware-*
+          sha256sum --check SHA256SUMS
+          test -s "firmware/xiao_i2s/open-pin-firmware-$(cat VERSION)-xiao_i2s-merged.bin"
+          test -s "enclosure/v3/assembly.step"
       - name: Generate checksums
         run: |
           cd dist
@@ -173,7 +181,7 @@ jobs:
           if ls dist/open-pin-app-*-release.apk >/dev/null 2>&1; then
             app_line="Signed Android APK, versionCode ${VERSION_CODE}"
           else
-            app_line="Unsigned Android APK, versionCode ${VERSION_CODE} (the signing secrets were not configured)"
+            app_line="Unsigned Android APK, versionCode ${VERSION_CODE} (requires signing before installation)"
           fi
           cat > release-notes.md <<EOF
           ## open-pin ${VERSION}
@@ -182,10 +190,14 @@ jobs:
           the Device Information Service, so the app's Pin screen shows the same
           version as this tag.
 
+          **Hardware change.** Use the new D7/Q1 indicator circuit and matching
+          app and firmware. Back up recordings before flashing the merged image.
+          The enclosure is a fit prototype pending physical bench tests.
+
           ### What is attached
 
-          - **open-pin-hardware-${VERSION}.zip** — the complete build bundle:
-            print projects and CAD, build/assembly/soldering docs, wiring diagram,
+          - **open-pin-hardware-${VERSION}.zip** — the prototype bundle with
+            v3 geometry-only 3MF files and CAD, build/assembly/soldering docs, wiring diagram,
             BOM, bench checklist, flashable firmware and the APK.
           - **open-pin-app-${VERSION}-release.apk** or **-unsigned.apk** —
             ${app_line}.
@@ -204,9 +216,9 @@ jobs:
             write_flash 0x0 open-pin-firmware-${VERSION}-xiao_i2s-merged.bin
           \`\`\`
 
-          Then follow [handbook/build-guide.md](https://github.com/luckystrker/open-pin/blob/main/handbook/build-guide.md),
-          [handbook/assembly.md](https://github.com/luckystrker/open-pin/blob/main/handbook/assembly.md)
-          and [handbook/bench-test.md](https://github.com/luckystrker/open-pin/blob/main/handbook/bench-test.md).
+          Then follow [handbook/build-guide.md](https://github.com/luckystrker/open-pin/blob/${{ needs.version.outputs.tag }}/handbook/build-guide.md),
+          [handbook/assembly.md](https://github.com/luckystrker/open-pin/blob/${{ needs.version.outputs.tag }}/handbook/assembly.md)
+          and [handbook/bench-test.md](https://github.com/luckystrker/open-pin/blob/${{ needs.version.outputs.tag }}/handbook/bench-test.md).
           The hardware bench items remain open; this release does not claim a
           finished physical device.
           EOF

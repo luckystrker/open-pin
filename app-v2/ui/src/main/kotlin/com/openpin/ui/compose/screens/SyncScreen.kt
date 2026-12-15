@@ -47,8 +47,10 @@ fun SyncScreen(vm: AppViewModel, onBack: () -> Unit) {
     val sessions by vm.syncSessions.collectAsStateWithLifecycle()
     val progress by vm.syncProgress.collectAsStateWithLifecycle()
 
-    LaunchedEffect(Unit) {
-        vm.requestOfflineList()
+    val snapshot by vm.snapshot.collectAsStateWithLifecycle()
+    val listing by vm.listing.collectAsStateWithLifecycle()
+    LaunchedEffect(snapshot.authed) {
+        if (snapshot.authed) vm.requestOfflineList()
     }
 
     Column(
@@ -82,11 +84,23 @@ fun SyncScreen(vm: AppViewModel, onBack: () -> Unit) {
                     Spacer(Modifier.width(BSpacing.sm))
                     BSecondaryButton(
                         text = stringResource(R.string.sync_refresh),
+                        enabled = snapshot.authed && listing != true && progress == null,
                         onClick = vm::requestOfflineList,
                     )
                 }
             }
-            if (sessions.isEmpty()) {
+            if (!snapshot.authed || listing != false) {
+                item {
+                    Text(
+                        stringResource(when {
+                            !snapshot.authed -> R.string.sync_link
+                            listing == null -> R.string.sync_timeout
+                            else -> R.string.sync_loading
+                        }),
+                        style = BType.body, color = colors.ink, modifier = Modifier.padding(BSpacing.screen),
+                    )
+                }
+            } else if (sessions.isEmpty()) {
                 item {
                     BEmptyState(
                         title = stringResource(R.string.sync_empty_title),
@@ -98,6 +112,7 @@ fun SyncScreen(vm: AppViewModel, onBack: () -> Unit) {
                 items(sessions, key = { it.sessionId }) { session ->
                     SyncRow(
                         session = session,
+                        canStart = progress == null,
                         progress = progress?.takeIf { it.first == session.sessionId },
                         onStart = { vm.startSync(session.sessionId) },
                     )
@@ -110,6 +125,7 @@ fun SyncScreen(vm: AppViewModel, onBack: () -> Unit) {
 @Composable
 private fun SyncRow(
     session: SyncSession,
+    canStart: Boolean,
     progress: Triple<String, Long, Long>?,
     onStart: () -> Unit,
 ) {
@@ -169,7 +185,7 @@ private fun SyncRow(
                     color = colors.muted,
                 )
             }
-            if (!session.synced && !session.corrupt) {
+            if (canStart && !session.synced && !session.corrupt) {
                 Spacer(Modifier.height(BSpacing.sm))
                 BSecondaryButton(
                     text = stringResource(

@@ -20,10 +20,13 @@
  * free for the LED. */
 #define PIN_LED        43  /* D6 */
 
+/* NPN collector, active low when current passes through the LED. */
+#define PIN_LED_SENSE  44  /* D7 */
+
 /* Battery sense: external 100k/100k divider from switched BAT+ + 100 nF */
 #define PIN_BAT_ADC    1   /* D0 — ADC1_CH0 */
 
-/* Left unused on purpose: GPIO3 (D2) is a strapping pin, GPIO44 (D7) is spare. */
+/* Left unused on purpose: GPIO3 (D2) is a strapping pin. */
 
 #define BOARD_NAME     "xiao_s3"
 

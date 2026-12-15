@@ -81,6 +81,9 @@ static void status_push(op2_core_t *c, uint32_t now_ms, bool force)
     if (c->tp && c->tp->bonded && c->tp->bonded(c->tp->ctx)) {
         s.flags |= OP2_SFLAG_BONDED;
     }
+    if (c->authed && c->link_usable) {
+        s.flags |= OP2_SFLAG_AUTHED;
+    }
     if (c->charging) {
         s.flags |= OP2_SFLAG_CHARGING;
     }
@@ -141,7 +144,15 @@ static bool offline_ensure_session(op2_core_t *c, uint32_t now_ms)
     if (c->offline_session_open) {
         return true;
     }
-    if (c->offline->begin(c->offline->ctx, c->sid, now_ms) != OP2_OFFLINE_OK) {
+    /* After live audio, a flash tail must not overwrite the phone's WAV. */
+    uint8_t sid[sizeof(c->sid)];
+    memcpy(sid, c->sid, sizeof(sid));
+    if (c->pending_seq != 0 && c->audio_start_sent) {
+        c->rnd.bytes(c->rnd.ctx, sid, sizeof(sid));
+        sid[6] = (sid[6] & 15u) | 64u;
+        sid[8] = (sid[8] & 63u) | 128u;
+    }
+    if (c->offline->begin(c->offline->ctx, sid, now_ms) != OP2_OFFLINE_OK) {
         return false;
     }
     c->offline_session_open = true;
@@ -167,6 +178,7 @@ static bool offline_write(op2_core_t *c, const uint8_t *pcm, size_t len, uint32_
     if (rc != OP2_OFFLINE_OK) {
         return false;
     }
+    c->flash_chunks++;
     c->stat_offline_chunks++;
     return true;
 }
@@ -189,14 +201,12 @@ static void flush_pending(op2_core_t *c, bool last, uint32_t now_ms)
         }
         c->stat_dropped_chunks++;
         op2_seq_add_flags(&c->tx_seq, OP2_FLAG_GAP);
-        if (c->offline_full_pending) {
-            c->offline_full_pending = false;
-            op2_core_event(c, OP2_EV_BUFFER_FULL, now_ms);
-        }
+        c->offline_full_pending = false;
+        op2_core_event(c, OP2_EV_BUFFER_FULL, now_ms);
         return;
     }
 
-    if (c->tp && c->tp->notify_audio &&
+    if (c->authed && c->tp && c->tp->notify_audio &&
         c->tp->notify_audio(c->tp->ctx, frame, sizeof(frame)) == 0) {
         return;
     }
@@ -225,6 +235,7 @@ static void capture_start(op2_core_t *c, uint32_t now_ms)
 
     op2_seq_init(&c->tx_seq);
     c->chunks = 0;
+    c->flash_chunks = 0;
     c->pending_valid = false;
     c->capture_start_ms = now_ms;
     c->capture_offline = c->sm.capture_offline;
@@ -240,10 +251,11 @@ static void capture_start(op2_core_t *c, uint32_t now_ms)
     if (c->tp && c->tp->set_audio_link_params) {
         c->tp->set_audio_link_params(c->tp->ctx, true);
     }
-    if (c->capture_offline) {
-        offline_ensure_session(c, now_ms);
+    if (c->capture_offline && !offline_ensure_session(c, now_ms)) {
+        op2_core_event(c, OP2_EV_BUFFER_FULL, now_ms);
+        return;
     }
-    if (c->link_usable) {
+    if (c->link_usable && c->authed) {
         send_control(c, op2_json_audio_start(c->sid_str, c->sm.capture_mode,
                                              c->sm.capture_trigger));
         c->audio_start_sent = true;
@@ -264,8 +276,9 @@ static void capture_stop(op2_core_t *c, uint32_t now_ms)
         c->tp->set_audio_link_params(c->tp->ctx, false);
     }
     if (c->offline_session_open && c->offline && c->offline->end) {
-        c->offline->end(c->offline->ctx, c->chunks,
-                        (uint32_t)(now_ms - c->capture_start_ms));
+        c->offline->end(c->offline->ctx, c->flash_chunks,
+                        c->flash_chunks * (OP2_PCM_BYTES / 2u) * 1000u /
+                        OP2_SAMPLE_RATE_HZ);
     }
     c->offline_session_open = false;
 }
@@ -276,7 +289,7 @@ static void send_audio_end(op2_core_t *c, const char *reason, uint32_t now_ms)
     /* Review item M3: close the session whenever the phone was told it exists.
      * A capture that never announced itself (offline, no link) cannot leave a
      * dangling session; the phone finds it through offline_list instead. */
-    if (c->audio_start_sent || c->link_usable || c->tp == NULL) {
+    if (c->audio_start_sent || (c->link_usable && c->authed) || c->tp == NULL) {
         send_control(c, op2_json_audio_end(c->sid_str, c->chunks, duration, reason,
                                            c->capture_offline));
     }
@@ -584,7 +597,8 @@ void op2_core_on_link(op2_core_t *c, bool connected, bool bonded, bool encrypted
         op2_core_event(c, OP2_EV_LINK_DOWN, now_ms);
         return;
     }
-    op2_core_event(c, OP2_EV_LINK_UP, now_ms);
+    /* Bonding alone must never route microphone frames to a central. */
+    op2_core_event(c, OP2_EV_LINK_DOWN, now_ms);
     if (c->tp) {
         op2_core_set_link_params(c,
                                  c->tp->mtu ? c->tp->mtu(c->tp->ctx) : OP2_MTU_REQUIRED,
@@ -635,6 +649,7 @@ void op2_core_enter_pairing(op2_core_t *c, uint32_t now_ms)
     if (!c) {
         return;
     }
+    if (c->sm.state != OP2_SM_IDLE) return;
     op2_bond_enter_pairing(&c->bond, now_ms);
     if (c->tp && c->tp->set_pairing_mode) {
         c->tp->set_pairing_mode(c->tp->ctx, true);
@@ -646,7 +661,8 @@ void op2_core_factory_reset(op2_core_t *c, uint32_t now_ms)
     if (!c) {
         return;
     }
-    (void)now_ms;
+    if (c->sm.state != OP2_SM_IDLE && c->sm.state != OP2_SM_ERROR) return;
+    if (c->tp && c->tp->set_pairing_mode) c->tp->set_pairing_mode(c->tp->ctx, false);
     op2_bond_factory_reset(&c->bond);
     c->authed = false;
     c->auth_pending = false;
@@ -670,6 +686,7 @@ static void sync_stream(op2_core_t *c, const uint8_t sid[OP2_SYNC_SID_BYTES],
     if (c->sm.state != OP2_SM_SYNCING) {
         op2_core_event(c, OP2_EV_SYNC_START, now_ms);
     }
+    if (c->sm.state != OP2_SM_SYNCING) return;
     uint8_t payload[OP2_SYNC_PAYLOAD_MAX];
     uint8_t frame[OP2_NOTIFY_BYTES];
     for (uint32_t i = 0; i < OP2_SYNC_MAX_FRAMES; i++) {
@@ -699,6 +716,8 @@ static void sync_stream(op2_core_t *c, const uint8_t sid[OP2_SYNC_SID_BYTES],
         }
         offset += (uint32_t)n;
     }
+    /* Every window is independent. A failed transfer must release the button. */
+    op2_core_event(c, OP2_EV_SYNC_DONE, now_ms);
 }
 
 void op2_core_on_control(op2_core_t *c, const char *json, size_t len, uint32_t now_ms)
@@ -725,11 +744,13 @@ void op2_core_on_control(op2_core_t *c, const char *json, size_t len, uint32_t n
         if (!ok) {
             c->authed = false;
             c->auth_pending = false;
+            op2_core_event(c, OP2_EV_LINK_DOWN, now_ms);
             send_error(c, "BAD_TOKEN", "app token mismatch", NULL);
             return;
         }
         c->authed = !pending;
         c->auth_pending = pending;
+        op2_core_event(c, pending ? OP2_EV_LINK_DOWN : OP2_EV_LINK_UP, now_ms);
         if (pending) {
             send_error(c, "TOKEN_REQUIRED",
                        "write a 32-byte token to AA06, then send hello again", NULL);
@@ -922,19 +943,32 @@ void op2_core_on_token(op2_core_t *c, const uint8_t *token, size_t len, uint32_t
     if (!c || !op2_core_access_allowed(c)) {
         return;
     }
-    if (!op2_bond_set_token(&c->bond, token, len)) {
+    if (c->bond.has_token && !c->authed) {
+        send_error(c, "NOT_AUTHED", "authenticate before changing the token", NULL);
+        return;
+    }
+    if (!token || len != OP2_TOKEN_BYTES) {
         send_error(c, "BAD_FIELD", "token must be exactly 32 bytes", NULL);
         return;
     }
-    if (c->store && c->store->save_token) {
-        c->store->save_token(c->store->ctx, token, len);
+    if (c->store && c->store->save_token &&
+        c->store->save_token(c->store->ctx, token, len) != 0) {
+        send_error(c, "STORE_FAILED", "could not save token", NULL);
+        return;
     }
+    op2_bond_set_token(&c->bond, token, len);
+    c->authed = false;
+    op2_core_event(c, OP2_EV_LINK_DOWN, now_ms);
     status_push(c, now_ms, true);
 }
 
 void op2_core_on_provision(op2_core_t *c, const char *json, size_t len, uint32_t now_ms)
 {
     if (!c || !op2_core_access_allowed(c)) {
+        return;
+    }
+    if (!c->authed) {
+        send_error(c, "NOT_AUTHED", "authenticate before provisioning", NULL);
         return;
     }
     if (!json || len == 0 || len > OP2_MAX_ENVELOPE) {
@@ -972,11 +1006,10 @@ void op2_core_on_provision(op2_core_t *c, const char *json, size_t len, uint32_t
         uint8_t raw[OP2_TOKEN_BYTES];
         if (!cJSON_IsString(tok) || !tok->valuestring ||
             strlen(tok->valuestring) != OP2_TOKEN_HEX_LEN ||
-            !op2_hex_decode(tok->valuestring, raw, OP2_TOKEN_BYTES) ||
-            !op2_bond_set_token(&c->bond, raw, OP2_TOKEN_BYTES)) {
+            !op2_hex_decode(tok->valuestring, raw, OP2_TOKEN_BYTES)) {
             ok = false;
-        } else if (c->store && c->store->save_token) {
-            c->store->save_token(c->store->ctx, raw, OP2_TOKEN_BYTES);
+        } else {
+            op2_core_on_token(c, raw, sizeof(raw), now_ms);
         }
     }
     const cJSON *cfg = cJSON_GetObjectItemCaseSensitive(root, "config");

@@ -212,13 +212,16 @@ class HubServices(private val context: Context) {
             onCaptureStarted = { id, mode, trigger, startedAt ->
                 _capture.value = CaptureState(id, mode, trigger, startedAt)
             },
+            language = { appPrefs.language },
+            canTranscribe = { cloudConfig.isConfigured || DemoMode.pins() != null },
+            onCommandSkipped = ::finishSilentCommand,
             onCaptureEnded = { _, _ -> _capture.value = null },
         )
         return CaptureArchiveSink(
             delegate = sttSink,
             directory = audioDir,
             onSaved = { entity ->
-                runBlocking { withContext(Dispatchers.IO) { mergeSession(entity) } }
+                runBlocking { withContext(Dispatchers.IO) { db.runInTransaction { mergeSession(entity) } } }
                 refreshSessions()
             },
             onError = { error ->
@@ -277,25 +280,12 @@ class HubServices(private val context: Context) {
 
     /** The final transcript is archived, then a command-mode capture is routed. */
     private suspend fun handleTranscript(result: PcmTranscript) {
-        withContext(Dispatchers.IO) {
-            db.runInTransaction {
-                mergeSession(
-                    SessionEntity(
-                        id = result.sessionId,
-                        deviceId = null,
-                        startedAtMs = result.startedAtMs,
-                        endedAtMs = result.endedAtMs,
-                        mode = result.mode,
-                        trigger = result.trigger,
-                        durationMs = result.endedAtMs - result.startedAtMs,
-                        chunks = result.chunks,
-                        storedOffline = result.storedOffline,
-                        synced = true,
-                        transcript = result.text,
-                    )
-                )
-            }
+        val saved = withContext(Dispatchers.IO) {
             archive.saveTranscript(result.sessionId, result.text, result.startedAtMs)
+        }
+        if (!saved) {
+            if (result.mode == "command") finishSilentCommand(result.sessionId)
+            return
         }
         _transcripts.emit(result.text)
         refreshSessions()
@@ -465,15 +455,28 @@ class HubServices(private val context: Context) {
 
     fun refreshChat() = chat.refresh()
 
+    private fun finishSilentCommand(id: String) {
+        val link = PinLinkManager.snapshot.value
+        if (link.authed && !link.recording && link.captureSessionId == id) {
+            PinLinkManager.sendControl(Op2Envelope.ttsEnd(id))
+        }
+    }
+
     private suspend fun routeCommand(result: PcmTranscript) {
+        fun stillCurrent(): Boolean = PinLinkManager.snapshot.value.let {
+            it.authed && !it.recording && it.captureSessionId == result.sessionId
+        }
+        if (!stillCurrent()) return
         val endpoints = _endpoints.value.filter { it.enabled }
         if (endpoints.isEmpty()) {
+            finishSilentCommand(result.sessionId)
             _speechErrors.emit(strings.get(R.string.ble_command_no_endpoints))
             return
         }
         try {
             val router = TranscriptRouter { system, user -> cloud.chatCompletion(system, user) }
             val decision = router.route(result.text, endpoints)
+            if (!stillCurrent()) return
             when (decision.kind) {
                 RouteKind.COMMAND -> {
                     val command = gateway.submit(
@@ -487,9 +490,10 @@ class HubServices(private val context: Context) {
                     noteCommand(command)
                 }
                 RouteKind.QUESTION -> askArchive(result.text, speak = true)
-                RouteKind.NOTE -> Unit
+                RouteKind.NOTE -> finishSilentCommand(result.sessionId)
             }
         } catch (e: Exception) {
+            finishSilentCommand(result.sessionId)
             val raw = e.message.orEmpty()
             val message = when {
                 raw.contains("no API key", ignoreCase = true) ->
@@ -571,7 +575,7 @@ class HubServices(private val context: Context) {
                 .transcribeBatch(wav, appPrefs.language)
                 .trim()
             if (text.isEmpty()) return@withContext null
-            archive.saveTranscript(sessionId, text, session.startedAtMs)
+            if (!archive.saveTranscript(sessionId, text, session.startedAtMs)) return@withContext null
             _transcripts.emit(text)
             _sessions.value = archive.recentSessions()
             maybeAutoAnalyze(sessionId, session.mode)
@@ -615,8 +619,9 @@ class HubServices(private val context: Context) {
         scope.launch {
             ttsMutex.withLock {
                 try {
-                    val pcm = cloud.speech(clean)
-                    tts.play(UUID.randomUUID().toString(), pcm, reason)
+                    val pcm = TtsDownlink.from24kHz(cloud.speech(clean))
+                    val result = tts.play(UUID.randomUUID().toString(), pcm, reason)
+                    check(result.started && result.ended && result.bytes == pcm.size) { "Bluetooth" }
                 } catch (e: Exception) {
                     _speechErrors.tryEmit(
                         strings.get(R.string.ble_tts_failed, e.message ?: strings.get(R.string.ble_unknown_error))
@@ -635,8 +640,13 @@ class HubServices(private val context: Context) {
             override fun sendControl(json: String): Boolean =
                 PinLinkManager.sendControl(json)
 
-            override fun writeChunk(frame: ByteArray): Boolean =
-                PinLinkManager.sendTtsFrame(frame)
+            // This runs on Dispatchers.IO. Pace at the speaker clock instead
+            // of dumping seconds of PCM into Android's BLE buffers at once.
+            override fun writeChunk(frame: ByteArray): Boolean {
+                if (!PinLinkManager.sendTtsFrame(frame)) return false
+                java.util.concurrent.locks.LockSupport.parkNanos(7_500_000L)
+                return true
+            }
         })
     }
 
@@ -845,6 +855,40 @@ class HubServices(private val context: Context) {
     private val _syncProgress = MutableStateFlow<Triple<String, Long, Long>?>(null)
     val syncProgress: StateFlow<Triple<String, Long, Long>?> = _syncProgress.asStateFlow()
 
+    // True while paging, false once loaded, null when the user can retry.
+    private val _listing = MutableStateFlow<Boolean?>(false)
+    val listing = _listing.asStateFlow()
+    private var watchdog: kotlinx.coroutines.Job? = null
+
+    private fun watchSync() {
+        watchdog?.cancel()
+        watchdog = scope.launch {
+            delay(15_000)
+            sync.onDisconnect()
+            _listing.value = null
+            _syncProgress.value = null
+        }
+    }
+
+    fun receiveSync(operation: SyncConsumer.() -> Unit) {
+        try {
+            sync.operation()
+        } catch (_: Exception) {
+            // Room or file errors must never crash the Bluetooth callback.
+            // No ACK is sent. The next list request reloads the durable offset.
+            syncDisconnected()
+            _listing.value = null
+        }
+    }
+
+    fun syncDisconnected() {
+        watchdog?.cancel()
+        sync.onDisconnect()
+        _syncProgress.value = null
+        _syncSessions.value = emptyList()
+        _listing.value = false
+    }
+
     private val _syncAlerts = MutableSharedFlow<String>(extraBufferCapacity = 8)
     val syncAlerts: SharedFlow<String> = _syncAlerts.asSharedFlow()
 
@@ -860,6 +904,7 @@ class HubServices(private val context: Context) {
             store = syncStore,
             listener = object : SyncListener {
                 override fun onListed(sessions: List<SyncSession>) {
+                    watchSync()
                     val known = _syncSessions.value.associateBy { it.sessionId }
                     val merged = sessions.map { incoming ->
                         val old = known[incoming.sessionId]
@@ -873,21 +918,25 @@ class HubServices(private val context: Context) {
                         .distinctBy { it.sessionId }
                 }
 
+                override fun onListComplete() {
+                    watchdog?.cancel()
+                    _listing.value = false
+                }
+
                 override fun onProgress(sessionId: String, received: Long, total: Long) {
+                    watchSync()
                     _syncProgress.value = Triple(sessionId, received, total)
                 }
 
                 override fun onSynced(sessionId: String) {
                     val state = syncStore.load(sessionId)
                     val payload = syncStore.payload(sessionId)
+                    runBlocking { archiveSyncedSession(sessionId, state, payload) }
                     _syncSessions.value = _syncSessions.value.filterNot {
                         it.sessionId == sessionId
                     }
+                    watchdog?.cancel()
                     _syncProgress.value = null
-                    // Persist the WAV and the archive row before the pin is
-                    // allowed to delete its copy. This is one short file write;
-                    // losing a recording to an asynchronous race is worse.
-                    runBlocking { archiveSyncedSession(sessionId, state, payload) }
                 }
 
                 override fun onCorrupt(sessionId: String) {
@@ -900,6 +949,11 @@ class HubServices(private val context: Context) {
                 }
 
                 override fun onError(code: String, message: String) {
+                    if (code in setOf("LINK", "CORRUPT", "ARCHIVE", "IO")) {
+                        watchdog?.cancel()
+                        _syncProgress.value = null
+                        _listing.value = null
+                    }
                     scope.launch { _syncAlerts.emit("$code: $message") }
                 }
             },
@@ -907,11 +961,23 @@ class HubServices(private val context: Context) {
     }
 
     fun requestOfflineList() {
+        if (_syncProgress.value != null || _listing.value == true) return
+        _listing.value = true
         _syncSessions.value = emptyList()
+        watchSync()
         sync.requestList()
     }
 
-    fun startSync(sessionId: String): Boolean = sync.startSession(sessionId)
+    fun startSync(sessionId: String): Boolean {
+        if (_listing.value != false || !PinLinkManager.snapshot.value.authed) return false
+        val row = _syncSessions.value.firstOrNull { it.sessionId == sessionId } ?: return false
+        if (!_syncProgress.compareAndSet(null, Triple(sessionId, row.offset, row.bytes))) return false
+        watchSync()
+        if (runCatching { sync.startSession(sessionId) }.getOrDefault(false)) return true
+        watchdog?.cancel()
+        _syncProgress.value = null
+        return false
+    }
 
     /** Saves a synced ADPCM session as a playable WAV and transcribes it. */
     private suspend fun archiveSyncedSession(
@@ -919,11 +985,15 @@ class HubServices(private val context: Context) {
         state: SyncSession?,
         adpcm: ByteArray,
     ) {
-        if (adpcm.isEmpty()) return
+        require(adpcm.isNotEmpty())
         val pcm = Adpcm.decodeToPcm16Le(adpcm)
         val wav = Wav.wrap(pcm)
         val file = File(audioDir, "$sessionId.wav")
-        withContext(Dispatchers.IO) { file.writeBytes(wav) }
+        withContext(Dispatchers.IO) {
+            val tmp = File(audioDir, "$sessionId.wav.tmp")
+            tmp.outputStream().use { it.write(wav); it.fd.sync() }
+            check(tmp.renameTo(file)) { "Failed to commit recording" }
+        }
 
         val duration = state?.durationMs?.takeIf { it > 0 }
             ?: (pcm.size / 32L) // 32 000 B/s = 32 bytes per millisecond
@@ -942,7 +1012,7 @@ class HubServices(private val context: Context) {
             transcript = null,
             audioPath = file.absolutePath,
         )
-        withContext(Dispatchers.IO) { db.sessionDao().upsert(entity) }
+        withContext(Dispatchers.IO) { db.runInTransaction { mergeSession(entity) } }
         refreshSessions()
 
         if (!cloudConfig.isConfigured) return
@@ -952,9 +1022,10 @@ class HubServices(private val context: Context) {
                     .transcribeBatch(wav, appPrefs.language)
                     .trim()
                 if (text.isNotEmpty()) {
-                    withContext(Dispatchers.IO) {
+                    val saved = withContext(Dispatchers.IO) {
                         archive.saveTranscript(sessionId, text, entity.startedAtMs)
                     }
+                    if (!saved) return@launch
                     _transcripts.emit(text)
                     refreshSessions()
                     maybeAutoAnalyze(sessionId, "offline")

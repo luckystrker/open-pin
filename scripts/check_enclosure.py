@@ -15,6 +15,10 @@ import numpy as np
 from stl import mesh as stl_mesh
 
 TARGETS = {
+    "v3/shell.stl": (75.5, 43.0, 20.0),
+    "v3/tray.stl": (65.4, 29.7, 3.7),
+    "v3/lid.stl": (70.0, 43.0, 2.0),
+    "v3/key.stl": (12.6, 12.6, 3.6),
     "openpin_case_a.stl": (85.0, 40.0, 22.0),
     "openpin_case_b.stl": (55.0, 32.0, 16.0),
     # v2 pebble redesign, XIAO-primary rev B (enclosure/v2/)
@@ -71,7 +75,7 @@ def main() -> int:
             continue
         all_errors += check(p, target)
     scanned = sorted(enc.glob("*.stl")) + sorted(enc.glob("v2/*.stl")) \
-        + sorted(enc.glob("v2/modules/*.stl"))
+        + sorted(enc.glob("v2/modules/*.stl")) + sorted(enc.glob("v3/*.stl"))
     for p in scanned:
         rel = p.relative_to(enc).as_posix()
         if rel in TARGETS or p.name in SKIP:

@@ -204,7 +204,7 @@ class DemoGattTransport(private val scenario: String) : GattTransport {
             Op2Status.Status(
                 state = Op2Status.State.fromCode(state),
                 batteryMv = 3900, batteryPct = 72, bufferUsedPct = 12,
-                flags = Op2Status.FLAG_BONDED or Op2Status.FLAG_LED_OK or
+                flags = Op2Status.FLAG_BONDED or Op2Status.FLAG_AUTHED or Op2Status.FLAG_LED_OK or
                     Op2Status.FLAG_LINK_2M,
                 fwMajor = 2, fwMinor = 7, uptimeS = 4200,
             )
@@ -269,7 +269,8 @@ class DemoGattTransport(private val scenario: String) : GattTransport {
     private fun streamSession(sid: ByteArray, offset: Long) {
         var off = offset
         var delayMs = 500L
-        while (off < sessionPayload.size) {
+        var remaining = com.openpin.protocol.sync.SyncConsumer.WINDOW_FRAMES
+        while (off < sessionPayload.size && remaining-- > 0) {
             val end = minOf(off + 218, sessionPayload.size.toLong()).toInt()
             val chunk = sessionPayload.copyOfRange(off.toInt(), end)
             val frame = Op2Sync.build(

@@ -18,6 +18,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.distinctUntilChanged
 
 /**
@@ -30,6 +31,8 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 class PinLinkService : Service() {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+
+    private var attempt: kotlinx.coroutines.Job? = null
 
     override fun onCreate() {
         super.onCreate()
@@ -45,16 +48,30 @@ class PinLinkService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
-            ACTION_CONNECT -> intent.getStringExtra(EXTRA_ADDRESS)?.let {
-                PinLinkManager.connect(it)
+            ACTION_CONNECT -> intent.getStringExtra(EXTRA_ADDRESS)?.let { address ->
+                attempt?.cancel()
+                attempt = scope.launch {
+                    PinLinkManager.connect(address)
+                    // Some stacks never report a failed connection or PHY negotiation.
+                    val linked = kotlinx.coroutines.withTimeoutOrNull(45_000) {
+                        PinLinkManager.snapshot.first {
+                            it.authed || it.phase == PinGattClient.Phase.FAILED ||
+                                it.phase == PinGattClient.Phase.DISCONNECTED
+                        }
+                    }
+                    if (linked?.authed == true) {
+                        PinLinkManager.snapshot.first { !it.authed }
+                    }
+                    stopSelf(startId)
+                }
             }
             ACTION_DISCONNECT -> {
-                PinLinkManager.disconnect()
+                attempt?.cancel()
                 stopSelf()
                 return START_NOT_STICKY
             }
         }
-        return START_STICKY
+        return START_NOT_STICKY
     }
 
     override fun onBind(intent: Intent?): IBinder? = null

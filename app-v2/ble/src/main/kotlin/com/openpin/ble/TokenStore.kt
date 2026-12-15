@@ -27,7 +27,7 @@ class TokenStore(private val context: Context) {
     /** The stored token, or null when nothing is provisioned yet. */
     fun load(): ByteArray? {
         val blob = prefs.getString(KEY_TOKEN, null) ?: return null
-        val raw = Base64.decode(blob, Base64.NO_WRAP)
+        val raw = runCatching { Base64.decode(blob, Base64.NO_WRAP) }.getOrNull() ?: return null
         if (raw.size <= NONCE_BYTES) return null
         val nonce = raw.copyOfRange(0, NONCE_BYTES)
         val body = raw.copyOfRange(NONCE_BYTES, raw.size)

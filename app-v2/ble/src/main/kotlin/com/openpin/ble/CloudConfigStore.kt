@@ -59,14 +59,18 @@ class CloudConfigStore(private val context: Context) : SecretResolver {
         voice: String,
         sttModel: String = "whisper-1",
     ) {
-        prefs.edit()
-            .putString(KEY_BASE_URL, baseUrl.trim())
+        val target = baseUrl.trim().trimEnd('/')
+        val changed = target != this.baseUrl.trimEnd('/')
+        require(!changed || apiKey.isNotBlank() || !hasKey())
+        val editor = prefs.edit()
+            .putString(KEY_BASE_URL, target)
             .putString(KEY_CHAT_MODEL, chatModel)
             .putString(KEY_TTS_MODEL, ttsModel)
             .putString(KEY_TTS_VOICE, voice)
             .putString(KEY_STT_MODEL, sttModel)
-            .apply()
-        if (apiKey.isNotEmpty()) storeSecret(KEY_API_KEY, apiKey)
+        // Publish the new provider and its key in the same preference edit.
+        if (apiKey.isNotBlank()) editor.putString(KEY_API_KEY, encrypt(apiKey.trim()))
+        editor.apply()
     }
 
     fun setSttCapability(capability: String) {
@@ -76,7 +80,7 @@ class CloudConfigStore(private val context: Context) : SecretResolver {
     /** Stores an endpoint secret (webhook token, agent key) under a stable ref. */
     fun saveNamedSecret(ref: String, value: String) {
         if (ref.isBlank() || value.isBlank()) return
-        storeSecret(ref, value)
+        prefs.edit().putString(ref, encrypt(value)).apply()
     }
 
     fun hasNamedSecret(ref: String?): Boolean =
@@ -108,19 +112,17 @@ class CloudConfigStore(private val context: Context) : SecretResolver {
     /** Resolves a secret reference at call time, never at configuration time. */
     override fun resolve(ref: String?): String? = ref?.let { loadSecret(it) }
 
-    private fun storeSecret(name: String, value: String) {
+    private fun encrypt(value: String): String {
         val cipher = javax.crypto.Cipher.getInstance(TRANSFORMATION)
         cipher.init(javax.crypto.Cipher.ENCRYPT_MODE, secretKey())
         val body = cipher.doFinal(value.toByteArray(Charsets.UTF_8))
         val blob = cipher.iv + body
-        prefs.edit()
-            .putString(name, Base64.encodeToString(blob, Base64.NO_WRAP))
-            .apply()
+        return Base64.encodeToString(blob, Base64.NO_WRAP)
     }
 
     private fun loadSecret(name: String): String? {
         val blob = prefs.getString(name, null) ?: return null
-        val raw = Base64.decode(blob, Base64.NO_WRAP)
+        val raw = runCatching { Base64.decode(blob, Base64.NO_WRAP) }.getOrNull() ?: return null
         if (raw.size <= NONCE_BYTES) return null
         return try {
             val cipher = javax.crypto.Cipher.getInstance(TRANSFORMATION)

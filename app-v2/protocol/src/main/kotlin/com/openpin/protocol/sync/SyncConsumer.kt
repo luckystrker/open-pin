@@ -42,6 +42,7 @@ interface SyncStore {
 }
 
 interface SyncListener {
+    fun onListComplete() = Unit
     fun onListed(sessions: List<SyncSession>) = Unit
     fun onProgress(sessionId: String, received: Long, total: Long) = Unit
     fun onSynced(sessionId: String) = Unit
@@ -66,21 +67,30 @@ class SyncConsumer(
     private val maxFailures: Int = 3,
 ) {
 
+    companion object {
+        const val WINDOW_FRAMES = 8 // OP2_SYNC_MAX_FRAMES in op2_core.h
+    }
+
+    private var framesLeft = 0
     private var current: String? = null
     private var listing = false
 
     /** Ask for the first page of the session list. */
+    @Synchronized
     fun requestList(offset: Long = 0) {
-        listing = true
-        link.sendControl(Op2Envelope.offlineListRequest(offset))
+        listing = link.sendControl(Op2Envelope.offlineListRequest(offset))
+        if (!listing) listener.onError("LINK", "Could not request the offline list")
     }
 
     /**
      * Handle an `offline_list` reply. Returns the page; when the pin set
      * `next`, the next page is requested automatically.
      */
+    @Synchronized
     fun onListReply(envelope: Op2Envelope.Envelope): List<SyncSession> {
-        val page = envelope.sessions.orEmpty().map { info ->
+        val page = envelope.sessions.orEmpty().mapNotNull { info ->
+            if (Op2Token.uuidFromString(info.sessionId) == null || info.bytes <= 0 ||
+                info.bytes > 8 * 1024 * 1024L) return@mapNotNull null
             val known = store.load(info.sessionId)
             SyncSession(
                 sessionId = info.sessionId,
@@ -88,7 +98,9 @@ class SyncConsumer(
                 bytes = info.bytes,
                 durationMs = info.durationMs,
                 crc32 = info.crc32,
-                synced = known?.synced ?: info.synced,
+                // A pin can retain an ACKed session if the delete was lost.
+                // Re-verify a local copy before attempting deletion again.
+                synced = false,
                 corrupt = known?.corrupt ?: false,
                 offset = known?.offset ?: 0,
                 failures = known?.failures ?: 0,
@@ -98,20 +110,33 @@ class SyncConsumer(
         listener.onListed(page)
         val next = envelope.next ?: 0
         if (listing && next > 0) {
-            link.sendControl(Op2Envelope.offlineListRequest(next))
+            requestList(next)
         } else {
             listing = false
+            listener.onListComplete()
         }
         return page
     }
 
     /** Start (or resume) a session from its persisted offset. */
+    @Synchronized
     fun startSession(sessionId: String): Boolean {
         val session = store.load(sessionId) ?: return false
         if (session.corrupt || session.synced) return false
+        if (current != null && current != sessionId) return false
+        if (Op2Token.uuidFromString(sessionId) == null) return false
         current = sessionId
-        val sid = Op2Token.uuidFromString(sessionId) ?: return false
-        return link.sendResumeRequest(sid, session.offset)
+        if (session.offset == session.bytes) return finish(session)
+        return requestWindow(session)
+    }
+
+    private fun requestWindow(session: SyncSession): Boolean {
+        framesLeft = WINDOW_FRAMES
+        val sid = Op2Token.uuidFromString(session.sessionId) ?: return false
+        if (link.sendResumeRequest(sid, session.offset)) return true
+        current = null
+        listener.onError("LINK", "Could not request more audio")
+        return false
     }
 
     /**
@@ -119,19 +144,23 @@ class SyncConsumer(
      * consumer has no memory of it, so the store is asked which session has a
      * persisted offset and is neither synced nor corrupt.
      */
+    @Synchronized
     fun resume(): Boolean {
         val id = current ?: store.inFlight()?.sessionId ?: return false
         return startSession(id)
     }
 
     /** A link drop keeps the persisted offset; nothing is restarted. */
+    @Synchronized
     fun onDisconnect() {
-        // the offset is already persisted per frame, so nothing to do here
+        listing = false
+        current = null
     }
 
     /**
      * Feed one AA05 notification. Returns true when the frame was accepted.
      */
+    @Synchronized
     fun onBulkFrame(data: ByteArray): Boolean {
         val id = current ?: return false
         val session = store.load(id) ?: return false
@@ -146,37 +175,55 @@ class SyncConsumer(
         }
         if (frame.header.offset != session.offset) {
             // a duplicate or a gap: re-request from the last good offset
-            link.sendResumeRequest(frame.header.sessionId, session.offset)
+            if (frame.header.offset > session.offset) requestWindow(session)
             return false
+        }
+        if (frame.payload.isEmpty() || frame.payload.size > session.bytes - session.offset) {
+            return fail(session, "FRAME_LENGTH", "invalid payload length")
         }
         store.appendPayload(id, session.offset, frame.payload)
         val received = session.offset + frame.payload.size
         val updated = session.copy(offset = received)
         store.save(updated)
         listener.onProgress(id, received, session.bytes)
-        if (received < session.bytes) return true
+        if (received < session.bytes) {
+            framesLeft--
+            return framesLeft > 0 || requestWindow(updated)
+        }
+        return finish(updated)
+    }
 
-        // last frame: verify the whole session
+    private fun finish(session: SyncSession): Boolean {
+        val id = session.sessionId
+        val received = session.offset
         val payload = store.payload(id)
         val ok = payload.size.toLong() == session.bytes &&
             Op2Sync.crc32(payload) == session.crc32
-        link.sendControl(
-            Op2Envelope.syncAck(id, received, crcOk = ok)
-        )
         if (!ok) {
+            link.sendControl(Op2Envelope.syncAck(id, received, crcOk = false))
             // every frame passed its own CRC, so the accumulated payload is
             // suspect as a whole: start again from the beginning of the session
             store.clearPayload(id)
             return fail(
-                updated.copy(offset = 0), "SESSION_CRC",
+                session.copy(offset = 0), "SESSION_CRC",
                 "the session CRC does not match"
             )
         }
-        val synced = updated.copy(synced = true, failures = 0)
-        store.save(synced)
-        listener.onSynced(id)
-        // delete-after-ack, never before
-        link.sendControl(Op2Envelope.deleteSession(id))
+        // The listener must durably commit the WAV and archive record first.
+        // On failure keep the complete local payload for a no-radio retry.
+        try {
+            listener.onSynced(id)
+        } catch (e: Exception) {
+            current = null
+            listener.onError("ARCHIVE", e.message ?: "Could not save recording")
+            return false
+        }
+        if (!link.sendControl(Op2Envelope.syncAck(id, received, crcOk = true)) ||
+            !link.sendControl(Op2Envelope.deleteSession(id))) {
+            current = null
+            listener.onError("LINK", "Recording saved, pin cleanup pending")
+            return false
+        }
         store.delete(id)
         current = null
         return true
@@ -195,10 +242,10 @@ class SyncConsumer(
         val updated = session.copy(failures = failures)
         store.save(updated)
         listener.onError(code, message)
-        val sid = Op2Token.uuidFromString(session.sessionId)
-        if (sid != null) link.sendResumeRequest(sid, session.offset)
+        requestWindow(updated)
         return false
     }
 
+    @Synchronized
     fun currentSession(): String? = current
 }

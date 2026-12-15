@@ -31,7 +31,7 @@
 #include "op2_sync.h"
 
 #define OP2_STATUS_PERIOD_MS      30000u
-#define OP2_SYNC_MAX_FRAMES       32u    /* per sync_request; resume via offset */
+#define OP2_SYNC_MAX_FRAMES       8u     /* also SyncConsumer.WINDOW_FRAMES */
 #define OP2_AUDIO_READ_TIMEOUT_MS 12u
 #define OP2_WATCHDOG_MS           120000u
 /* A tts_start that is followed by no audio is a failed pipeline, not a slow
@@ -151,6 +151,7 @@ typedef struct op2_core {
     uint8_t  sid[OP2_SYNC_SID_BYTES];
     char     sid_str[OP2_ID_LEN];
     uint32_t chunks;
+    uint32_t flash_chunks;
     uint32_t capture_start_ms;
     uint8_t  pending_pcm[OP2_PCM_BYTES];
     uint16_t pending_seq;

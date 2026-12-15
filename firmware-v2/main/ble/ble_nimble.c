@@ -299,7 +299,19 @@ static int read_flat(struct ble_gatt_access_ctxt *ctxt, const uint8_t *data,
     return os_mbuf_append(ctxt->om, data, len) == 0 ? 0 : BLE_ATT_ERR_UNLIKELY;
 }
 
+static int handle_access(uint16_t conn_handle, uint16_t attr_handle,
+                         struct ble_gatt_access_ctxt *ctxt, void *arg);
+
 static int gatt_access(uint16_t conn_handle, uint16_t attr_handle,
+                       struct ble_gatt_access_ctxt *ctxt, void *arg)
+{
+    platform_lock();
+    int rc = handle_access(conn_handle, attr_handle, ctxt, arg);
+    platform_unlock();
+    return rc;
+}
+
+static int handle_access(uint16_t conn_handle, uint16_t attr_handle,
                        struct ble_gatt_access_ctxt *ctxt, void *arg)
 {
     int chr = (int)(intptr_t)arg;
@@ -447,7 +459,7 @@ static int notify_raw(uint16_t val_handle, const uint8_t *data, size_t len)
 static int tp_notify_audio(void *ctx, const uint8_t *data, size_t len)
 {
     (void)ctx;
-    if (!s_sub_audio) {
+    if (!s_sub_audio || !s_encrypted || !s_bonded || !s_core || !s_core->authed) {
         return -1;   /* the phone has not enabled AA01 notifications */
     }
     return notify_raw(h_audio, data, len);
@@ -603,7 +615,19 @@ const op2_transport_t *ble_transport(void)
 
 /* ---------------- GAP events ---------------- */
 
+static int handle_gap(struct ble_gap_event *event, void *arg);
+
 static int gap_event(struct ble_gap_event *event, void *arg)
+{
+    /* TX completions do not touch the state machine. */
+    if (event->type == BLE_GAP_EVENT_NOTIFY_TX) return 0;
+    platform_lock();
+    int rc = handle_gap(event, arg);
+    platform_unlock();
+    return rc;
+}
+
+static int handle_gap(struct ble_gap_event *event, void *arg)
 {
     (void)arg;
 
@@ -632,6 +656,12 @@ static int gap_event(struct ble_gap_event *event, void *arg)
                      s_had_bond_at_connect ? "yes" : "no");
         } else {
             s_had_bond_at_connect = false;
+        }
+        /* Restore link encryption with a known peer before the first
+         * protected GATT write. New bonds still require the physical button. */
+        if (s_had_bond_at_connect) {
+            int rc = ble_gap_security_initiate(s_conn);
+            if (rc && rc != BLE_HS_EALREADY) ESP_LOGW(TAG, "resume encryption: %d", rc);
         }
         apply_link_preferences();
         push_link_state();
@@ -674,6 +704,7 @@ static int gap_event(struct ble_gap_event *event, void *arg)
         }
         if (status == 0 && s_bonded && !s_had_bond_at_connect) {
             ESP_LOGI(TAG, "bond created inside the pairing window");
+            s_had_bond_at_connect = true;
             s_pairing_mode = false;   /* one bond per button press */
             if (s_core) {
                 op2_bond_exit_pairing(&s_core->bond);
@@ -736,6 +767,7 @@ static int gap_event(struct ble_gap_event *event, void *arg)
         return 0;
 
     case BLE_GAP_EVENT_REPEAT_PAIRING: {
+        if (!s_pairing_mode) return BLE_GAP_REPEAT_PAIRING_IGNORE;
         ESP_LOGW(TAG, "repeat pairing: replacing the conflicting bond");
         struct ble_gap_conn_desc d;
         if (ble_gap_conn_find(event->repeat_pairing.conn_handle, &d) == 0) {
@@ -820,7 +852,7 @@ int ble_init(const char *device_name)
     /* The app descriptor is generated from the repository VERSION file, so the
      * Pin screen shows the same version as the release tag and the APK. */
     ble_svc_dis_data.firmware_revision = esp_app_get_description()->version;
-    ble_svc_dis_data.hardware_revision = "v2";
+    ble_svc_dis_data.hardware_revision = "v3";
     ble_svc_dis_data.software_revision = esp_app_get_description()->version;
     ble_svc_dis_data.manufacturer_name = "open-pin project";
     ble_svc_dis_init();

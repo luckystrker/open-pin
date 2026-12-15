@@ -55,9 +55,10 @@ fun SettingsScreen(
     val language by vm.language.collectAsStateWithLifecycle()
     val theme by vm.theme.collectAsStateWithLifecycle()
     val configured by vm.cloudConfigured.collectAsStateWithLifecycle()
+    val capture by vm.capture.collectAsStateWithLifecycle()
     val settings = remember { vm.providerSettings() }
     var maskedKey by remember { mutableStateOf("") }
-    LaunchedEffect(Unit) {
+    LaunchedEffect(configured) {
         maskedKey = vm.maskedProviderKey()
     }
 
@@ -195,8 +196,14 @@ fun SettingsScreen(
                     Spacer(Modifier.height(BSpacing.lg))
                     BPrimaryButton(
                         text = stringResource(R.string.action_save),
+                        enabled = capture == null,
                         onClick = {
-                            val valid = baseUrl.trim().matches(Regex("^https?://.+"))
+                            val valid = runCatching {
+                                val uri = java.net.URI(baseUrl.trim())
+                                uri.scheme in listOf("https", "http") && !uri.host.isNullOrBlank() &&
+                                    uri.rawUserInfo == null && uri.rawQuery == null && uri.rawFragment == null &&
+                                    uri.port != 0 && uri.port <= 65535
+                            }.getOrDefault(false)
                             urlError = !valid
                             if (valid) {
                                 vm.saveProvider(
@@ -207,8 +214,11 @@ fun SettingsScreen(
                                     ttsVoice = ttsVoice,
                                     sttModel = sttModel,
                                     sttCapability = sttCapability,
+                                    onSaved = { mask ->
+                                        maskedKey = mask
+                                        apiKey = ""
+                                    },
                                 )
-                                apiKey = ""
                             }
                         },
                     )

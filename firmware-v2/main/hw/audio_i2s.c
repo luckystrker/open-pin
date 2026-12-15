@@ -51,15 +51,24 @@ audio_transport_t *audio_create(void)
     }
 
     i2s_chan_config_t rx_chan = I2S_CHANNEL_DEFAULT_CONFIG(I2S_NUM_0, I2S_ROLE_MASTER);
+    rx_chan.dma_frame_num = OP2_PCM_BYTES / 2;  /* one 7.5 ms chunk */
+    rx_chan.dma_desc_num = 12;
     rx_chan.auto_clear = false;
     ESP_ERROR_CHECK(i2s_new_channel(&rx_chan, NULL, &a->rx));
     i2s_std_config_t rx_cfg = std_cfg();
+    /* INMP441 requires 64 SCK cycles per WS. Read both 32-bit slots
+     * explicitly, including the inactive right slot. */
+    rx_cfg.slot_cfg = (i2s_std_slot_config_t)I2S_STD_PHILIPS_SLOT_DEFAULT_CONFIG(
+        I2S_DATA_BIT_WIDTH_32BIT, I2S_SLOT_MODE_STEREO);
     rx_cfg.gpio_cfg.bclk = (gpio_num_t)PIN_MIC_SCK;
     rx_cfg.gpio_cfg.ws = (gpio_num_t)PIN_MIC_WS;
     rx_cfg.gpio_cfg.din = (gpio_num_t)PIN_MIC_SD;
     ESP_ERROR_CHECK(i2s_channel_init_std_mode(a->rx, &rx_cfg));
 
     i2s_chan_config_t tx_chan = I2S_CHANNEL_DEFAULT_CONFIG(I2S_NUM_1, I2S_ROLE_MASTER);
+    tx_chan.auto_clear = true;
+    tx_chan.dma_desc_num = 3;
+    tx_chan.dma_frame_num = OP2_PCM_BYTES / 2;
     ESP_ERROR_CHECK(i2s_new_channel(&tx_chan, &a->tx, NULL));
     i2s_std_config_t tx_cfg = std_cfg();
     tx_cfg.gpio_cfg.bclk = (gpio_num_t)PIN_AMP_BCLK;
@@ -83,6 +92,8 @@ void audio_destroy(audio_transport_t *a)
         i2s_del_channel(a->rx);
     }
     if (a->tx) {
+        /* At most three 7.5 ms DMA buffers plus the current frame. */
+        vTaskDelay(pdMS_TO_TICKS(31));
         i2s_channel_disable(a->tx);
         i2s_del_channel(a->tx);
     }
@@ -106,10 +117,15 @@ int audio_read_chunk(audio_transport_t *a, uint8_t *pcm, size_t len, uint32_t ti
     if (!a || !a->capturing || !pcm) {
         return -1;
     }
+    if (len != OP2_PCM_BYTES) return -1;
+    uint32_t slots[OP2_PCM_BYTES / 2][2];
     size_t got = 0;
-    esp_err_t err = i2s_channel_read(a->rx, pcm, len, &got, pdMS_TO_TICKS(timeout_ms));
-    if (err != ESP_OK || got != len) {
-        return -1;
+    esp_err_t err = i2s_channel_read(a->rx, slots, sizeof(slots), &got, timeout_ms);
+    if (err != ESP_OK || got != sizeof(slots)) return -1;
+    for (size_t i = 0; i < len / 2; ++i) {
+        /* High 16 bits of the left-justified two's complement sample. */
+        pcm[i * 2]     = (uint8_t)(slots[i][0] >> 16);
+        pcm[i * 2 + 1] = (uint8_t)(slots[i][0] >> 24);
     }
     return 0;
 }
@@ -148,6 +164,8 @@ int audio_write_chunk(audio_transport_t *a, const uint8_t *pcm, size_t len)
 void audio_stop_playback(audio_transport_t *a)
 {
     if (a && a->playing) {
+        /* At most three 7.5 ms DMA buffers plus the current frame. */
+        vTaskDelay(pdMS_TO_TICKS(31));
         i2s_channel_disable(a->tx);
         a->playing = false;
     }

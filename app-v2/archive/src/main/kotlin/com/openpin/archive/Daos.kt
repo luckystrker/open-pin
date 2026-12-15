@@ -7,7 +7,8 @@ import androidx.room.Query
 
 @Dao
 interface SessionDao {
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    // SQLite REPLACE deletes the parent and cascades to segments and summaries.
+    @androidx.room.Upsert
     fun upsert(session: SessionEntity)
 
     @Query("SELECT * FROM sessions ORDER BY startedAtMs DESC LIMIT :limit")

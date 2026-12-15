@@ -39,6 +39,20 @@ class ArchiveRepositoryInstrumentedTest {
     }
 
     @Test
+    fun replacingTranscriptKeepsSummariesAndHonoursDeletion() {
+        seedSession("s1", "first")
+        repo.saveSummary("s1", "review moved", "test-model")
+        assertTrue(repo.saveTranscript("s1", "second", 100))
+        db.sessionDao().upsert(checkNotNull(db.sessionDao().byId("s1")).copy(audioPath = "s1.wav"))
+        assertEquals("second", db.transcriptDao().forSession("s1").single().text)
+        assertEquals("review moved", db.summaryDao().forSession("s1").single().text)
+        repo.deleteSession("s1")
+        assertTrue(!repo.saveTranscript("s1", "late", 100))
+        assertNull(repo.detail("s1"))
+        assertTrue(repo.search("late").isEmpty())
+    }
+
+    @Test
     fun summaryIsStoredAndIndexed() {
         seedSession("s1", "we agreed to move the review")
         repo.saveSummary("s1", "review moved", "test-model")

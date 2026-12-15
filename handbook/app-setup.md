@@ -56,11 +56,12 @@ If your default `java` is older than 17, point Gradle at a JDK 17:
 1. Install the package on a phone with Android 10 or newer and Bluetooth 5.
 2. The Welcome screen explains the three-step product: press the pin, the
    phone writes it down, ask any time. Choose **Connect your pin** or skip.
-3. **Hold the pin's button** until the LED blinks. That opens the pairing
-   window; a bond created outside it is discarded.
-4. Pick the pin, wait for the link, then press **Provision token**. The app
-   generates a 32-byte token, stores it with an Android Keystore key and writes
-   it to the pin. The token is never shown in clear text.
+3. Hold the button for five seconds and release when the LED blinks.
+   Select the pin within 60 seconds. Holding for ten seconds resets credentials.
+4. Pair with the system prompt. The phone provisions the 32-byte token
+   automatically on a new pin and waits for authenticated status. When
+   reconnecting, select the saved pin. For BAD_TOKEN use the original phone
+   or follow the reset notes in the [build guide](build-guide.md).
 5. The link runs in a foreground service, so capture is not interrupted when
    the app goes to the background.
 
@@ -77,11 +78,18 @@ shapes.
 | Field | Meaning |
 |---|---|
 | Base URL | e.g. `https://api.openai.com/v1` or your own gateway |
-| API key | Keystore-backed, shown only masked; blank keeps the current key |
+| API key | Keystore-backed, shown only masked; changing the URL requires entering a key |
 | Chat model | cards, tasks, memory, recap and archive chat |
 | Speech model | transcription, default `whisper-1` |
 | Speech recognition | **streaming** (live captions) or **after recording** (batch) |
 | TTS model / voice | speech synthesis used for pin playback |
+
+Use the matching 0.4.0 build. Earlier published APKs do not implement this
+handshake. Batch transcription is the default. Streaming requires a compatible
+custom WebSocket endpoint at /audio/transcriptions/stream. A standard REST
+endpoint alone does not provide live captions. With credentials configured,
+recordings are sent for transcription even when auto-analysis is disabled.
+Select HTTPS. Plain HTTP transmits credentials and data without encryption.
 
 The provider is optional. Without one, capture, transcript storage, playback
 and the local archive still work; analysis, chat and recap show a teaching
@@ -103,7 +111,7 @@ drill-ins, so the bar is hidden there.
 | **Recording detail** | Card, key points, decisions, open questions, tasks, memories, collapsible transcript, player, share, re-analyze, transcribe, delete |
 | **Memory** | Suggested / saved / archived, kind filters, add sheet, detail with source link, reminder sheet, save/dismiss/restore/delete |
 | **Assistant** | Persisted multi-turn chat, grounded answers with citation chips, clear, provider-missing state |
-| **Pin** | Device state, battery, firmware, MTU, pairing, provision/forget token, AI access, recent clients, Settings and Agents links |
+| **Pin** | Device state, battery, firmware, MTU, pairing, automatic pairing key and local key removal, AI access, recent clients, Settings and Agents links |
 | **Settings** | Provider form, consent and auto-analysis, language, theme, privacy, about |
 | **Agents & commands** | Endpoint list, dry-run, command history, detail with audit and retry |
 | **Pairing / Sync** | Scan and connect; offline session list, progress, resume, corrupt state |
@@ -173,8 +181,7 @@ rows, notes, commands and audit rows together.
 ## 10. Privacy
 
 Recording starts only from the pin; the LED is solid for the whole capture.
-The archive is stored in app-private storage. The archive key and all tokens
-are Keystore-backed and never logged. There is no vendor cloud in the loop: the
+The archive is stored in app-private storage. The app and provider tokens use Keystore-backed storage. The WAV and database rely on the app sandbox. There is no vendor cloud in the loop: the
 provider is the one you configure, and MCP is local, read-only and Wi-Fi-only.
 
 ## 11. Troubleshooting
@@ -191,7 +198,5 @@ provider is the one you configure, and MCP is local, read-only and Wi-Fi-only.
 
 ## 12. Screenshots
 
-The current light/dark and EN/RU captures live in
-[`docs/screenshots-v3/`](../docs/screenshots-v3/). The emulator suite renders
-the real Compose screens with real resources; no fake metrics or participants
-are shown.
+The screenshot galleries from earlier versions predate this interface update.
+The 0.4.0 screens still require device verification.

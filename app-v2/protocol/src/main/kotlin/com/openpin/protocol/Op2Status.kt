@@ -10,7 +10,7 @@ package com.openpin.protocol
  * off 1   battery_mv:u16
  * off 3   battery_pct:u8
  * off 4   buffer_used_pct:u8
- * off 5   flags:u8          bit0 bonded, bit1 charging, bit2 led_ok, bit3 link_2m
+ * off 5   flags:u8          bit0 bonded, bit1 charging, bit2 led_ok, bit3 link_2m, bit4 authenticated
  * off 6   fw_major:u8
  * off 7   fw_minor:u8
  * off 8   uptime_s:u32
@@ -40,6 +40,7 @@ object Op2Status {
     const val FLAG_CHARGING = 0x02
     const val FLAG_LED_OK = 0x04
     const val FLAG_LINK_2M = 0x08
+    const val FLAG_AUTHED = 0x10
 
     enum class State(val code: Int) {
         IDLE(0),
@@ -69,6 +70,7 @@ object Op2Status {
         val reserved: Int = 0,
     ) {
         val bonded: Boolean get() = flags and FLAG_BONDED != 0
+        val authenticated: Boolean get() = flags and FLAG_AUTHED != 0
         val charging: Boolean get() = flags and FLAG_CHARGING != 0
         val ledOk: Boolean get() = flags and FLAG_LED_OK != 0
         val link2m: Boolean get() = flags and FLAG_LINK_2M != 0

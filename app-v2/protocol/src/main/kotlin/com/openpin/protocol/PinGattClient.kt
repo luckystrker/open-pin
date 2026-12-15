@@ -13,7 +13,7 @@ import java.util.UUID
  *     retried silently;
  *  4. enable the CCCDs on AA01..AA05 - every custom characteristic rejects
  *     access unless the link is bonded and encrypted;
- *  5. write the 32-byte app token to AA06, then send `hello` with it;
+ *  5. present the saved token in `hello`. Only provision a fresh pin on TOKEN_REQUIRED.
  *  6. wait for the status push the pin sends after handling `hello`.
  *
  * The pin publishes its own `hello` as soon as the link is usable, which can
@@ -82,7 +82,7 @@ class PinGattClient(
     private var bondRequested = false
     private var cccdPending = mutableListOf<UUID>()
     private var cccdDone = 0
-    private var tokenWritten = false
+    private var liveDictation: String? = null
     private var helloSent = false
     private var manufacturer: String? = null
     private var model: String? = null
@@ -94,11 +94,17 @@ class PinGattClient(
 
     // ------------------------------------------------------------- commands
     fun connect(address: String) {
+        mtu = 0
+        phyTx = GattPhy.LE_1M
+        phyRx = GattPhy.LE_1M
+        manufacturer = null
+        model = null
+        firmware = null
         this.address = address
         bonded = transport.isBonded(address)
         authed = false
         helloSent = false
-        tokenWritten = false
+        liveDictation = null
         mtuDone = false
         phyDone = false
         negotiationHandled = false
@@ -141,7 +147,11 @@ class PinGattClient(
         val ok = transport.writeCharacteristic(
             Op2Uuids.TOKEN, token, GattWriteType.DEFAULT
         )
-        if (ok) tokenWritten = true
+        if (ok) {
+            authed = false
+            helloSent = false
+            setPhase(Phase.AUTHENTICATING, "saving app token")
+        }
         return ok
     }
 
@@ -205,8 +215,13 @@ class PinGattClient(
             return
         }
         setPhase(Phase.NEGOTIATING, "requesting MTU 247 and the 2M PHY")
-        transport.requestMtu(Op2Link.MTU_REQUIRED)
-        transport.requestPhy(GattPhy.LE_2M, GattPhy.LE_2M)
+        if (!transport.requestMtu(Op2Link.MTU_REQUIRED)) {
+            fail("MTU_FAILED", "could not request the audio MTU")
+            return
+        }
+        if (!transport.requestPhy(GattPhy.LE_2M, GattPhy.LE_2M)) {
+            onPhyChanged(GattPhy.LE_1M, GattPhy.LE_1M, -1)
+        }
     }
 
     override fun onMtuChanged(mtu: Int, status: Int) {
@@ -228,7 +243,7 @@ class PinGattClient(
     private fun afterNegotiation() {
         // A real stack can deliver more than one MTU or PHY callback; the
         // sequence below must run exactly once per connection.
-        if (!mtuDone || !phyDone || negotiationHandled) return
+        if (phase != Phase.NEGOTIATING || !mtuDone || !phyDone || negotiationHandled) return
         negotiationHandled = true
         val addr = address ?: return
         if (bonded || transport.isBonded(addr)) {
@@ -245,8 +260,9 @@ class PinGattClient(
 
     override fun onBondStateChanged(bonded: Boolean) {
         this.bonded = bonded
-        if (!bonded) return
-        if (phase == Phase.BONDING || phase == Phase.NEGOTIATING) {
+        if (!bonded && phase == Phase.BONDING) {
+            fail("PAIRING_REFUSED", "Hold the button for five seconds and retry")
+        } else if (bonded && phase == Phase.BONDING) {
             startNotifySetup()
         }
     }
@@ -255,21 +271,25 @@ class PinGattClient(
         cccdPending = Op2Uuids.NOTIFY_CHARACTERISTICS.toMutableList()
         cccdDone = 0
         setPhase(Phase.NOTIFY_SETUP, "enabling notifications")
-        for (uuid in cccdPending) {
-            transport.setNotification(uuid, true)
-            transport.writeDescriptor(
-                uuid, Op2Uuids.CCCD, byteArrayOf(0x01, 0x00)
-            )
+        enableNextNotification()
+    }
+
+    private fun enableNextNotification() {
+        val uuid = cccdPending[cccdDone]
+        if (!transport.setNotification(uuid, true) ||
+            !transport.writeDescriptor(uuid, Op2Uuids.CCCD, byteArrayOf(1, 0))) {
+            fail("CCCD_FAILED", "could not subscribe to $uuid")
         }
     }
 
     override fun onDescriptorWritten(characteristic: UUID, status: Int) {
+        if (phase != Phase.NOTIFY_SETUP || characteristic != cccdPending.getOrNull(cccdDone)) return
         if (status != 0) {
             fail("CCCD_FAILED", "could not enable notifications on $characteristic")
             return
         }
         cccdDone++
-        if (cccdDone < cccdPending.size) return
+        if (cccdDone < cccdPending.size) return enableNextNotification()
         readDeviceInformation()
         startAuthentication()
     }
@@ -282,24 +302,24 @@ class PinGattClient(
     }
 
     private fun startAuthentication() {
-        val addr = address ?: return
         setPhase(Phase.AUTHENTICATING, "authenticating")
-        val token = tokenProvider()
-        if (token != null && !tokenWritten) {
-            writeToken(token)
-        }
         sendHello()
     }
 
     private fun sendHello() {
         if (helloSent) return
         helloSent = true
-        sendControl(Op2Envelope.hello(tokenProvider(), deviceId = "android"))
+        if (!sendControl(Op2Envelope.hello(tokenProvider(), deviceId = "android"))) {
+            fail("WRITE_FAILED", "could not send hello")
+        }
     }
 
     override fun onCharacteristicWritten(characteristic: UUID, status: Int) {
         if (status != 0) {
-            listener?.onError("WRITE_FAILED", "write to $characteristic failed")
+            if (phase == Phase.AUTHENTICATING) fail("WRITE_FAILED", "authentication write failed")
+            else listener?.onError("WRITE_FAILED", "write to $characteristic failed")
+        } else if (characteristic == Op2Uuids.TOKEN && phase == Phase.AUTHENTICATING) {
+            sendHello()
         }
     }
 
@@ -336,10 +356,19 @@ class PinGattClient(
             return
         }
         when (env.type) {
-            Op2Envelope.Type.AUDIO_START -> audio.startSession(env.sessionId, env.mode, env.trigger)
-            Op2Envelope.Type.AUDIO_END -> audio.endSession(
-                env.sessionId, env.reason, env.storedOffline == true
-            )
+            Op2Envelope.Type.AUDIO_START -> {
+                liveDictation = env.sessionId.takeIf { env.mode == "dictation" }
+                audio.startSession(env.sessionId, env.mode, env.trigger)
+            }
+            Op2Envelope.Type.AUDIO_END -> {
+                audio.endSession(env.sessionId, env.reason, env.storedOffline == true)
+                // Dictation has no spoken reply, even without a cloud provider.
+                val id = liveDictation
+                if (id != null && id == env.sessionId && env.storedOffline != true && env.reason != "error") {
+                    sendControl(Op2Envelope.ttsEnd(id))
+                }
+                liveDictation = null
+            }
             Op2Envelope.Type.HELLO -> {
                 // The pin's own hello: answer with hello_ack so it can apply
                 // our session limit.
@@ -353,7 +382,7 @@ class PinGattClient(
                     detail = "the pin has no app token yet"
                 } else if (code == "BAD_TOKEN") {
                     authed = false
-                    detail = "app token mismatch"
+                    setPhase(Phase.FAILED, "app token mismatch")
                 }
                 listener?.onError(code, env.text ?: "")
             }
@@ -365,7 +394,7 @@ class PinGattClient(
     private fun onStatusBytes(value: ByteArray) {
         val status = Op2Status.unpack(value) ?: return
         listener?.onStatus(status)
-        if (phase == Phase.AUTHENTICATING && status.bonded) {
+        if (phase == Phase.AUTHENTICATING && helloSent && status.bonded && status.authenticated) {
             authed = true
             val params = Op2Link.Params(mtu, Op2Link.DLE_OCTETS, phyTx == GattPhy.LE_2M)
             if (Op2Link.liveAudioPossible(params)) {

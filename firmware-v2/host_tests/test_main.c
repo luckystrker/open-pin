@@ -13,6 +13,7 @@
 #include "op2_battery.h"
 #include "op2_bond.h"
 #include "op2_core.h"
+#include "../main/hw/button.h"
 #include "op2_frame.h"
 #include "op2_json.h"
 #include "op2_link.h"
@@ -1349,6 +1350,8 @@ static void test_ring_sync_resume_and_delete(void)
     CHECK(g.hook.list(g.hook.ctx, 0, page, sizeof(page), &next) == OP2_OFFLINE_OK, "list");
     CHECK(strstr(page, "\"synced\":true") != NULL, "the list shows the synced flag");
     CHECK(g.hook.delete(g.hook.ctx, sid2) == OP2_OFFLINE_OK, "delete after the ack");
+    CHECK(ring_rig_reopen(&g) == 0, "power cycle after delete");
+    CHECK(op2_ring_find(&g.ring, sid2) < 0, "deleted session stays deleted");
     CHECK(g.ring.n_slots == 0, "the session is gone");
     CHECK(g.hook.used_pct(g.hook.ctx) == 0, "the sectors were returned to the pool");
 
@@ -2022,10 +2025,33 @@ static void rig_init(rig_t *r, bool with_offline)
                   &r->store_if, rnd, "open-pin-test", "xiao_s3", 2, 0, 0,
                   r->now);
     op2_core_on_link(&r->core, true, true, true, r->now);
+    /* Default fixture represents a phone that already completed hello. */
+    r->core.authed = true;
+    op2_core_event(&r->core, OP2_EV_LINK_UP, r->now);
     r->now += 10;
 }
 
 /* ---------------- core tests ---------------- */
+
+static void test_gestures_and_offline_repeat(void)
+{
+    CHECK(button_gesture(1499) == BTN_EV_SHORT, "short");
+    CHECK(button_gesture(1500) == BTN_EV_LONG, "command");
+    CHECK(button_gesture(4999) == BTN_EV_LONG, "command upper bound");
+    CHECK(button_gesture(5000) == BTN_EV_PAIR, "pair only");
+    CHECK(button_gesture(9999) == BTN_EV_PAIR, "pair upper bound");
+    CHECK(button_gesture(10000) == BTN_EV_FACTORY, "reset only");
+    rig_t r;
+    rig_init(&r, true);
+    op2_core_on_link(&r.core, true, true, true, r.now);
+    for (int i = 0; i < 2; ++i) {
+        op2_core_event(&r.core, OP2_EV_BTN_SHORT, ++r.now);
+        op2_core_poll(&r.core, ++r.now);
+        op2_core_event(&r.core, OP2_EV_BTN_SHORT, ++r.now);
+        CHECK(r.core.sm.state == OP2_SM_IDLE, "immediate offline rearm");
+    }
+    CHECK(r.tp.n_audio == 0 && r.offline.ends == 2, "no live audio before hello");
+}
 
 static void test_core_capture_framing(void)
 {
@@ -2119,6 +2145,9 @@ static void test_core_bond_gate(void)
         tok[i] = (uint8_t)(i + 3);
     }
 
+    op2_core_on_link(&r.core, true, true, true, r.now);
+    CHECK(!r.core.sm.link_up, "bond alone cannot route live audio");
+    CHECK(!(r.core.status.flags & OP2_SFLAG_AUTHED), "bond alone is not authentication");
     /* unbonded central: control writes are dropped, nothing is answered */
     r.tp.bonded = false;
     int ctrl = r.tp.n_ctrl;
@@ -2152,6 +2181,12 @@ static void test_core_bond_gate(void)
     CHECK(!r.core.authed, "wrong token rejected");
     CHECK(strstr(r.tp.ctrl[r.tp.n_ctrl - 1], "BAD_TOKEN") != NULL, "BAD_TOKEN reported");
 
+    uint8_t other[OP2_TOKEN_BYTES] = {0};
+    op2_core_on_token(&r.core, other, sizeof(other), r.now);
+    const char *rename = "{\"device_name\":\"new-name\"}";
+    op2_core_on_provision(&r.core, rename, strlen(rename), r.now);
+    CHECK(!r.store.name_saved, "unauthenticated provisioning rejected");
+    CHECK(op2_bond_token_matches(&r.core.bond, tok, sizeof(tok)), "token protected");
     /* correct token */
     char hex[OP2_TOKEN_HEX_LEN + 1];
     op2_hex_encode(tok, OP2_TOKEN_BYTES, hex);
@@ -2159,6 +2194,7 @@ static void test_core_bond_gate(void)
     snprintf(good, sizeof(good), "{\"v\":2,\"type\":\"hello\",\"token\":\"%s\"}", hex);
     op2_core_on_control(&r.core, good, strlen(good), r.now);
     CHECK(r.core.authed, "correct token authenticates");
+    CHECK(r.core.status.flags & OP2_SFLAG_AUTHED, "authenticated status after hello");
 
     /* authenticated control works */
     const char *ack = "{\"v\":2,\"type\":\"hello_ack\",\"ok\":true,"
@@ -2445,6 +2481,10 @@ static void rig_init_ring(rig_t *r, ring_rig_t *g, bool link_up)
         r->tp.encrypted = false;
     }
     op2_core_on_link(&r->core, link_up, link_up, link_up, r->now);
+    if (link_up) {
+        r->core.authed = true;
+        op2_core_event(&r->core, OP2_EV_LINK_UP, r->now);
+    }
     r->now += 10;
 }
 
@@ -2492,7 +2532,7 @@ static void test_core_offline_capture_no_link(void)
     op2_core_event(&r.core, OP2_EV_BTN_SHORT, r.now);
     CHECK(!r.core.capturing, "the capture stopped");
     CHECK(r.audio.stopped == 1, "the microphone stopped");
-    CHECK(r.led.pattern == OP2_LED_SLOW, "the LED leaves the solid state");
+    CHECK(r.led.pattern == OP2_LED_OFF, "the LED leaves the solid state");
 
     CHECK(g.ring.n_slots == 1, "one session landed on flash");
     const op2_ring_slot_t *s = op2_ring_slot(&g.ring, 0);
@@ -2558,7 +2598,7 @@ static void test_core_link_degraded_buffers(void)
           "the announced action is the offline buffer");
 
     core_capture_cycle(&r, 5);
-    CHECK(r.core.sm.state == OP2_SM_WAITING, "the capture completed");
+    CHECK(r.core.sm.state == OP2_SM_IDLE, "offline completion never waits for TTS");
     CHECK(r.tp.n_audio == 0, "no live audio on a degraded link");
     CHECK(g.ring.n_slots == 1, "the audio went to flash instead of being dropped");
     const char *end = r.tp.ctrl[r.tp.n_ctrl - 1];
@@ -2814,6 +2854,7 @@ int main(void)
         { "sm_privacy_and_abort", test_sm_privacy_and_abort },
         { "sm_offline_and_link", test_sm_offline_and_link },
         { "sm_confirm_playback_sync", test_sm_confirm_playback_sync },
+        { "gestures_and_offline_repeat", test_gestures_and_offline_repeat },
         { "core_capture_framing", test_core_capture_framing },
         { "core_privacy_led_fault", test_core_privacy_led_fault },
         { "core_bond_gate", test_core_bond_gate },

@@ -38,7 +38,10 @@ class AndroidGattTransport(private val context: Context) : GattTransport {
     private val adapter: BluetoothAdapter? =
         (context.getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager)?.adapter
 
-    private var gatt: BluetoothGatt? = null
+    // Android permits one outstanding ATT operation. In particular, DIS
+    // reads, hello and consecutive sync ACK/delete writes must not overlap.
+    private val operations = com.openpin.protocol.GattQueue()
+    @Volatile private var gatt: BluetoothGatt? = null
     private var device: BluetoothDevice? = null
 
     override val connected: Boolean
@@ -47,9 +50,13 @@ class AndroidGattTransport(private val context: Context) : GattTransport {
     private val bondReceiver = object : BroadcastReceiver() {
         override fun onReceive(ctx: Context, intent: Intent) {
             if (intent.action != BluetoothDevice.ACTION_BOND_STATE_CHANGED) return
+            @Suppress("DEPRECATION")
+            val peer = intent.getParcelableExtra<BluetoothDevice>(BluetoothDevice.EXTRA_DEVICE)
+            if (peer == null || peer != device || gatt == null) return
             val state = intent.getIntExtra(
                 BluetoothDevice.EXTRA_BOND_STATE, BluetoothDevice.ERROR
             )
+            if (state == BluetoothDevice.BOND_BONDING) return
             listener?.onBondStateChanged(state == BluetoothDevice.BOND_BONDED)
         }
     }
@@ -57,6 +64,7 @@ class AndroidGattTransport(private val context: Context) : GattTransport {
     private val callback = object : BluetoothGattCallback() {
 
         override fun onConnectionStateChange(g: BluetoothGatt, status: Int, newState: Int) {
+            if (g !== gatt) return
             if (newState == BluetoothProfile.STATE_CONNECTED) {
                 listener?.onConnected()
             } else if (newState == BluetoothProfile.STATE_DISCONNECTED) {
@@ -66,7 +74,9 @@ class AndroidGattTransport(private val context: Context) : GattTransport {
         }
 
         override fun onServicesDiscovered(g: BluetoothGatt, status: Int) {
+            if (g !== gatt) return
             if (status != BluetoothGatt.GATT_SUCCESS) {
+                close()
                 listener?.onDisconnected(status)
                 return
             }
@@ -82,10 +92,17 @@ class AndroidGattTransport(private val context: Context) : GattTransport {
         }
 
         override fun onMtuChanged(g: BluetoothGatt, mtu: Int, status: Int) {
+            if (g !== gatt) return
             listener?.onMtuChanged(mtu, status)
         }
 
+        override fun onPhyRead(g: BluetoothGatt, txPhy: Int, rxPhy: Int, status: Int) {
+            if (g !== gatt) return
+            listener?.onPhyChanged(txPhy, rxPhy, status)
+        }
+
         override fun onPhyUpdate(g: BluetoothGatt, txPhy: Int, rxPhy: Int, status: Int) {
+            if (g !== gatt) return
             listener?.onPhyChanged(txPhy, rxPhy, status)
         }
 
@@ -94,6 +111,8 @@ class AndroidGattTransport(private val context: Context) : GattTransport {
             descriptor: BluetoothGattDescriptor,
             status: Int,
         ) {
+            if (g !== gatt) return
+            operations.completed()
             listener?.onDescriptorWritten(descriptor.characteristic.uuid, status)
         }
 
@@ -102,6 +121,8 @@ class AndroidGattTransport(private val context: Context) : GattTransport {
             characteristic: BluetoothGattCharacteristic,
             status: Int,
         ) {
+            if (g !== gatt) return
+            operations.completed()
             listener?.onCharacteristicWritten(characteristic.uuid, status)
         }
 
@@ -111,6 +132,8 @@ class AndroidGattTransport(private val context: Context) : GattTransport {
             value: ByteArray,
             status: Int,
         ) {
+            if (g !== gatt) return
+            operations.completed()
             listener?.onCharacteristicRead(characteristic.uuid, value, status)
         }
 
@@ -121,7 +144,9 @@ class AndroidGattTransport(private val context: Context) : GattTransport {
             status: Int,
         ) {
             @Suppress("DEPRECATION")
-            listener?.onCharacteristicRead(characteristic.uuid, characteristic.value, status)
+            if (g !== gatt) return
+            operations.completed()
+            listener?.onCharacteristicRead(characteristic.uuid, characteristic.value ?: byteArrayOf(), status)
         }
 
         override fun onCharacteristicChanged(
@@ -129,6 +154,7 @@ class AndroidGattTransport(private val context: Context) : GattTransport {
             characteristic: BluetoothGattCharacteristic,
             value: ByteArray,
         ) {
+            if (g !== gatt) return
             listener?.onCharacteristicChanged(characteristic.uuid, value)
         }
 
@@ -138,7 +164,8 @@ class AndroidGattTransport(private val context: Context) : GattTransport {
             characteristic: BluetoothGattCharacteristic,
         ) {
             @Suppress("DEPRECATION")
-            listener?.onCharacteristicChanged(characteristic.uuid, characteristic.value)
+            if (g !== gatt) return
+            listener?.onCharacteristicChanged(characteristic.uuid, characteristic.value ?: byteArrayOf())
         }
     }
 
@@ -155,46 +182,48 @@ class AndroidGattTransport(private val context: Context) : GattTransport {
     }
 
     override fun connect(address: String, autoConnect: Boolean): Boolean {
-        val dev = adapter?.getRemoteDevice(address) ?: return false
+        close()
+        val dev = runCatching { adapter?.getRemoteDevice(address) }.getOrNull() ?: return false
         device = dev
-        gatt = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+        gatt = runCatching {
             dev.connectGatt(context, autoConnect, callback, BluetoothDevice.TRANSPORT_LE)
-        } else {
-            dev.connectGatt(context, autoConnect, callback)
-        }
+        }.getOrNull()
         return gatt != null
     }
 
     override fun disconnect() {
-        gatt?.disconnect()
+        runCatching { gatt?.disconnect() }
+        close()
     }
 
     private fun close() {
-        gatt?.close()
+        val previous = gatt
         gatt = null
+        operations.clear()
+        runCatching { previous?.close() }
     }
 
-    override fun discoverServices(): Boolean = gatt?.discoverServices() ?: false
+    override fun discoverServices(): Boolean = runCatching { gatt?.discoverServices() == true }.getOrDefault(false)
 
-    override fun requestMtu(mtu: Int): Boolean = gatt?.requestMtu(mtu) ?: false
+    override fun requestMtu(mtu: Int): Boolean = runCatching { gatt?.requestMtu(mtu) == true }.getOrDefault(false)
 
     override fun requestPhy(txPhy: Int, rxPhy: Int): Boolean {
         val g = gatt ?: return false
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return false
         // 0 is the platform's "no preferred coding" option; the PHY values are
         // the platform constants (1M = 1, 2M = 2, coded = 3).
-        g.setPreferredPhy(txPhy, rxPhy, 0)
-        // setPreferredPhy only starts the procedure; readPhy makes sure the
-        // result reaches onPhyUpdate even when the link already runs on 2M.
-        g.readPhy()
-        return true
+        return runCatching {
+            g.setPreferredPhy(txPhy, rxPhy, 0)
+            g.readPhy()
+            true
+        }.getOrDefault(false)
     }
 
     override fun setNotification(characteristic: UUID, enable: Boolean): Boolean {
         val g = gatt ?: return false
         val ch = g.getService(com.openpin.protocol.Op2Uuids.SERVICE)
             ?.getCharacteristic(characteristic) ?: return false
-        return g.setCharacteristicNotification(ch, enable)
+        return runCatching { g.setCharacteristicNotification(ch, enable) }.getOrDefault(false)
     }
 
     override fun writeDescriptor(
@@ -206,13 +235,19 @@ class AndroidGattTransport(private val context: Context) : GattTransport {
         val ch = g.getService(com.openpin.protocol.Op2Uuids.SERVICE)
             ?.getCharacteristic(characteristic) ?: return false
         val dsc = ch.getDescriptor(descriptor) ?: return false
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            return g.writeDescriptor(dsc, value) == BluetoothStatusCodes.SUCCESS
-        }
         @Suppress("DEPRECATION")
-        dsc.value = value
-        @Suppress("DEPRECATION")
-        return g.writeDescriptor(dsc)
+        return operations.submit(
+            start = {
+                if (g !== gatt) false
+                else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    g.writeDescriptor(dsc, value) == BluetoothStatusCodes.SUCCESS
+                } else {
+                    dsc.value = value
+                    g.writeDescriptor(dsc)
+                }
+            },
+            rejected = { listener?.onDescriptorWritten(characteristic, -1) },
+        )
     }
 
     override fun writeCharacteristic(
@@ -226,17 +261,20 @@ class AndroidGattTransport(private val context: Context) : GattTransport {
             ?: g.getService(com.openpin.protocol.Op2Uuids.DEVICE_INFORMATION)
                 ?.getCharacteristic(characteristic)
             ?: return false
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            return g.writeCharacteristic(
-                ch, value, writeType
-            ) == BluetoothStatusCodes.SUCCESS
-        }
         @Suppress("DEPRECATION")
-        ch.writeType = writeType
-        @Suppress("DEPRECATION")
-        ch.value = value
-        @Suppress("DEPRECATION")
-        return g.writeCharacteristic(ch)
+        return operations.submit(
+            start = {
+                if (g !== gatt) false
+                else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    g.writeCharacteristic(ch, value, writeType) == BluetoothStatusCodes.SUCCESS
+                } else {
+                    ch.writeType = writeType
+                    ch.value = value
+                    g.writeCharacteristic(ch)
+                }
+            },
+            rejected = { listener?.onCharacteristicWritten(characteristic, -1) },
+        )
     }
 
     override fun readCharacteristic(characteristic: UUID): Boolean {
@@ -248,14 +286,17 @@ class AndroidGattTransport(private val context: Context) : GattTransport {
             ?: g.getService(com.openpin.protocol.Op2Uuids.BATTERY)
                 ?.getCharacteristic(characteristic)
             ?: return false
-        return g.readCharacteristic(ch)
+        return operations.submit(
+            start = { g === gatt && g.readCharacteristic(ch) },
+            rejected = { listener?.onCharacteristicRead(characteristic, byteArrayOf(), -1) },
+        )
     }
 
     override fun isBonded(address: String): Boolean =
-        adapter?.getRemoteDevice(address)?.bondState == BluetoothDevice.BOND_BONDED
+        runCatching { adapter?.getRemoteDevice(address)?.bondState == BluetoothDevice.BOND_BONDED }.getOrDefault(false)
 
     override fun createBond(address: String): Boolean =
-        adapter?.getRemoteDevice(address)?.createBond() ?: false
+        runCatching { adapter?.getRemoteDevice(address)?.createBond() == true }.getOrDefault(false)
 
     companion object {
         const val PHY_2M = GattPhy.LE_2M

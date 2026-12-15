@@ -36,7 +36,9 @@ APP_DESC_VERSION_SIZE = 32
 FLASH_MD = """# Flashing open-pin firmware {version} ({variant})
 
 The merged image contains the bootloader, the partition table and the
-application. It is flashed at offset 0.
+application. It is flashed at offset 0. This overwrites NVS, including bonding
+and settings. Back up recordings first. Use the same app version and follow
+the D7/Q1 indicator wiring in the build guide.
 
 ## One command
 
@@ -168,6 +170,18 @@ def idf_version() -> str:
     return "unknown"
 
 
+def local_changes() -> bool | None:
+    """Distinguish a local build from an image of the unmodified commit."""
+    try:
+        changes = subprocess.check_output(
+            ["git", "-C", REPO, "status", "--porcelain", "--", "VERSION", "firmware-v2"],
+            stderr=subprocess.DEVNULL,
+        )
+        return bool(changes.strip())
+    except (OSError, subprocess.CalledProcessError):
+        return None
+
+
 def git_commit() -> str:
     try:
         return subprocess.check_output(
@@ -179,7 +193,8 @@ def git_commit() -> str:
         return os.environ.get("GITHUB_SHA", "unknown")
 
 
-def write_zip(zip_path: Path, version: str, variants: dict, staging: Path) -> None:
+def write_zip(zip_path: Path, version: str, manifest: dict, staging: Path) -> None:
+    variants = manifest["variants"]
     with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
         for variant, info in variants.items():
             folder = f"open-pin-firmware-{version}/{variant}"
@@ -193,7 +208,7 @@ def write_zip(zip_path: Path, version: str, variants: dict, staging: Path) -> No
             )
         archive.writestr(
             f"open-pin-firmware-{version}/manifest.json",
-            json.dumps(variants, indent=2, sort_keys=True) + "\n",
+            json.dumps(manifest, indent=2, sort_keys=True) + "\n",
         )
 
 
@@ -267,6 +282,7 @@ def main() -> int:
         "product": "open-pin",
         "version": version,
         "commit": git_commit(),
+        "local_changes": local_changes(),
         "idf": idf_version(),
         "chip": "esp32s3",
         "flash_mb": 8,
@@ -276,7 +292,7 @@ def main() -> int:
     manifest_path.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
     zip_path = out_dir / f"open-pin-firmware-{version}.zip"
-    write_zip(zip_path, version, variants, staging)
+    write_zip(zip_path, version, manifest, staging)
     shutil.rmtree(staging)
 
     print("\nPACKAGED")

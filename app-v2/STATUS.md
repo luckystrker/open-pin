@@ -1,3 +1,5 @@
+> Historical reference. For version 0.4.0 see the [current build guide](../handbook/build-guide.md).
+
 # open-pin Android app v2 — status
 
 Stage: **software complete**. The remaining work in the repository is the

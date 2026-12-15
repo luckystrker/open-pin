@@ -46,7 +46,7 @@ Live audio needs:
 **Degrade rule.** If the negotiated MTU is below 247, or only the 1M PHY is
 available, the link cannot carry 32 kB/s. The pin routes the capture to flash
 and sends `link_degraded` with `reason` set to `mtu_<n>` or `phy_1m` and
-`action` set to `offline_buffer`. The capture is never silently lost.
+`action` set to `offline_buffer`. Verify the saved recording. Offline transfers of full-sized frames also require MTU 247.
 
 ## 3. Audio framing (AA01 and AA03)
 
@@ -85,7 +85,7 @@ are used for the speaker path on AA03.
 | 1 | battery_mv | u16 | |
 | 3 | battery_pct | u8 | |
 | 4 | buffer_used_pct | u8 | offline ring occupancy |
-| 5 | flags | u8 | bit0 bonded, bit1 charging, bit2 LED ok, bit3 2M link |
+| 5 | flags | u8 | bit0 bonded, bit1 charging, bit2 LED ok, bit3 2M link, bit4 authenticated app token |
 | 6 | fw_major | u8 | |
 | 7 | fw_minor | u8 | |
 | 8 | uptime_s | u32 | |
@@ -133,8 +133,10 @@ its own `hello` carrying the app token. Once a token has been provisioned on
 the pin, a `hello` without it, or with a token that does not match, is refused
 with `error{code:"BAD_TOKEN"}` and the session stays unauthenticated. If no
 token has been provisioned yet, the pin answers `error{code:"TOKEN_REQUIRED"}`
-and capture stays locked until a 32-byte token is written to AA06 and
-presented again.
+and live audio stays locked until a 32-byte token is written to AA06 and
+presented again. The app initiates hello after subscriptions even if the early
+pin hello went out before CCCD setup. Readiness requires bit4 as well as bit0.
+Offline recording remains available without a phone.
 
 ## 6. Offline sync (AA05)
 
@@ -157,10 +159,12 @@ The pin answers with bulk frames on AA05:
 ```
 
 26 bytes of header plus up to 218 bytes of payload at MTU 247. `crc32` covers
-the payload of that frame only.
+the payload of that frame only. Each request yields at most eight frames.
+If data remains, the central writes another request with the new offset.
 
 **Acknowledging.** The phone verifies the per-frame CRC-32 and, once the whole
-session has arrived, the session CRC-32 from the listing, then sends
+session has arrived, the session CRC-32 from the listing. It saves the WAV
+and archive row before sending
 `sync_ack{session_id, received_bytes, crc_ok}`. The pin marks a session synced
 **only** on `crc_ok:true`. Only then may the phone send
 `delete_session{session_id}`; the pin refuses a delete before the
@@ -171,7 +175,7 @@ it writes a new 20-byte request with that offset, so nothing is re-sent from
 the start.
 
 **Failures.** A frame that fails its CRC is re-requested from the last good
-offset. Three consecutive failed attempts mark the session corrupt; a corrupt
+offset. Three failed attempts mark the session corrupt; a corrupt
 session is never offered for sync again and the phone alerts the user.
 
 ## 7. Checksums

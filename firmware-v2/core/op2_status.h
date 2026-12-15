@@ -6,7 +6,7 @@
  *   off 1   battery_mv:u16
  *   off 3   battery_pct:u8
  *   off 4   buffer_used_pct:u8
- *   off 5   flags:u8          bit0 bonded, bit1 charging, bit2 led_ok, bit3 link_2m
+ *   off 5   flags:u8          bit0 bonded, bit1 charging, bit2 led_ok, bit3 link_2m, bit4 authenticated
  *   off 6   fw_major:u8
  *   off 7   fw_minor:u8
  *   off 8   uptime_s:u32
@@ -42,6 +42,7 @@ typedef enum {
 #define OP2_SFLAG_CHARGING 0x02u
 #define OP2_SFLAG_LED_OK   0x04u
 #define OP2_SFLAG_LINK_2M  0x08u
+#define OP2_SFLAG_AUTHED   0x10u
 
 typedef struct {
     uint8_t  state;

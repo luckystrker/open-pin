@@ -103,11 +103,10 @@ fun PinScreen(
                     model = deviceInfo?.second,
                     firmware = deviceInfo?.third,
                     batteryVoltageMv = status?.batteryMv,
-                    hasToken = tokenPresent,
+                    bufferUsed = status?.bufferUsedPct,
                     onPair = onOpenPairing,
                     onSync = onOpenSync,
                     onDisconnect = vm::disconnect,
-                    onProvisionToken = vm::provisionToken,
                 )
             }
             item {
@@ -282,11 +281,11 @@ private fun DeviceCard(
     model: String?,
     firmware: String?,
     batteryVoltageMv: Int?,
-    hasToken: Boolean,
+    bufferUsed: Int?,
     onPair: () -> Unit,
     onSync: () -> Unit,
     onDisconnect: () -> Unit,
-    onProvisionToken: () -> Unit,
+
 ) {
     val colors = LocalBColors.current
     val connected = phase == PinGattClient.Phase.READY || phase == PinGattClient.Phase.DEGRADED
@@ -340,15 +339,21 @@ private fun DeviceCard(
             color = colors.muted,
         )
         Spacer(Modifier.height(BSpacing.md))
+        if (connected && bufferUsed != null) {
+            Text(stringResource(R.string.pin_storage, bufferUsed), style = BType.caption, color = colors.muted)
+            Spacer(Modifier.height(BSpacing.sm))
+            com.openpin.ui.compose.design.BProgressBar(bufferUsed.coerceIn(0, 100) / 100f)
+            Spacer(Modifier.height(BSpacing.md))
+        }
         Row(horizontalArrangement = Arrangement.spacedBy(BSpacing.sm)) {
             if (connected) {
                 com.openpin.ui.compose.design.BSecondaryButton(
                     text = stringResource(R.string.pin_sync),
-                    onClick = onSync,
+                    onClick = onSync, modifier = Modifier.weight(1f),
                 )
                 com.openpin.ui.compose.design.BSecondaryButton(
                     text = stringResource(R.string.pin_disconnect),
-                    onClick = onDisconnect,
+                    onClick = onDisconnect, modifier = Modifier.weight(1f),
                 )
             } else {
                 com.openpin.ui.compose.design.BPrimaryButton(
@@ -358,13 +363,6 @@ private fun DeviceCard(
             }
         }
         Spacer(Modifier.height(BSpacing.sm))
-        if (connected && !hasToken) {
-            com.openpin.ui.compose.design.BPrimaryButton(
-                text = stringResource(R.string.pin_provision_token),
-                onClick = onProvisionToken,
-            )
-            Spacer(Modifier.height(BSpacing.sm))
-        }
         if (!connected) {
             Text(
                 stringResource(R.string.pin_pair_hint),

@@ -189,6 +189,7 @@ private fun AppNavHost(
         }
         composable(Routes.HOME) {
             HomeScreen(
+                onPair = { nav.navigate(Routes.PAIRING) },
                 vm = vm,
                 onTab = nav::navigateTab,
                 onOpenRecording = { nav.navigate(Routes.recording(it)) },

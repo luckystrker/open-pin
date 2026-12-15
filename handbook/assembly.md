@@ -1,230 +1,50 @@
-# Assembly instruction
+# Монтаж и корпус v3
 
-This page takes a builder from a bag of parts to a closed, unpowered device.
-Every step ends with a check, so a mistake is caught before the next step
-depends on it.
+Перед пайкой отключите USB, источник и аккумулятор. Работайте с ответной частью разъёма без подключённой ячейки. Прозвоните выводы переключателей, определите анод LED и цоколёвку Q1. Для проводов питания выбирайте сечение по пиковому току. Сделайте разъёмными или оставьте запас длины у деталей на крышке.
 
-**Nothing in this repository has been assembled, soldered or measured.** The
-positions below come from the parametric model and the interference report;
-the checks are what to do on the bench, not results that were observed here.
+## Соединения
 
-The wiring is in [the wiring diagram](wiring-diagram.png), which is generated
-from `firmware-v2/main/pinmap.h` and fails if the header and the diagram
-disagree. The parts list is in
-[the bill of materials](bill-of-materials.md).
+[Схема соединений](wiring-diagram.png) строится из [таблицы GPIO](../firmware-v2/main/pinmap.h). Используйте метки D на плате. D2 оставьте свободным. Все GND объединены.
 
-## Tools and consumables
+| XIAO | GPIO | Подключение |
+|---|---|---|
+| BAT+, BAT− | — | Плюс аккумулятора через COM и рабочий контакт выключателя образует шину SW_BAT. Соедините SW_BAT с BAT+, VIN усилителя и верхом R1. Минус аккумулятора соедините с BAT− и GND. Изолируйте свободный контакт переключателя |
+| D0 | 1 | Середина делителя. R1 100 кОм от SW_BAT до D0, R2 100 кОм от D0 до GND. Параллельно R2 поставьте 100 нФ |
+| D1 | 2 | Кнопка между D1 и GND. Выберите пару контактов, разомкнутых в покое |
+| D3, D4, D5 | 4, 5, 6 | Соответственно SCK, WS, SD микрофона. VDD к 3V3, 100 нФ рядом с VDD на GND. GND и L/R к земле. SD через 100 кОм к земле |
+| D6 | 43 | Через 330 Ом к аноду красного LED, катод к базе Q1. Между базой и GND поставьте 10 кОм |
+| D7 | 44 | Коллектор Q1, эмиттер к GND. Вход D7 использует внутреннюю подтяжку |
+| D8, D9, D10 | 7, 8, 9 | Соответственно BCLK, LRC, DIN усилителя. GND к земле. Выберите левый канал через SD_MODE по схеме модуля, начните с малого усиления |
+| Динамик | — | Только между OUT+ и OUT− усилителя. Оба вывода активны. Не соединяйте их с землёй, наушниками или заземлённым щупом |
 
-| Item | Use |
-|---|---|
-| Temperature-controlled soldering iron, fine tip | all solder joints |
-| Solder, 0.5 mm, leaded or lead-free | joints |
-| Flux pen | the battery pads and the castellated board pads |
-| Wire cutters and strippers | 30 AWG wire |
-| Heat-shrink, 1.5 mm and 2.5 mm | every joint that can touch something else |
-| Multimeter with continuity and DC volts | the checks below |
-| Fine tweezers | placing the modules |
-| Isopropyl alcohol and a brush | cleaning flux |
-| Soldering iron at 220-240 degrees C | the four heat-set inserts |
-| Double-sided foam tape, 1 mm | cell and module retention |
-| Small flat screwdriver | the M2 screws |
+**Проверка индикатора обязательна.** При выключенном LED на D7 высокий уровень, при включённом низкий. Прошивка проверяет оба уровня перед стартом, затем опрашивает цепь во время записи. Прямое соединение катода с GND из ранней схемы блокирует запись. Датчик тока не проверяет яркость и не обнаружит замыкание самого светодиода. Проверьте видимость глазами.
 
-## Positions
+[Выводы и антенна XIAO](https://wiki.seeedstudio.com/xiao_esp32s3_getting_started/) · [Тактирование INMP441, стр. 11](https://product.tdk.com/system/files/dam/doc/product/sw_piezo/mic/mems-mic/data_sheet/inmp441.pdf#page=11) · [Мостовой выход MAX98357A](https://learn.adafruit.com/adafruit-max98357-i2s-class-d-mono-amp/pinouts).
 
-Coordinates are millimetres from the outer -X/-Y bottom corner of the case, the
-same frame the exported meshes use.
+## Печать
 
-| Part | x | y | z |
-|---|---|---|---|
-| Cell | 2.9 - 37.9 | 3.2 - 28.8 | 1.2 - 6.7 |
-| Amplifier board | 2.2 - 21.2 | 6.0 - 26.0 | 6.7 - 9.7 |
-| Microphone board | 30.3 - 46.3 | 7.3 - 21.3 | 6.7 - 8.9 |
-| Board | 23.9 - 41.7 | 4.0 - 26.5 | 11.7 - 15.9 |
-| Speaker | 2.7 - 23.7 | 5.5 - 26.5 | 10.9 - 16.4 |
-| Slide switch | 38.2 - 46.7 | 25.4 - 32.0 | 1.8 - 6.4 |
-| JST-PH pair | 40.5 - 46.5 | 2.7 - 7.2 | 1.2 - 9.2 |
-| Button | 42.7 - 48.7 | 16.4 - 22.4 | 9.8 - 15.6 |
-| LED | 43.5 - 48.0 | 8.6 - 13.1 | 10.6 - 15.6 |
+[Детали и сборка STEP](../enclosure/v3/). Для каждой детали возьмите один файл 3MF или STL. Единицы — миллиметры, масштаб 100%. Файлы 3MF содержат геометрию, настройки печати выберите для своего принтера. В STL сохранены координаты сборки, опустите каждую деталь на стол. Не печатайте assembly.step. В нём есть габаритные макеты электроники.
 
-## Steps
+| Деталь | Положение при печати | Что проверить |
+|---|---|---|
+| shell | Дном вниз, полость вверх | Поддержки под ушком и при необходимости над прорезью выключателя. Очистите проходы и пилоты |
+| tray | Плоской стороной вниз | Видны две направляющие XIAO и опора кнопки |
+| lid | Наружной стороной вверх | Открыты девять щелей, отверстие микрофона, посадки LED, кнопки и винтов |
+| key | Фланцем вниз | Боковая поверхность без наплывов |
 
-### 1. Prepare the case
+Начальная настройка для пробы — PETG, сопло 0,4 мм, слой 0,2 мм, три периметра. Песочный корпус, светлая крышка и красная кнопка соответствуют рендеру. Сначала напечатайте крышку и кнопку, проверьте свободный ход без перекоса. Проверьте посадку вставки на отдельном образце с таким же отверстием и толщиной стенки. Если нужен другой диаметр, меняйте PILOT в build.py. Вставки установите заподлицо нагретым инструментом до монтажа электроники. Дайте остыть. Винт M2×4 заходит во вставку примерно на 2,6 мм.
 
-Clear the support material out of the shell's clip recess, out of the lid's
-speaker bracket and out of the four insert pockets. Clear the support out of
-the screw clearance holes as well - both are filled in the documented
-orientation.
+## Укладка
 
-**Check:** hold the shell against a light; no support remains in the recess or
-the pockets. Run a 2.2 mm drill bit through each clearance hole by hand to
-confirm it is clear.
+![Размещение узлов по слоям](../enclosure/v3/layout.png)
 
-### 2. Wire the cell to the switch
+Ориентируйте открытый корпус USB к себе, ушком направо. В [чертежах](../enclosure/v3/assembly.step) отсчёт X идёт слева направо, Y от USB к противоположной стенке, Z от внешней плоскости дна. Все координаты в мм. Проверьте монтаж вначале с макетом аккумулятора.
 
-Cut two 25 mm lengths of 30 AWG wire. Solder one to the cell lead's positive
-conductor and one to the switch's common terminal. Sleeve both joints with
-1.5 mm heat-shrink.
+1. Внизу слева предусмотрено место батареи от (8,5, 8,5) и разъёма со стороны USB. Справа разместите усилитель от (46,5, 10). Используйте изолирующие прокладки 0,5. Силовые провода проложите вдоль стенок. Уберите острые концы, не ведите провода между пакетом и опорой. Разместите Q1 и пассивные элементы на изолированных выводах вне зоны батареи.
+2. Установите выключатель у дальней стенки, центр X = 54. Нижняя грань на высоте 3,2, при необходимости используйте подкладку. До фиксации проверьте оба положения снаружи.
+3. Примерьте настил tray на боковых полках на высоте 10,5. Оставьте требуемый изготовителем зазор над ячейкой. На направляющих через слой ленты около 0,3 разместите XIAO разъёмом в вырез. Центр USB по X = 35. Выведите провода через окна, проверьте подключение реального штекера. Подсоедините внешнюю антенну, выведите коаксиал через дальний паз и закрепите антенну снаружи подальше от металла, без перегиба и натяжения.
+4. На опоре (55, 13) закрепите тактовую кнопку с клеевым слоем около 0,1. Отведите выводы в стороны. Вставьте красную клавишу с внутренней стороны крышки. Фланец остаётся внутри. При контрольной сборке исключите самонажатие, проверьте возврат и ход до 0,4.
+5. Закрепите на крышке динамик по центру решётки (14,5, 21,5) через кольцо 0,5 по ободу. Микрофон направьте акустическим портом точно к отверстию (58,5, 30) через прокладку 0,5 с каналом. Оставьте мембрану и канал свободными. Посадите LED в (47, 19,5), зафиксируйте с внутренней стороны, изолируйте выводы.
+6. Повторите [проверки](bench-test.md). На обесточенном устройстве установите защищённую ячейку, зафиксируйте настил за его края на полках съёмным креплением и закройте крышку. Она должна лечь без нажима. Винты затягивайте по диагонали вручную без усилия. При сопротивлении разберите и найдите помеху. Ушко предназначено для лёгкого страховочного шнура. Нагрузку испытайте на макете.
 
-**Check:** continuity from the cell lead to the switch common; no continuity
-from either to the cell's negative conductor.
-
-### 3. Wire the switch to the board
-
-Solder the second wire to the board's `BAT+` pad and the cell's negative
-conductor to `BAT-`. **Confirm the pad polarity against the board
-documentation before soldering** - these pads are not standardised.
-
-**Check:** with the switch off, no continuity between `BAT+` and `BAT-`. With
-the switch on, continuity from the cell positive to `BAT+`.
-
-### 4. Build the battery divider
-
-Solder a 100 kohm resistor from the switched battery node to a free wire, and
-a second 100 kohm from that junction to ground. Solder the 100 nF capacitor
-across the lower resistor. Sleeve the whole assembly in 2.5 mm heat-shrink and
-leave one 40 mm lead for the board's `D0` pad.
-
-**Check:** resistance from the junction to ground is about 100 kohm; resistance
-from the junction to the switched battery node is about 100 kohm.
-
-### 5. Wire the microphone
-
-The six-pin header row runs along the board's -Y edge, 2.54 mm apart. Solder
-three 30 mm wires to `SCK`, `WS` and `SD` and two 20 mm wires to `VDD` and
-`GND`. Tie the `L/R` pad to ground with a short bridge to `GND` so the module
-uses the left slot.
-
-**Check:** continuity from `L/R` to `GND`; no continuity between `VDD` and
-`GND` on the module.
-
-### 6. Wire the amplifier
-
-Solder three 35 mm wires to `BCLK`, `LRC` and `DIN`, a 30 mm wire to `VIN` and
-a 30 mm wire to `GND`. The `VIN` wire goes to the switched battery node, not to
-the 3.3 V rail - the amplifier needs the full cell voltage for headroom.
-Configure the amplifier's channel-select pad for the left channel, following
-the breakout's own documentation; the firmware sends the left slot.
-
-**Check:** continuity from the `VIN` wire to the switched battery node;
-no continuity between `VIN` and `GND`.
-
-### 7. Wire the speaker to the amplifier
-
-Solder two 20 mm wires from the amplifier's output pads to the speaker's
-terminals. The speaker sits directly above the amplifier, so the run is short.
-
-**Check:** continuity from each output pad to its speaker terminal; no
-continuity between the two speaker terminals.
-
-### 8. Wire the button, the LED and the resistor
-
-Solder one 45 mm wire to the button's `A` terminal and one 45 mm wire to `B`.
-Solder the 330 ohm resistor to the LED's anode and leave a 45 mm lead on the
-resistor's free end; solder a 45 mm wire to the LED's cathode. The LED is
-driven active high, so the resistor goes between the board pin and the anode.
-
-**Check:** continuity from the resistor's free lead to the LED anode; no
-continuity between the anode and the cathode.
-
-### 9. Solder the board end of every wire
-
-Solder the microphone wires to `D3`, `D4`, `D5`, `3V3` and `GND`; the
-amplifier wires to `D8`, `D9`, `D10` and `GND`; the divider lead to `D0`; the
-button to `D1` and `GND`; the LED resistor lead to `D6` and the LED cathode to
-`GND`. Keep every joint short and sleeve it.
-
-**Check:** with the cell disconnected, measure resistance between the 3.3 V
-rail and ground on the board: it must not read as a short (anything above a
-few hundred ohms is fine at this stage).
-
-### 10. Flash the firmware before closing the case
-
-Connect USB-C and flash the `xiao_i2s` variant. The USB connector stays
-reachable through the case opening, but it is easier now.
-
-**Check:** the console prints the boot banner and the pin assignments
-(`audio transport: i2s (I2S0 RX GPIO4/5/6, I2S1 TX GPIO7/8/9)`,
-`button on GPIO2`, `battery ADC on GPIO1`).
-
-### 11. Seat the cell and the boards
-
-Put the cell on the shell floor between the two printed ribs and hold it with
-foam tape. Put the amplifier on the cell at the -X end. Put the microphone at
-the +X end **port-up**: this breakout has its sound port on the underside of
-the board under the MEMS can, so the can faces down and the port hole opens
-upward, directly under the lid's port hole. The module is modelled that way and
-the exported mesh matches.
-
-Because the can is the lowest part, the PCB sits 1.2 mm above the cell: put
-1.2 mm foam tape under the PCB where it overhangs the cell, and let the +X end
-rest on the printed shelf. Slide the board onto the two printed wall ledges
-with its USB connector facing the -Y wall.
-
-**Check:** the board's USB connector lines up with the shell's USB opening;
-the microphone's sound port is under the lid's port hole.
-
-### 12. Fit the speaker on its printed bracket
-
-The lid carries a bracket on the -Y side of the speaker. Drop the speaker into
-the lid's ring with its magnet face down; the magnet face rests on the
-bracket's shelf, so the lid carries the speaker when you lift it.
-
-**Check:** with the lid held upside down, the speaker stays in place. It must
-not fall out and must not rattle.
-
-### 13. Fit the UI plate parts and the light pipe
-
-Solder the button and the LED to the lid's hanging UI plate - the plate has
-clearance holes for the button's pins and a port hole for the microphone.
-Press the light pipe into the lid's LED window from below: the flange seats
-against the underside of the lid and the body fills the window.
-
-**Check:** the light pipe's flange is flush against the lid; the button's pins
-pass through the plate.
-
-### 14. Press the heat-set inserts
-
-Set the iron to 220-240 degrees C. Press one insert into each of the four
-bosses with the iron on the insert, straight down, until it is flush with the
-boss face. Do not twist it.
-
-**Check:** each insert is flush and square; a screw threads in by hand.
-
-### 15. Close the case
-
-Lower the lid onto the shell, guiding the board's USB connector into the
-opening and the switch actuator into its slot. Fit the four M2 screws.
-
-**Check:** the lid sits flat all the way round; the switch actuator moves in
-its slot.
-
-### 16. Fit the cap and the clip
-
-Press the button cap into the lid recess until its flange seats. Glue the
-spring-steel clip into the floor recess, or print the alternative clip from
-`enclosure/v2/print/clip.3mf` and use that instead - the two share the recess.
-
-**Check:** the cap presses and returns; the clip is centred in the recess.
-
-### 17. First power-on
-
-Connect the cell and switch on. Do not connect USB and the cell at the same
-time for the first power-on.
-
-**Check:** the board's power LED lights and the console shows the boot banner.
-Nothing gets warm. If anything does, switch off immediately and re-check
-steps 3, 6 and 9.
-
-## Clearances worth knowing
-
-- The microphone PCB and the JST-PH connector are 0.1 mm apart in the
-  modelled layout. Insulate the connector or the board edge with a strip of
-  tape before closing the case.
-- The microphone's PCB is 2.9 mm from the XIAO's antenna region, which is
-  inside the 5 mm keep-out the module table asks for. The cell keeps its
-  5.05 mm. This is a documented deviation, not a build error.
-
-## What to do next
-
-Go to [the bench checklist](bench-test.md) for the bring-up and the
-acceptance numbers.
+Выключатель отключает аккумулятор. При подключённом USB плата может оставаться под напряжением. До завершения испытаний питания, нагрева и крепления используйте устройство на столе.

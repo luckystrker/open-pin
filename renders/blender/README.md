@@ -1,3 +1,5 @@
+> Historical reference. For version 0.4.0 see the [current build guide](../../handbook/build-guide.md).
+
 # Blender product renders
 
 The presentation renders of the v2 enclosure. The geometry is the **actual
